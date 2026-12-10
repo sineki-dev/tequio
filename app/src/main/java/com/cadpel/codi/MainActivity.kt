@@ -1,6 +1,8 @@
 package com.cadpel.codi
 
 import android.app.Activity
+import android.content.Intent
+import android.net.Uri
 import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.os.Handler
@@ -11,12 +13,14 @@ import android.view.View
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
+import android.widget.ProgressBar
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URLEncoder
 import java.text.NumberFormat
@@ -140,25 +144,80 @@ class MainActivity : Activity() {
             texto(f.optString("razon_social") + " · RFC " + f.optString("rfc"), 13f)
             if (f.optBoolean("donataria_sat")) texto("Donataria autorizada por el SAT: puede darte recibo deducible", 14f)
             texto(f.optString("descripcion"))
-            if (!f.optBoolean("puede_donar")) { texto("Esta fundación no está recibiendo donativos por ahora."); return@enFondo }
-            texto("Donar con CoDi", 19f).setPadding(0, 32, 0, 8)
-            val monto = campo("Monto en pesos (ej. 200)", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL).apply { setText("200") }
-            val tipos = RadioGroup(this)
-            val qr = RadioButton(this).apply { text = "Código QR (otro teléfono o la pantalla)"; id = View.generateViewId() }
-            val push = RadioButton(this).apply { text = "Solicitud a mi celular (llega a la app de mi banco)"; id = View.generateViewId(); isChecked = true }
-            tipos.addView(push); tipos.addView(qr); raiz.addView(tipos)
-            val telefono = campo("Tu celular registrado en tu banco (10 dígitos)", InputType.TYPE_CLASS_PHONE)
-            tipos.setOnCheckedChangeListener { _, id -> telefono.visibility = if (id == push.id) View.VISIBLE else View.GONE }
-            // Un uid por intento: si se aprieta dos veces o la red reintenta, el servidor devuelve el mismo donativo.
-            val uid = UUID.randomUUID().toString()
-            boton("Donar") {
-                val centavos = aCentavos(monto.text.toString())
-                if (centavos == null || centavos < 100) { Toast.makeText(this, "Escribe un monto válido (mínimo $1)", Toast.LENGTH_SHORT).show(); return@boton }
-                if (push.isChecked && !Regex("""^\d{10}$""").matches(telefono.text.toString())) { Toast.makeText(this, "Escribe tu celular a 10 dígitos", Toast.LENGTH_SHORT).show(); return@boton }
-                val cuerpo = JSONObject().put("slug", slug).put("uid", uid).put("tipo", if (push.isChecked) "push" else "qr")
-                    .put("monto_centavos", centavos).put("telefono", telefono.text.toString())
-                enFondo({ api.llamar("donar.php", cuerpo) }) { d -> pantallaDonativo(slug, d.getJSONObject("donativo")) }
+            if (f.optLong("recibido_centavos") > 0) texto("Ha recibido " + pesos.format(f.optLong("recibido_centavos") / 100.0) + " por Codi.", 14f)
+            if (f.optBoolean("puede_donar")) formularioDonar(slug, "") else texto("Esta fundación no está recibiendo donativos por ahora.")
+            val proyectos = r.optJSONArray("proyectos")
+            if (proyectos != null && proyectos.length() > 0) {
+                texto("Proyectos", 19f).setPadding(0, 32, 0, 8)
+                for (i in 0 until proyectos.length()) {
+                    val pr = proyectos.getJSONObject(i)
+                    texto(pr.optString("titulo"), 17f)
+                    texto(avance(pr), 14f)
+                    boton(if (pr.optBoolean("puede_donar")) "Ver y donar" else "Ver rendición de cuentas") { pantallaProyecto(slug, pr.optString("slug")) }
+                }
             }
+            r.optJSONObject("rendicion")?.let { rendicion(it.optJSONArray("evidencias"), it.optJSONArray("declaraciones")) }
+        }
+    }
+
+    private fun pantallaProyecto(slug: String, proyecto: String) {
+        limpiar("Proyecto", { pantallaFundacion(slug) })
+        enFondo({ api.llamar("directorio.php?slug=" + URLEncoder.encode(slug, "UTF-8") + "&proyecto=" + URLEncoder.encode(proyecto, "UTF-8")) }) { r ->
+            val pr = r.getJSONObject("proyecto")
+            limpiar(pr.optString("titulo"), { pantallaFundacion(slug) })
+            texto("Proyecto de " + r.getJSONObject("fundacion").optString("nombre"), 13f)
+            raiz.addView(ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100; progress = pr.optInt("avance") })
+            texto(avance(pr), 14f)
+            texto(pr.optString("descripcion"))
+            if (pr.optBoolean("puede_donar")) formularioDonar(slug, proyecto) else texto("Este proyecto ya no está recibiendo donativos.")
+            rendicion(pr.optJSONArray("evidencias"), pr.optJSONArray("declaraciones"))
+        }
+    }
+
+    private fun avance(pr: JSONObject): String =
+        pesos.format(pr.optLong("recibido_centavos") / 100.0) + " de " + pesos.format(pr.optLong("meta_centavos") / 100.0) + " (" + pr.optInt("avance") + "%)" +
+            (if (pr.optLong("gasto_comprobado_centavos") > 0) " · comprobado " + pesos.format(pr.optLong("gasto_comprobado_centavos") / 100.0) else "") +
+            (if (pr.optString("estado") != "activo") " · cerrado" else "") +
+            (if (pr.optBoolean("rendicion_pendiente")) " · rendición de cuentas pendiente" else "")
+
+    /** Evidencias y declaraciones públicas. Los archivos y videos se abren en el navegador. */
+    private fun rendicion(evidencias: JSONArray?, declaraciones: JSONArray?) {
+        texto("Rendición de cuentas", 19f).setPadding(0, 32, 0, 8)
+        if (evidencias == null || evidencias.length() == 0) texto("Todavía no hay evidencias.", 14f)
+        for (i in 0 until (evidencias?.length() ?: 0)) {
+            val e = evidencias!!.getJSONObject(i)
+            val gasto = if (e.isNull("gasto_centavos")) "" else " · ampara " + pesos.format(e.optLong("gasto_centavos") / 100.0)
+            texto(e.optString("tipo_nombre") + ": " + e.optString("titulo") + gasto, 15f)
+            if (e.optString("estado") == "retirada") { texto("Retirada: " + e.optString("motivo"), 13f); continue }
+            val destino = e.optString("url").takeIf { it.startsWith("https://") } ?: e.optString("archivo").takeIf { it.startsWith("/api/") }?.let { API_URL.removeSuffix("/api/") + it }
+            if (destino != null) boton("Abrir") { runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(destino))) } }
+        }
+        for (i in 0 until (declaraciones?.length() ?: 0)) {
+            val d = declaraciones!!.getJSONObject(i)
+            texto(d.optString("nombre") + ", " + d.optString("cargo") + ", declaró bajo protesta de decir verdad el " + d.optString("creado_en").take(10) +
+                " que los donativos se usaron para lo anunciado. Recibido: " + pesos.format(d.optLong("recibido_centavos") / 100.0) +
+                " · ejercido: " + pesos.format(d.optLong("ejercido_centavos") / 100.0) + ".", 14f)
+        }
+    }
+
+    private fun formularioDonar(slug: String, proyecto: String) {
+        texto(if (proyecto.isEmpty()) "Donar con CoDi" else "Donar a este proyecto con CoDi", 19f).setPadding(0, 32, 0, 8)
+        val monto = campo("Monto en pesos (ej. 200)", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL).apply { setText("200") }
+        val tipos = RadioGroup(this)
+        val qr = RadioButton(this).apply { text = "Código QR (otro teléfono o la pantalla)"; id = View.generateViewId() }
+        val push = RadioButton(this).apply { text = "Solicitud a mi celular (llega a la app de mi banco)"; id = View.generateViewId(); isChecked = true }
+        tipos.addView(push); tipos.addView(qr); raiz.addView(tipos)
+        val telefono = campo("Tu celular registrado en tu banco (10 dígitos)", InputType.TYPE_CLASS_PHONE)
+        tipos.setOnCheckedChangeListener { _, id -> telefono.visibility = if (id == push.id) View.VISIBLE else View.GONE }
+        // Un uid por intento: si se aprieta dos veces o la red reintenta, el servidor devuelve el mismo donativo.
+        val uid = UUID.randomUUID().toString()
+        boton("Donar") {
+            val centavos = aCentavos(monto.text.toString())
+            if (centavos == null || centavos < 100) { Toast.makeText(this, "Escribe un monto válido (mínimo $1)", Toast.LENGTH_SHORT).show(); return@boton }
+            if (push.isChecked && !Regex("""^\d{10}$""").matches(telefono.text.toString())) { Toast.makeText(this, "Escribe tu celular a 10 dígitos", Toast.LENGTH_SHORT).show(); return@boton }
+            val cuerpo = JSONObject().put("slug", slug).put("proyecto", proyecto).put("uid", uid).put("tipo", if (push.isChecked) "push" else "qr")
+                .put("monto_centavos", centavos).put("telefono", telefono.text.toString())
+            enFondo({ api.llamar("donar.php", cuerpo) }) { d -> pantallaDonativo(slug, d.getJSONObject("donativo")) }
         }
     }
 

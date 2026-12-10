@@ -77,7 +77,7 @@ R=$(curl -s -X POST -H 'Content-Type: application/json' "$BASE/api/login.php" -d
 TOKEN=$(echo "$R" | campo "['token']")
 [ ${#TOKEN} = 64 ] && ok "login de app → token" || mal "login app: $R"
 R=$(curl -s -H "Authorization: Bearer $TOKEN" "$BASE/api/estado.php?version=1")
-[ "$(echo "$R" | campo "['recomendada']")" = "3" ] && ok "estado de la app" || mal "estado: $R"
+[ "$(echo "$R" | campo "['recomendada']")" = "4" ] && ok "estado de la app" || mal "estado: $R"
 R=$(curl -s -X POST -H "Authorization: Bearer $TOKEN" "$BASE/api/salir.php")
 CODIGO=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $TOKEN" "$BASE/api/yo.php")
 [ "$CODIGO" = "401" ] && ok "salir mata el token" || mal "token vivo tras salir ($CODIGO)"
