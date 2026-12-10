@@ -55,3 +55,13 @@ main { max-width:56rem; }
 #f-buscar input { flex:1; min-width:12rem; }
 .barra { gap:.5rem; } .barra .enlace { white-space:nowrap; }
 @media (max-width:30rem) { .dos { grid-template-columns:1fr; } #cuenta-nombre { display:none; } .barra .etiqueta { font-size:.68rem; } .pestanas button { min-width:0; flex:1 1 30%; font-size:.9rem; padding:.55rem .4rem; } }
+.avance { height:.6rem; background:var(--borde); border-radius:99px; overflow:hidden; margin:.5rem 0; }
+.avance span { display:block; height:100%; background:var(--marca); width:0; }
+.evid { display:grid; grid-template-columns:repeat(auto-fill, minmax(11rem, 1fr)); gap:.75rem; margin:.5rem 0; }
+.evid > div { border:1px solid var(--borde); border-radius:10px; padding:.6rem; font-size:.88rem; display:flex; flex-direction:column; gap:.3rem; }
+.evid img { width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:6px; background:var(--fondo); }
+.evid .retirada { opacity:.65; }
+.declaracion { border-left:3px solid var(--marca); padding:.4rem .8rem; margin:.75rem 0; font-size:.9rem; }
+.subform { border-top:1px solid var(--borde); margin-top:.75rem; padding-top:.5rem; }
+details > summary { cursor:pointer; color:var(--marca); margin:.5rem 0; }
+.etiq { font-size:.75rem; padding:.05rem .45rem; border-radius:99px; border:1px solid var(--borde); }

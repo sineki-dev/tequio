@@ -59,7 +59,7 @@
     $('#btn-panel').hidden = !estado.yo || vista === 'panel';
     $('#btn-salir').hidden = !estado.yo;
     if (vista === 'directorio') cargarDirectorio();
-    if (vista === 'fundacion') cargarFundacionPublica(decodeURIComponent(segundo));
+    if (vista === 'fundacion') cargarFundacionPublica(decodeURIComponent(segundo), location.pathname.split('/')[3] ? decodeURIComponent(location.pathname.split('/')[3]) : '');
     if (vista === 'panel') { if (!estado.yo) return ir('/entrar'); pestana('fundacion'); }
     window.scrollTo(0, 0);
   }
@@ -96,23 +96,86 @@
   $('#f-buscar').addEventListener('submit', (ev) => { ev.preventDefault(); cargarDirectorio(); });
 
   // ---------- Página pública de la fundación y donativo ----------
-  const don = { slug: '', monto: 20000, uid: uid() };
-  async function cargarFundacionPublica(slug) {
-    don.slug = slug; don.uid = uid();
+  const don = { slug: '', proyecto: '', monto: 20000, uid: uid() };
+
+  // Evidencias y declaraciones: lo mismo en la página pública y en el panel (con botón de retirar).
+  function pintarEvidencias(cont, lista, retirar) {
+    const caja = el('div', { className: 'evid' });
+    for (const e of lista) {
+      const d = el('div', { className: e.estado === 'retirada' ? 'retirada' : '' });
+      if (e.archivo && !e.es_pdf) d.append(el('a', { href: e.archivo, target: '_blank', rel: 'noopener' }, el('img', { src: e.archivo, alt: e.titulo, loading: 'lazy' })));
+      d.append(el('span', { className: 'etiq', textContent: e.tipo_nombre }), el('b', { textContent: e.titulo }));
+      if (e.descripcion) d.append(el('span', { className: 'suave', textContent: e.descripcion }));
+      if (e.gasto_centavos !== null) d.append(el('span', { textContent: 'Ampara ' + pesos(e.gasto_centavos) + (e.fecha_gasto ? ' · ' + new Date(e.fecha_gasto + 'T12:00').toLocaleDateString('es-MX') : '') }));
+      if (e.archivo && e.es_pdf) d.append(el('a', { href: e.archivo, textContent: 'Descargar PDF' }));
+      if (e.url) { let host = ''; try { host = new URL(e.url).host; } catch (_) {} d.append(el('a', { href: e.url, target: '_blank', rel: 'noopener nofollow', textContent: 'Ver video en ' + host })); }
+      if (e.estado === 'retirada') d.append(el('span', { className: 'aviso chico', textContent: 'Retirada: ' + e.motivo }));
+      d.append(el('span', { className: 'suave chico', textContent: 'Publicada ' + fecha(e.creado_en) }));
+      if (retirar && e.estado === 'publica') d.append(el('button', { className: 'secundario', textContent: 'Retirar', onclick: () => retirar(e) }));
+      caja.append(d);
+    }
+    if (!lista.length) caja.append(el('p', { className: 'suave', textContent: 'Todavía no hay evidencias.' }));
+    cont.append(caja);
+  }
+  function pintarDeclaraciones(cont, lista, texto) {
+    for (const d of lista) {
+      cont.append(el('div', { className: 'declaracion' },
+        el('p', { textContent: `${d.nombre}, ${d.cargo}, firmó el ${fecha(d.creado_en)} la declaración bajo protesta de decir verdad (${d.version}).` }),
+        el('p', { className: 'chico', textContent: `Recibido a esa fecha: ${pesos(d.recibido_centavos)} · Ejercido: ${pesos(d.ejercido_centavos)} · Evidencias vigentes: ${d.evidencias_n}` + (d.comentario ? ' · ' + d.comentario : '') }),
+        el('details', {}, el('summary', { textContent: 'Texto que firmó' }), el('p', { className: 'chico', textContent: texto }), el('p', { className: 'suave chico', textContent: 'Huella de las evidencias al firmar: ' + d.evidencias_sha256 }))));
+    }
+  }
+  function pintarAvance(barra, cifras, pr) {
+    barra.style.width = pr.avance + '%';
+    cifras.textContent = `${pesos(pr.recibido_centavos)} de ${pesos(pr.meta_centavos)} (${pr.avance}%) · ${pr.donativos} donativo(s)` +
+      (pr.cierra_en ? ' · cierra el ' + new Date(pr.cierra_en + 'T12:00').toLocaleDateString('es-MX') : '') + (pr.estado !== 'activo' ? ' · Cerrado' : '') +
+      (pr.gasto_comprobado_centavos ? ' · Comprobado ' + pesos(pr.gasto_comprobado_centavos) : '') + (pr.rendicion_pendiente ? ' · Rendición de cuentas pendiente' : '');
+  }
+
+  async function cargarFundacionPublica(slug, proyecto) {
+    don.slug = slug; don.proyecto = proyecto || ''; don.uid = uid();
     $('#f-donar').hidden = true; $('#donativo-vivo').hidden = true; $('#fp-pausada').hidden = true;
+    $('#fp-proyectos').hidden = true; $('#fp-proyecto').hidden = !proyecto; $('#fp-ficha').hidden = !!proyecto;
+    $('#fp-rend').textContent = '';
     try {
-      const { fundacion: f, pey_modo } = await api('directorio.php?slug=' + encodeURIComponent(slug));
-      $('#modo').hidden = pey_modo !== 'simulado';
-      document.title = f.nombre + ' · Dona con CoDi';
-      $('#fp-causa').textContent = f.causa_nombre + (f.ciudad ? ' · ' + f.ciudad + (f.estado_mx ? ', ' + f.estado_mx : '') : '');
-      $('#fp-nombre').textContent = f.nombre;
-      $('#fp-legal').textContent = f.razon_social + ' · RFC ' + f.rfc;
-      $('#fp-sello').hidden = !f.donataria_sat;
-      $('#fp-desc').textContent = f.descripcion;
-      const s = $('#fp-sitio'); s.hidden = !f.sitio; if (f.sitio) { s.firstChild.href = f.sitio; s.firstChild.textContent = f.sitio.replace(/^https:\/\//, ''); }
-      $('#fp-pausada').hidden = f.puede_donar; $('#f-donar').hidden = !f.puede_donar;
+      const r = await api('directorio.php?slug=' + encodeURIComponent(slug) + (proyecto ? '&proyecto=' + encodeURIComponent(proyecto) : ''));
+      const f = r.fundacion;
+      $('#modo').hidden = r.pey_modo !== 'simulado';
+      $('#fp-volver').textContent = proyecto ? '← ' + f.nombre : '← Todas las fundaciones';
+      $('#fp-volver').href = proyecto ? '/f/' + f.slug : '/';
+      let puede = f.puede_donar;
+      if (proyecto) {
+        const pr = r.proyecto;
+        document.title = pr.titulo + ' · ' + f.nombre;
+        const a = $('#pp-fund'); a.href = '/f/' + f.slug; a.textContent = f.nombre;
+        $('#pp-titulo').textContent = pr.titulo; $('#pp-desc').textContent = pr.descripcion;
+        pintarAvance($('#pp-barra'), $('#pp-cifras'), pr);
+        puede = pr.puede_donar;
+        $('#fp-pausada').textContent = f.puede_donar ? 'Este proyecto ya no está recibiendo donativos.' : 'Esta fundación no está recibiendo donativos por ahora.';
+        pintarEvidencias($('#fp-rend'), pr.evidencias); pintarDeclaraciones($('#fp-rend'), pr.declaraciones, pr.declaracion_texto);
+      } else {
+        document.title = f.nombre + ' · Dona con CoDi';
+        $('#fp-causa').textContent = f.causa_nombre + (f.ciudad ? ' · ' + f.ciudad + (f.estado_mx ? ', ' + f.estado_mx : '') : '');
+        $('#fp-nombre').textContent = f.nombre;
+        $('#fp-legal').textContent = f.razon_social + ' · RFC ' + f.rfc;
+        $('#fp-sello').hidden = !f.donataria_sat;
+        $('#fp-desc').textContent = f.descripcion + (f.recibido_centavos ? `\n\nHa recibido ${pesos(f.recibido_centavos)} en ${f.donativos} donativo(s) por Codi.` : '');
+        const s = $('#fp-sitio'); s.hidden = !f.sitio; if (f.sitio) { s.firstChild.href = f.sitio; s.firstChild.textContent = f.sitio.replace(/^https:\/\//, ''); }
+        $('#fp-pausada').textContent = 'Esta fundación no está recibiendo donativos por ahora.';
+        const lp = $('#fp-proy-lista'); lp.textContent = '';
+        for (const pr of r.proyectos) {
+          const barra = el('span'); const cifras = el('p', { className: 'chico' });
+          lp.append(el('a', { href: `/f/${f.slug}/${pr.slug}`, className: 'tarjeta fundacion' }, el('h2', { textContent: pr.titulo }), el('div', { className: 'avance' }, barra), cifras,
+            el('span', { className: pr.puede_donar ? 'boton-falso' : 'suave chico', textContent: pr.puede_donar ? 'Donar a este proyecto' : 'Ver rendición de cuentas' })));
+          pintarAvance(barra, cifras, pr);
+        }
+        $('#fp-proyectos').hidden = !r.proyectos.length;
+        pintarEvidencias($('#fp-rend'), r.rendicion.evidencias); pintarDeclaraciones($('#fp-rend'), r.rendicion.declaraciones, r.rendicion.declaracion_texto);
+      }
+      $('#fp-pausada').hidden = puede; $('#f-donar').hidden = !puede;
+      $('#f-donar h2').textContent = proyecto ? 'Donar a este proyecto con CoDi' : 'Donar con CoDi';
       elegirMonto(20000);
-    } catch (e) { $('#fp-nombre').textContent = 'No encontramos esa fundación'; $('#fp-desc').textContent = ''; $('#fp-legal').textContent = ''; $('#fp-causa').textContent = ''; $('#fp-sello').hidden = true; $('#fp-sitio').hidden = true; }
+    } catch (e) { $('#fp-ficha').hidden = false; $('#fp-proyecto').hidden = true; $('#fp-nombre').textContent = 'No encontramos esa página'; $('#fp-desc').textContent = ''; $('#fp-legal').textContent = ''; $('#fp-causa').textContent = ''; $('#fp-sello').hidden = true; $('#fp-sitio').hidden = true; }
   }
   function elegirMonto(m) {
     don.monto = m;
@@ -128,7 +191,7 @@
     if (d.tipo === 'push' && monto < 100) return avisar('Para enviarlo a tu celular, escribe el monto (mínimo $1).', true);
     if (d.tipo === 'push' && !/^\d{10}$/.test(d.telefono || '')) return avisar('Escribe tu celular a 10 dígitos.', true);
     enviando(f, true);
-    try { const r = await api('donar.php', { slug: don.slug, uid: don.uid, tipo: d.tipo, monto_centavos: monto, telefono: d.telefono || '' }); pintarDonativo(r.donativo); }
+    try { const r = await api('donar.php', { slug: don.slug, proyecto: don.proyecto, uid: don.uid, tipo: d.tipo, monto_centavos: monto, telefono: d.telefono || '' }); pintarDonativo(r.donativo); }
     catch (e) { avisar(e.message, true); } finally { enviando(f, false); }
   });
   function pintarDonativo(c) {
@@ -174,8 +237,8 @@
   // ---------- Panel ----------
   function pestana(nombre) {
     for (const b of $$('#pestanas button')) b.classList.toggle('activa', b.dataset.ir === nombre);
-    for (const p of ['fundacion', 'donativos', 'persona', 'banco', 'revisar']) $('#p-' + p).hidden = p !== nombre;
-    const cargas = { fundacion: cargarMiFundacion, donativos: () => { cargarResumen(); cargarDonativos(); }, banco: cargarBancos, revisar: cargarRevision };
+    for (const p of ['fundacion', 'donativos', 'proyectos', 'persona', 'banco', 'revisar']) $('#p-' + p).hidden = p !== nombre;
+    const cargas = { fundacion: cargarMiFundacion, proyectos: cargarProyectos, donativos: () => { cargarResumen(); cargarDonativos(); }, banco: cargarBancos, revisar: cargarRevision };
     if (cargas[nombre]) cargas[nombre]().catch((e) => avisar(e.message, true));
   }
   for (const b of $$('#pestanas button')) b.addEventListener('click', () => pestana(b.dataset.ir));
@@ -202,7 +265,7 @@
     if (p.perfil && p.clabe === 'falta') acc.append(el('button', { textContent: 'Registrar la CLABE', onclick: () => pestana('banco') }));
     if (f && f.estado === 'correccion') acc.append(el('button', { textContent: 'Ya corregí: enviar a revisión', onclick: async () => { try { await api('fundacion.php', { accion: 'enviar' }); avisar('Enviada a revisión.'); cargarMiFundacion(); } catch (e) { avisar(e.message, true); } } }));
     const liga = $('#ef-liga'); liga.hidden = !(f && ['aprobada', 'pausada'].includes(f.estado));
-    if (f) { liga.lastChild.href = '/f/' + f.slug; liga.lastChild.textContent = location.host + '/f/' + f.slug; }
+    if (f) { liga.lastChild.href = '/f/' + f.slug; liga.lastChild.textContent = location.host + '/f/' + f.slug; estado.miSlug = f.slug; }
 
     const tb = $('#cuotas-filas'); tb.textContent = '';
     const nomCuota = { pendiente: 'Por pagar', pagada: 'Pagada', vencida: 'Vencida', perdonada: 'Perdonada' };
@@ -242,6 +305,105 @@
   $('#f-fundacion').addEventListener('submit', async (ev) => {
     ev.preventDefault(); const f = ev.target; enviando(f, true);
     try { await api('fundacion.php', { accion: 'guardar', ...Object.fromEntries(new FormData(f)) }); avisar('Guardado.'); await sesion(); cargarMiFundacion(); }
+    catch (e) { avisar(e.message, true); } finally { enviando(f, false); }
+  });
+
+  // ---------- Proyectos y rendición de cuentas (panel) ----------
+  async function cargarProyectos() {
+    if (!estado.miSlug) { try { estado.miSlug = (await api('fundacion.php')).fundacion?.slug; } catch (_) {} }
+    const r = await api('proyectos.php');
+    $('#pr-atrasada').hidden = !r.rendicion_atrasada;
+    $('#pr-atrasada').textContent = r.rendicion_atrasada ? `Rinde cuentas de «${r.rendicion_atrasada}» (evidencias y declaración) para poder abrir otro proyecto.` : '';
+    const lista = $('#pr-lista'); lista.textContent = '';
+    for (const pr of r.proyectos) {
+      const barra = el('span'); const cifras = el('p', { className: 'chico' });
+      const t = el('div', { className: 'tarjeta' }, el('h2', { textContent: pr.titulo }), el('div', { className: 'avance' }, barra), cifras);
+      pintarAvance(barra, cifras, pr);
+      if (pr.estado_real === 'oculto') t.append(el('p', { className: 'aviso', textContent: 'Codi ocultó este proyecto: ' + pr.motivo }));
+      const fila = el('div', { className: 'fila' });
+      if (estado.yo && estado.miSlug && pr.estado_real !== 'oculto') fila.append(el('a', { href: `/f/${estado.miSlug}/${pr.slug}`, textContent: 'Ver página pública' }));
+      if (pr.estado === 'activo') fila.append(el('button', { className: 'secundario', textContent: 'Cerrar proyecto', onclick: async () => { if (!confirm('¿Cerrar el proyecto? Ya no recibirá donativos.')) return; try { await api('proyectos.php', { accion: 'cerrar', slug: pr.slug }); cargarProyectos(); } catch (e) { avisar(e.message, true); } } }));
+      t.append(fila);
+      bloqueRendicion(t, pr.slug, pr.evidencias, pr.declaraciones, pr.declaracion_texto, r.tipos);
+      lista.append(t);
+    }
+    const g = $('#pr-general'); g.textContent = '';
+    g.append(el('h2', { textContent: 'Rendición de cuentas general de la fundación' }), el('p', { className: 'suave chico', textContent: `Para donativos que no son de un proyecto (recibido en total: ${pesos(r.general.recibido_centavos)}).` }));
+    bloqueRendicion(g, '', r.general.evidencias, r.general.declaraciones, r.general.declaracion_texto, r.tipos);
+  }
+
+  function bloqueRendicion(cont, proyecto, evidencias, declaraciones, texto, tipos) {
+    pintarEvidencias(cont, evidencias, async (e) => {
+      const motivo = prompt('¿Por qué la retiras? Se verá en público junto a la evidencia retirada.');
+      if (!motivo) return;
+      try { await api('evidencia.php', { accion: 'retirar', uid: e.uid, motivo }); cargarProyectos(); } catch (er) { avisar(er.message, true); }
+    });
+    pintarDeclaraciones(cont, declaraciones, texto);
+    // Subir evidencia: archivo (foto o PDF) o enlace de video.
+    const tipo = el('select'); for (const [k, v] of Object.entries(tipos)) tipo.append(el('option', { value: k, textContent: v }));
+    const titulo = el('input', { maxLength: 120, placeholder: 'Ej. Factura de la lámina' });
+    const desc = el('input', { maxLength: 1000, placeholder: 'Opcional' });
+    const archivo = el('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp,application/pdf' });
+    const url = el('input', { type: 'url', placeholder: 'https://youtube.com/…' });
+    const gasto = el('input', { inputMode: 'decimal', placeholder: 'Opcional' });
+    const fechaG = el('input', { type: 'date' });
+    const lArchivo = el('label', {}, 'Archivo (foto o PDF, hasta 10 MB) ', archivo);
+    const lUrl = el('label', { hidden: true }, 'Enlace del video ', url);
+    const lGasto = el('div', { className: 'dos' }, el('label', {}, 'Monto que ampara ', gasto), el('label', {}, 'Fecha del gasto ', fechaG));
+    tipo.onchange = () => { const v = tipo.value === 'video'; lArchivo.hidden = v; lUrl.hidden = !v; lGasto.hidden = !['factura', 'recibo'].includes(tipo.value); };
+    tipo.value = 'foto'; tipo.onchange();
+    const subir = el('button', { textContent: 'Publicar evidencia' });
+    subir.onclick = async () => {
+      if (!titulo.value.trim()) return avisar('Ponle un título.', true);
+      const g = gasto.value.trim() ? centavos(gasto.value) : '';
+      if (Number.isNaN(g)) return avisar('El monto no es válido.', true);
+      subir.disabled = true;
+      try {
+        if (tipo.value === 'video') {
+          await api('evidencia.php', { accion: 'video', uid: uid(), proyecto, titulo: titulo.value, descripcion: desc.value, url: url.value });
+        } else {
+          const f = archivo.files[0];
+          if (!f) throw new Error('Elige el archivo.');
+          if (f.size > 10 * 1024 * 1024) throw new Error('El archivo pesa más de 10 MB.');
+          const q = new URLSearchParams({ uid: uid(), tipo: tipo.value, proyecto, titulo: titulo.value, descripcion: desc.value, gasto_centavos: g, fecha_gasto: fechaG.value });
+          const r = await fetch('/api/evidencia_subir.php?' + q, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': f.type || 'application/octet-stream', 'X-CSRF': estado.csrf }, body: f });
+          let j = {}; try { j = await r.json(); } catch (_) {}
+          if (!r.ok || j.ok === false) throw new Error(j.error || (r.status === 413 ? 'El archivo es demasiado grande.' : 'No se pudo subir.'));
+        }
+        avisar('Evidencia publicada.'); cargarProyectos();
+      } catch (e) { avisar(e.message, true); } finally { subir.disabled = false; }
+    };
+    cont.append(el('details', { className: 'subform' }, el('summary', { textContent: 'Agregar evidencia' }),
+      el('p', { className: 'suave chico', textContent: 'Es pública. No subas datos personales de otras personas (tacha nombres, teléfonos o RFC de personas físicas) ni fotos donde se reconozca a niñas o niños sin permiso.' }),
+      el('label', {}, 'Qué es ', tipo), el('label', {}, 'Título ', titulo), el('label', {}, 'Descripción ', desc), lArchivo, lUrl, lGasto, subir));
+    // Declaración bajo protesta (sólo el dueño; el servidor lo valida).
+    const nombre = el('input', { maxLength: 120, autocomplete: 'name' });
+    const cargo = el('input', { maxLength: 80, placeholder: 'Ej. Presidenta del consejo' });
+    const ejercido = el('input', { inputMode: 'decimal', placeholder: '0.00' });
+    const coment = el('input', { maxLength: 1000, placeholder: 'Opcional: qué falta por ejercer, cambios, etc.' });
+    const acepto = el('input', { type: 'checkbox' });
+    const firmar = el('button', { textContent: 'Firmar declaración' });
+    firmar.onclick = async () => {
+      const ej = centavos(ejercido.value);
+      if (Number.isNaN(ej) || !ejercido.value.trim()) return avisar('Escribe cuánto se ha ejercido.', true);
+      firmar.disabled = true;
+      try { await api('declaracion.php', { uid: uid(), proyecto, nombre: nombre.value, cargo: cargo.value, ejercido_centavos: ej, comentario: coment.value, acepto: acepto.checked }); avisar('Declaración firmada y publicada.'); cargarProyectos(); }
+      catch (e) { avisar(e.message, true); } finally { firmar.disabled = false; }
+    };
+    cont.append(el('details', { className: 'subform' }, el('summary', { textContent: 'Firmar declaración bajo protesta' }),
+      el('p', { className: 'chico', textContent: texto }),
+      el('label', {}, 'Tu nombre completo ', nombre), el('label', {}, 'Cargo en la fundación ', cargo), el('label', {}, 'Monto ejercido hasta hoy ', ejercido), el('label', {}, 'Comentario ', coment),
+      el('label', { className: 'casilla' }, acepto, ' Acepto el texto de la declaración y declaro bajo protesta de decir verdad'), firmar,
+      el('p', { className: 'suave chico', textContent: 'Queda pública con la fecha, lo recibido hasta hoy y la huella de las evidencias vigentes. No se puede editar ni borrar; si algo cambia, firma otra.' })));
+  }
+
+  let uidProyecto = uid();
+  $('#f-proyecto').addEventListener('submit', async (ev) => {
+    ev.preventDefault(); const f = ev.target; const d = Object.fromEntries(new FormData(f));
+    const meta = centavos(d.meta);
+    if (!(meta >= 100000)) return avisar('La meta debe ser de al menos $1,000.', true);
+    enviando(f, true);
+    try { await api('proyectos.php', { accion: 'crear', uid: uidProyecto, titulo: d.titulo, descripcion: d.descripcion, meta_centavos: meta, cierra_en: d.cierra_en }); uidProyecto = uid(); f.reset(); avisar('Proyecto abierto.'); cargarProyectos(); }
     catch (e) { avisar(e.message, true); } finally { enviando(f, false); }
   });
 

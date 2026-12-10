@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <title>Codi · donativos directos a fundaciones con CoDi</title>
 <meta name="description" content="Directorio de fundaciones verificadas. Dona con CoDi: el donativo va directo de tu banco a la cuenta de la fundación.">
-<link rel="stylesheet" href="/estilo.css?v=5">
+<link rel="stylesheet" href="/estilo.css?v=6">
 </head>
 <body>
 <header class="barra">
@@ -35,8 +35,15 @@
 
   <!-- Página pública de una fundación -->
   <section id="v-fundacion" hidden>
-    <p><a href="/" class="volver">← Todas las fundaciones</a></p>
-    <article class="tarjeta">
+    <p><a href="/" class="volver" id="fp-volver">← Todas las fundaciones</a></p>
+    <article class="tarjeta" id="fp-proyecto" hidden>
+      <p class="suave chico">Proyecto de <a id="pp-fund"></a></p>
+      <h1 id="pp-titulo"></h1>
+      <div class="avance"><span id="pp-barra"></span></div>
+      <p id="pp-cifras" class="chico"></p>
+      <p id="pp-desc" class="parrafos"></p>
+    </article>
+    <article class="tarjeta" id="fp-ficha">
       <p class="suave" id="fp-causa"></p>
       <h1 id="fp-nombre"></h1>
       <p class="suave" id="fp-legal"></p>
@@ -68,6 +75,15 @@
       <p id="dv-estado" class="estado"></p>
       <button id="dv-otro" class="secundario">Hacer otro donativo</button>
     </div>
+    <section id="fp-proyectos" hidden>
+      <h2>Proyectos</h2>
+      <div id="fp-proy-lista"></div>
+    </section>
+    <section id="fp-rendicion" class="tarjeta">
+      <h2>Rendición de cuentas</h2>
+      <p class="suave chico">Lo publica la fundación: fotos, videos, facturas y recibos, y su declaración bajo protesta de decir verdad de que los donativos se usaron para lo anunciado. Nada se borra: lo que retiran queda visible como retirado.</p>
+      <div id="fp-rend"></div>
+    </section>
   </section>
 
   <!-- Entrar / registrar fundación -->
@@ -100,6 +116,7 @@
     <nav class="pestanas" id="pestanas">
       <button data-ir="fundacion" class="activa">Mi fundación</button>
       <button data-ir="donativos">Donativos</button>
+      <button data-ir="proyectos">Proyectos y evidencias</button>
       <button data-ir="persona">Cobrar en persona</button>
       <button data-ir="banco">Mi CLABE</button>
       <button data-ir="revisar" id="pest-revisar" hidden>Revisar</button>
@@ -139,6 +156,23 @@
         <h2>Lo que le pagas a Codi</h2>
         <table class="lista"><thead><tr><th>Concepto</th><th>Monto</th><th>Estado</th><th></th></tr></thead><tbody id="cuotas-filas"></tbody></table>
       </div>
+    </div>
+
+    <div id="p-proyectos" hidden>
+      <p id="pr-atrasada" class="aviso" hidden></p>
+      <form id="f-proyecto" class="tarjeta">
+        <h2>Abrir un proyecto con meta</h2>
+        <p class="suave chico">Cada donativo llega directo a la cuenta de la fundación; la meta sólo informa al público (te quedas con lo que juntes). Al terminar, sube evidencias y firma la declaración: si un proyecto cerrado con donativos pasa 60 días sin declaración, no podrás abrir otro.</p>
+        <label>Título <input name="titulo" maxlength="120" required></label>
+        <label>¿Qué van a hacer y en qué se usará el dinero? <textarea name="descripcion" rows="5" maxlength="4000" required></textarea></label>
+        <div class="dos">
+          <label>Meta en pesos <input name="meta" inputmode="decimal" required placeholder="50000"></label>
+          <label>Cierra el (opcional) <input name="cierra_en" type="date"></label>
+        </div>
+        <button>Abrir proyecto</button>
+      </form>
+      <div id="pr-lista"></div>
+      <div class="tarjeta" id="pr-general"></div>
     </div>
 
     <div id="p-donativos" hidden>
@@ -202,6 +236,6 @@
   </section>
   <p id="mensaje" role="status" class="mensaje" hidden></p>
 </main>
-<script src="/app.js?v=5"></script>
+<script src="/app.js?v=6"></script>
 </body>
 </html>
