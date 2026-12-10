@@ -34,3 +34,29 @@ La llave y el secreto del webhook de Taro se movieron (sin imprimirlos) a la con
 privada de Codi; `taro-dev` se apaga. **Codi arranca en modo simulado**: pasar a producción
 (dinero real) lo autoriza Fernando, después de apuntar el webhook de esa llave en el portal de
 Pey a `https://codi.fulldi.com/api/webhook_pey.php` y de la prueba de $0.01.
+
+## 10 dic 2026 — Fernando: es fondeo de proyectos con recompensa (corrige «cobros»)
+«La gente sube proyectos y el público fondea; yo genero los cobros con Pey pero llega a los
+founders directo.» Reemplaza la lectura de «cobros de un negocio» del mismo día (el motor de
+cobro CoDi sin custodia se queda: cambia el dominio).
+- El público recibe **recompensa** (no participación, intereses ni regalías): así no es
+  financiamiento colectivo reservado a una IFC (Ley Fintech art. 15-16).
+- Cada founder registra su CLABE en Pey; cada aportación es un cobro CoDi dirigido a esa CLABE.
+- **Fernando aprueba** cada proyecto antes de que se publique (CoDi no tiene contracargos).
+- La app se publica al canal privado de **DeviceBridge** como las demás (sin descarga pública).
+
+## 10 dic 2026 — PROPUESTA (pendiente de Fernando): «todo o nada» sin custodia
+Problema: con CoDi el dinero llega directo al founder, así que no se puede retener hasta saber
+si el proyecto llegó a la meta, y las recompensas dependen de llegar.
+Propuesta:
+1. Durante la campaña el público hace una **promesa** (monto + recompensa, celular y correo
+   verificados). No se mueve dinero.
+2. **Al llegar la meta en promesas** se manda a cada quien su cobro CoDi al celular, con 72 h y
+   dos recordatorios. La recompensa sólo se gana pagando.
+3. La campaña sigue abierta hasta su fecha; lo que se prometa después se cobra al momento.
+4. Al cierre, **éxito = pagado ≥ meta**. Se ven aparte «prometido» y «pagado».
+5. Si al cierre lo pagado no llega: el founder elige **entregar con lo juntado** o **devolver por
+   SPEI** en 5 días hábiles (obligación en sus términos; Codi lleva la lista y las claves de
+   rastreo).
+6. Quien promete y no paga queda marcado: su siguiente promesa se paga al momento.
+Reemplazaría a «se queda con lo que juntó» del mismo día.
