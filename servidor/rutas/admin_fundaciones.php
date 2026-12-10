@@ -5,11 +5,13 @@ declare(strict_types=1);
  *   GET ?estado=en_revision|aprobada|…  lista con lo que se revisa: RFC, razón social, titular y
  *       banco de la CLABE (••últimos 4), inscripción, lo recibido y las cuotas sin pagar.
  *   POST {"slug","accion":"aprobar|rechazar|correccion|pausar|reanudar","motivo","donataria_sat":true}
+ *   POST {"slug","accion":"ocultar_proyecto","proyecto":<slug>,"motivo"}
+ *   POST {"slug","accion":"retirar_evidencia","evidencia":<uid>,"motivo"}   (abuso o datos de terceros)
  * Aprobar exige inscripción pagada y haber visto la fundación en el padrón de donatarias del SAT.
  * Rechazar, corrección y pausa exigen motivo (se le enseña a la fundación). Para cualquier otra
  * persona la ruta no existe (404).
  */
-require_once __DIR__ . '/../fundaciones.php';
+require_once __DIR__ . '/../proyectos.php';
 
 [$db, $sesion] = ruta_con_sesion('admin_fundaciones');
 if (!es_admin($db, $sesion['usuario_id'])) responder_error('No existe.', 404);
@@ -21,6 +23,19 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     if (!$f) responder_error('No encuentro esa fundación.', 404);
     $accion = (string)($d['accion'] ?? '');
     $motivo = texto($d, 'motivo', 500);
+    if ($accion === 'ocultar_proyecto' || $accion === 'retirar_evidencia') {
+        if ($motivo === '') responder_error('Escribe el motivo: se le enseña a la fundación y al público.', 400);
+        if ($accion === 'ocultar_proyecto') {
+            $q = $db->prepare("UPDATE {$p}_proyectos SET estado = 'oculto', motivo = ? WHERE cuenta_id = ? AND slug = ?");
+            $q->execute([$motivo, (int)$f['cuenta_id'], (string)($d['proyecto'] ?? '')]);
+        } else {
+            $q = $db->prepare("UPDATE {$p}_evidencias SET estado = 'retirada', motivo = ?, retirada_en = UTC_TIMESTAMP() WHERE cuenta_id = ? AND uid = ? AND estado = 'publica'");
+            $q->execute(['Codi la retiró: ' . $motivo, (int)$f['cuenta_id'], (string)($d['evidencia'] ?? '')]);
+        }
+        if ($q->rowCount() === 0) responder_error('No encontré eso, o ya estaba así.', 404);
+        bitacora($db, (int)$f['cuenta_id'], $sesion['usuario_id'], $accion);
+        responder(['hecho' => $accion]);
+    }
     $pasos = fundacion_pasos($db, $f, (int)$f['cuenta_id']);
     $desde = ['aprobar' => ['en_revision'], 'rechazar' => ['en_revision', 'correccion', 'aprobada', 'pausada'],
               'correccion' => ['en_revision'], 'pausar' => ['aprobada'], 'reanudar' => ['pausada']];

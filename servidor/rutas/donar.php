@@ -2,13 +2,13 @@
 declare(strict_types=1);
 /*
  * Ruta pública `donar`: quien dona (sin cuenta) pide el QR CoDi o la solicitud a su celular.
- *   POST {"slug","uid","tipo":"qr|push","monto_centavos","telefono"}
+ *   POST {"slug","uid","tipo":"qr|push","monto_centavos","telefono","proyecto":<slug opcional>}
  *   GET  ?slug=…&uid=…   estado de ese donativo (para que la página vea cuándo llegó)
  * El cobro va a la CLABE de la fundación: el dinero nunca pasa por Codi. QR con monto 0 = quien
  * dona escribe el monto en su banco. Idempotente por uid. Del celular sólo se guardan 4 dígitos.
  * Límites por IP: 20 donativos cada 10 minutos; 300 consultas por minuto.
  */
-require_once __DIR__ . '/../fundaciones.php';
+require_once __DIR__ . '/../proyectos.php';
 
 $db = base_datos();
 $p = prefijo();
@@ -40,9 +40,17 @@ if (!$previo && !fundacion_puede_donar($db, $f)) responder_error('Esta fundació
 $tipo = ($d['tipo'] ?? '') === 'push' ? 'push' : 'qr';
 $monto = (int)($d['monto_centavos'] ?? 0);
 if ($tipo === 'push' && $monto < 100) responder_error('Para enviarlo a tu celular, el donativo mínimo es de $1.00.', 400);
+$proyectoId = null;
 $concepto = mb_substr('Donativo ' . $f['nombre'], 0, 40);
+if (!$previo && ($d['proyecto'] ?? '') !== '') {
+    $pr = proyecto_por_slug($db, (int)$f['cuenta_id'], (string)$d['proyecto']);
+    if (!$pr || !proyecto_abierto($pr)) responder_error('Ese proyecto ya no está recibiendo donativos.', 409);
+    $proyectoId = (int)$pr['id'];
+    $concepto = mb_substr('Donativo ' . $pr['titulo'], 0, 40);
+}
 $cobro = codi_crear_cobro($db, ['cuenta_id' => (int)$f['cuenta_id'], 'usuario_id' => null], $uid, [
     'tipo' => $tipo, 'monto_centavos' => $monto, 'concepto' => $concepto, 'proposito' => 'donativo',
     'telefono' => preg_replace('/\D/', '', (string)($d['telefono'] ?? '')), 'vence_seg' => $tipo === 'push' ? 900 : 1800,
+    'proyecto_id' => $proyectoId,
 ]);
 responder(['donativo' => $salida($cobro)]);

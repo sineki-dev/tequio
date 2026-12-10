@@ -43,6 +43,8 @@ const USO_FUNCIONES = [
     'cobros'   => ['cobros', 'cobros', false],
     'banco'    => ['cuentas_banco', 'banco', true],
     'fundacion' => ['fundaciones', 'fundacion', true],
+    'proyectos' => ['proyectos', 'proyectos', false],
+    'evidencias' => ['evidencias', 'proyectos', false],
 ];
 
 /** Fecha del aviso que abre el candado ('uso' o 'estimulos'); cadena vacía = cerrado. */

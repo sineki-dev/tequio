@@ -18,7 +18,7 @@ const EQUIPO_PUEDE = ['yo', 'inicio', 'estado', 'sync_subir', 'sync_bajar', 'fal
 /** Sólo el dueño, aunque una casilla dijera otra cosa. */
 /** banco_registrar: la CLABE es a donde llega el dinero. simular_pago: sólo existe en modo simulado. */
 /** fundacion_editar: datos legales de la fundación. cuota_pagar: lo que se le paga a Codi. */
-const SOLO_DUENO = ['plan', 'suscripcion', 'cambiar_segmento', 'borrar_cuenta', 'banco_registrar', 'simular_pago', 'fundacion_editar', 'cuota_pagar', 'admin_fundaciones'];
+const SOLO_DUENO = ['plan', 'suscripcion', 'cambiar_segmento', 'borrar_cuenta', 'banco_registrar', 'simular_pago', 'fundacion_editar', 'cuota_pagar', 'admin_fundaciones', 'declarar'];
 
 /** Roles fijos de fábrica: nombre visible y rutas que suman. */
 const ROLES_FIJOS = [
@@ -28,8 +28,8 @@ const ROLES_FIJOS = [
     'ayudante'  => ['Ayudante', 'Lo del día, sin números'],
 ];
 const ROL_RUTAS = [
-    'gerente'   => ['equipo', 'equipo_invitar', 'equipo_quitar', 'rol_guardar', 'rol_borrar', 'reportes', 'catalogo_editar', 'cobro_crear', 'cobros', 'banco', 'fundacion'],
-    'encargado' => ['reportes', 'catalogo_editar', 'cobro_crear', 'cobros', 'banco', 'fundacion'],
+    'gerente'   => ['equipo', 'equipo_invitar', 'equipo_quitar', 'rol_guardar', 'rol_borrar', 'reportes', 'catalogo_editar', 'cobro_crear', 'cobros', 'banco', 'fundacion', 'proyectos', 'evidencias'],
+    'encargado' => ['reportes', 'catalogo_editar', 'cobro_crear', 'cobros', 'banco', 'fundacion', 'proyectos', 'evidencias'],
     'cajero'    => ['cobro_crear', 'cobros'],
     'ayudante'  => [],
 ];

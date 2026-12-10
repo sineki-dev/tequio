@@ -8,7 +8,9 @@ declare(strict_types=1);
  *   php comisiones.php
  */
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
-require_once __DIR__ . '/fundaciones.php';
+require_once __DIR__ . '/proyectos.php';
 
-$r = fundacion_cobrar_comisiones(base_datos());
-echo gmdate('c') . " periodo {$r['periodo']}: {$r['comisiones_nuevas']} comisiones nuevas, {$r['vencidas']} vencidas, {$r['pausadas']} fundaciones pausadas\n";
+$db = base_datos();
+$cerrados = proyectos_cerrar_vencidos($db);
+$r = fundacion_cobrar_comisiones($db);
+echo gmdate('c') . " periodo {$r['periodo']}: {$r['comisiones_nuevas']} comisiones nuevas, {$r['vencidas']} vencidas, {$r['pausadas']} fundaciones pausadas, {$cerrados} proyectos cerrados por fecha\n";

@@ -103,10 +103,11 @@ function codi_crear_cobro(PDO $db, array $sesion, string $uid, array $datos): ar
     }
 
     $numRef = (string)random_int(1, 9999999);
-    $db->prepare("INSERT INTO {$p}_cobros (cuenta_id, uid, usuario_id, cuenta_banco_id, tipo, monto_centavos, concepto, num_ref, telefono_ult4, modo, estado, vence_en, proposito, cuota_id)
-                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'creando', UTC_TIMESTAMP() + INTERVAL ? SECOND, ?, ?)")
+    $proyectoId = $proposito === 'donativo' && !empty($datos['proyecto_id']) ? (int)$datos['proyecto_id'] : null;
+    $db->prepare("INSERT INTO {$p}_cobros (cuenta_id, uid, usuario_id, cuenta_banco_id, tipo, monto_centavos, concepto, num_ref, telefono_ult4, modo, estado, vence_en, proposito, cuota_id, proyecto_id)
+                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'creando', UTC_TIMESTAMP() + INTERVAL ? SECOND, ?, ?, ?)")
        ->execute([$cuentaId, $uid, $sesion['usuario_id'], $banco['id'] ?? null, $tipo, $centavos, $concepto, $numRef,
-                  $tipo === 'push' ? substr($telefono, -4) : '', $modo, $vence, $proposito, $cuotaId]);
+                  $tipo === 'push' ? substr($telefono, -4) : '', $modo, $vence, $proposito, $cuotaId, $proyectoId]);
     $id = (int)$db->lastInsertId();
     $meta = ['cuenta' => (string)$cuentaId, 'cobro' => $uid];
     try {
