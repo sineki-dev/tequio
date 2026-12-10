@@ -19,6 +19,15 @@ Protocolo vigente: `python B:/Apps/SINEKI/motor-apps/herramientas/entorno.py .` 
 | Tareas | `/etc/cron.d/codi` (fuente: `despliegue/cron-codi`): poda 09:30 UTC, respaldo de la base 09:45 UTC (14 días en `/srv/codi/respaldos`). Marca de éxito: `/var/log/codi/limpiar.ok`. |
 | Pey | Modo `simulado`. Llave y secreto movidos de Taro (10 dic 2026). Webhook en el portal: todavía apunta a Taro; debe apuntar a `https://codi.fulldi.com/api/webhook_pey.php`. |
 
+## App Android
+
+| | |
+|---|---|
+| Herramientas | Java 21 (`openjdk-21-jdk-headless`, apt), SDK en `/opt/android-sdk` (cmdline-tools, platforms;android-36, build-tools;36.0.0, platform-tools; licencias del SDK aceptadas el 10 dic 2026), Gradle 8.11.1 en `/opt/gradle`. Instalado el 10 dic 2026 para Codi; los otros proyectos de la máquina no lo usan. |
+| Compilar | `ssh fulldi bash /srv/codi/dev/despliegue/compilar-app.sh` (rama `dev` del repo del servidor, en `/srv/codi/compilar`, como `codi`; registro en `/srv/codi/compilar.log`) |
+| Publicar | `… compilar-app.sh publicar` → `/srv/codi/apk/codi-<versión>-<code>.apk` y `ultima.json`; se niega si versionCode no sube. Servido en `/descargas/` (sin listado). |
+| Firma | Llave de depuración de `codi` en `/srv/codi/.android/debug.keystore` (SHA-256 del certificado 5dc61352…4100ac). Copiarla fuera junto con los respaldos: si se pierde, los teléfonos no aceptan la actualización. |
+
 ## Publicar
 
 ```

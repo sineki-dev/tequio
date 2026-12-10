@@ -36,7 +36,7 @@ reportes con filtros y CSV · comprobantes después · notas por renglón · voc
 | Aviso de privacidad y términos (datos financieros = delicados; LFPDPPP 2025) aprobados por Fernando y aceptados al registrarse | L | No | M |
 | Opinión legal: que orquestar cobros CoDi sin custodia no requiere autorización (Ley Fintech, PLD/agregadores) | L | — | — |
 | Recuperar contraseña y verificar el correo | L | No | M |
-| Compilar la app: puente de compilación con SDK 36 (como el de otras apps) y canal privado del APK | L | No | S |
+| Probar la app en un teléfono real (entrar, cobrar, pagado) y decidir la llave de firma de producción | L | No | S |
 | La app pide `estado` al abrir (freno de versión, novedades) y `tiene()` por módulo | L | Parcial | S |
 | Copia de la base fuera de fulldi y alerta si la poda o el respaldo no corren (T25, T28) | L | No | S |
 | Pagos en revisión: aceptar, devolver o corregir con motivo (`cob.revision`) | M | No | M |
