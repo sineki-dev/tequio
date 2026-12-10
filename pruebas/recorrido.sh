@@ -9,6 +9,8 @@ TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 # Corre EN el servidor como root (ssh fulldi 'bash -s URL' < pruebas/recorrido.sh): al final borra las cuentas @codi.test.
 limpiar() { sudo -u codi mysql codi_dev -N -e "DELETE c FROM cdi_cuentas c JOIN cdi_miembros m ON m.cuenta_id = c.id JOIN cdi_usuarios u ON u.id = m.usuario_id WHERE u.correo LIKE '%@codi.test'; DELETE FROM cdi_usuarios WHERE correo LIKE '%@codi.test';" 2>/dev/null; rm -rf "$TMP"; }
 trap limpiar EXIT
+# Corre desde el mismo servidor: su IP choca con el límite de 5 registros por hora. Se libera sólo el de registro.
+sudo -u codi mysql codi_dev -N -e "DELETE FROM cdi_limites WHERE clave LIKE 'registro:%'"
 JAR=$TMP/galletas
 FALLAS=0
 ok()   { echo "  ok   $1"; }

@@ -13,6 +13,8 @@ limpiar() {
   rm -rf "$TMP"
 }
 trap limpiar EXIT
+# Corre desde el mismo servidor: su IP choca con el límite de 5 registros por hora. Se libera sólo el de registro.
+sudo -u codi mysql codi_dev -N -e "DELETE FROM cdi_limites WHERE clave LIKE 'registro:%'"
 FALLAS=0
 ok()   { echo "  ok   $1"; }
 mal()  { echo "  MAL  $1"; FALLAS=$((FALLAS+1)); }
