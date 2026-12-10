@@ -8,6 +8,9 @@ BASE=${1:-https://codi.fulldi.com}
 TMP=$(mktemp -d)
 SQL() { sudo -u codi mysql codi_dev -N -e "$1"; }
 limpiar() {
+  for id in $(SQL "SELECT c.id FROM cdi_cuentas c JOIN cdi_miembros m ON m.cuenta_id = c.id JOIN cdi_usuarios u ON u.id = m.usuario_id WHERE u.correo LIKE '%@codi.test'"); do
+    [[ "$id" =~ ^[0-9]+$ ]] && rm -rf "/srv/codi/archivos/$id"
+  done
   SQL "DELETE c FROM cdi_cuentas c JOIN cdi_miembros m ON m.cuenta_id = c.id JOIN cdi_usuarios u ON u.id = m.usuario_id WHERE u.correo LIKE '%@codi.test';
        DELETE FROM cdi_usuarios WHERE correo LIKE '%@codi.test';"
   rm -rf "$TMP"
