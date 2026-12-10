@@ -1,0 +1,6 @@
+nuc.sincronia|req|nuc.cuenta
+nuc.respaldo|req|nuc.sincronia
+nuc.actualizar|req|nuc.cuenta
+equ.roles|req|nuc.cuenta
+ven.cobro|ali|nuc.sincronia
+mod.base|inc|nuc.cuenta,nuc.sincronia,nuc.respaldo,nuc.actualizar,nuc.fallos,equ.roles

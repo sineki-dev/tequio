@@ -1,0 +1,11 @@
+nuc|rama|hecho|Núcleo|Lo que tiene toda cuenta
+equ|rama|hecho|Equipo|Gente, roles y aparatos
+ven|rama|idea|Ventas|Cobrar y vender
+nuc.cuenta|fn|hecho|Cuenta|Alta, acceso y sesión
+nuc.sincronia|fn|diseño|Sincronía|Bajar, subir, bajar; idempotente por uid
+nuc.respaldo|fn|diseño|Respaldo|Copias en el servidor y restauración
+nuc.actualizar|fn|diseño|Actualización|Seis capas: segmento, cuenta, tienda, flexible, freno, novedades
+nuc.fallos|fn|diseño|Reporte de fallos|Paracaídas: traza en la siguiente apertura
+equ.roles|fn|diseño|Roles y permisos|Lista blanca por rol y casillas por módulo
+ven.cobro|fn|idea|Cobro|Venta con forma de pago, en centavos
+mod.base|mod|diseño|Base|Lo que se enciende al entrar

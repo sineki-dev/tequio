@@ -1,0 +1,8 @@
+# Configuración privada: nunca en el repo
+privado/
+config/*.json
+.env
+*.keystore
+*.jks
+build/
+.gradle/

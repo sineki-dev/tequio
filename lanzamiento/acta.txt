@@ -1,0 +1,5 @@
+# Acta de lanzamiento. Formato y reglas: LANZAMIENTO.md del motor, §5.
+# id | estado | fecha (AAAA-MM-DD) | quién | evidencia
+# estado: pasa · falla · na (no aplica, con motivo) · acepta (sólo A y M, lo decide el dueño) · pendiente
+#
+# Los renglones por contestar los agrega: python <motor>/herramientas/lanzar.py . acta

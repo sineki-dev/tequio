@@ -1,0 +1,4 @@
+# Funciones del grafo que puede usar la IA (docs/IA.md). La IA nace apagada: esto sólo dice qué
+# podría usar el día que se prenda. Formato: id|efecto|permiso|params|confirma
+nuc.cuenta|lee|todos||no
+ven.cobro|dinero|ventas.cobrar|cliente_uid:texto,monto:centavos,forma:texto|si

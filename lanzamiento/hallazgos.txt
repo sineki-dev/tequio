@@ -1,0 +1,3 @@
+# Hallazgos de las mesas. Formato y reglas: LANZAMIENTO.md del motor, §5.
+# id | mesa | gravedad (B, A, M) | estado | dónde (archivo:línea o pasos) | qué pasa | cómo se arregla (o motivo)
+# estado: abierto · arreglado (falta comprobarlo) · verificado · aceptado (sólo A y M) · descartado
