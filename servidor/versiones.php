@@ -13,7 +13,7 @@ const APP_VERSION_MINIMA = 0;
 /** La app baja la nueva en segundo plano si está debajo de ésta (o la tienda lleva días sin actualizarla). */
 const APP_VERSION_RECOMENDADA = 1;
 /** Liga para quien no instaló desde la tienda (vacío = no hay). */
-const APP_APK_URL = '';
+const APP_APK_URL = 'https://codi.fulldi.com/descargas/ultima.json';
 
 /** Lo que tiene toda cuenta. */
 const MODULOS_TODOS = ['cobros', 'banco', 'clientes'];
