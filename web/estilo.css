@@ -52,4 +52,6 @@ a.fundacion p { margin:0; flex:1; color:var(--suave); font-size:.92rem; }
 .pestanas { flex-wrap:wrap; } .pestanas button { min-width:7rem; }
 main { max-width:56rem; }
 #v-fundacion, #v-entrar, #v-panel { max-width:40rem; margin:0 auto; }
-@media (max-width:30rem) { .dos { grid-template-columns:1fr; } .barra { flex-wrap:wrap; } }
+#f-buscar input { flex:1; min-width:12rem; }
+.barra { gap:.5rem; } .barra .enlace { white-space:nowrap; }
+@media (max-width:30rem) { .dos { grid-template-columns:1fr; } #cuenta-nombre { display:none; } .barra .etiqueta { font-size:.68rem; } .pestanas button { min-width:0; flex:1 1 30%; font-size:.9rem; padding:.55rem .4rem; } }
