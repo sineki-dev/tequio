@@ -8,6 +8,7 @@ BASE=${1:-https://codi.fulldi.com}
 TMP=$(mktemp -d)
 SQL() { sudo -u codi mysql codi_dev -N -e "$1"; }
 limpiar() {
+  SQL "DELETE FROM cdi_campanas WHERE titulo LIKE 'Prueba automática%'"
   for id in $(SQL "SELECT c.id FROM cdi_cuentas c JOIN cdi_miembros m ON m.cuenta_id = c.id JOIN cdi_usuarios u ON u.id = m.usuario_id WHERE u.correo LIKE '%@codi.test'"); do
     [[ "$id" =~ ^[0-9]+$ ]] && rm -rf "/srv/codi/archivos/$id"
   done
@@ -189,6 +190,38 @@ R=$(pub "$BASE/api/directorio.php?slug=$SLUG")
 echo "$R" | python3 -c "import sys,json; print([p['rendicion_pendiente'] for p in json.load(sys.stdin)['proyectos'] if p['slug']=='$P2'])" | grep -q True && ok "el público ve «rendición pendiente»" || mal "sin aviso público de rendición"
 R=$(w a -X POST "$BASE/api/admin_fundaciones.php" -d "{\"slug\":\"$SLUG\",\"accion\":\"ocultar_proyecto\",\"proyecto\":\"$P2\",\"motivo\":\"Prueba\"}")
 [ "$(echo "$R" | campo "['hecho']")" = "ocultar_proyecto" ] && ok "el administrador oculta un proyecto con motivo" || mal "ocultar: $R"
+
+echo "7. Campañas especiales (emergencias y eventos)"
+CODIGO=$(w f -o /dev/null -w '%{http_code}' "$BASE/api/admin_campanas.php")
+[ "$CODIGO" = "404" ] && ok "una fundación no ve la administración de campañas" || mal "admin_campanas para no admin: $CODIGO"
+R=$(w a -X POST "$BASE/api/admin_campanas.php" -d '{"accion":"crear","tipo":"emergencia","titulo":"Prueba automática: sismo","zona":"Oaxaca","descripcion":"Campaña creada por la prueba automática; se borra al terminar la prueba.","sin_comision":true}')
+CS=$(echo "$R" | python3 -c "import sys,json; print([c['slug'] for c in json.load(sys.stdin)['campanas'] if c['titulo']=='Prueba automática: sismo'][0])" 2>/dev/null)
+[ -n "$CS" ] && ok "el administrador crea la campaña" || mal "crear campaña: $R"
+R=$(w a -X POST "$BASE/api/admin_campanas.php" -d "{\"accion\":\"enlace\",\"slug\":\"$CS\",\"nombre\":\"Malo\",\"url\":\"javascript:alert(1)\"}")
+[ "$(echo "$R" | campo "['ok']")" = "False" ] && ok "enlace oficial que no es https → rechazado" || mal "aceptó enlace malo: $R"
+w a -X POST "$BASE/api/admin_campanas.php" -d "{\"accion\":\"enlace\",\"slug\":\"$CS\",\"nombre\":\"Fondo de ejemplo\",\"url\":\"https://example.org/donar\"}" > /dev/null
+CUENTA=$(SQL "SELECT cuenta_id FROM cdi_fundaciones WHERE slug='$SLUG'")
+MES=$(TZ=America/Mexico_City date +%Y-%m)
+recibido_mes() { sudo -u codi APP_CONFIG=/srv/codi/privado/config.json php -r 'require "/srv/codi/dev/servidor/fundaciones.php"; echo fundacion_recibido_mes(base_datos(), (int)$argv[1], $argv[2]);' "$CUENTA" "$MES"; }
+ANTES=$(recibido_mes)
+R=$(w f -X POST "$BASE/api/proyectos.php" -d "{\"accion\":\"crear\",\"uid\":\"$(uuid)\",\"titulo\":\"Víveres para el sismo\",\"descripcion\":\"Agua, comida y cobijas para las familias afectadas por el sismo de prueba.\",\"meta_centavos\":300000,\"campana\":\"$CS\"}")
+PC=$(echo "$R" | python3 -c "import sys,json; print([p['slug'] for p in json.load(sys.stdin)['proyectos'] if p['campana'] and p['campana']['slug']=='$CS'][0])" 2>/dev/null)
+[ -n "$PC" ] && ok "la fundación suma un proyecto a la campaña" || mal "sumar proyecto: $R"
+UCA=$(uuid); pub -X POST "$BASE/api/donar.php" -d "{\"slug\":\"$SLUG\",\"proyecto\":\"$PC\",\"uid\":\"$UCA\",\"tipo\":\"qr\",\"monto_centavos\":10000}" > /dev/null
+w f -X POST "$BASE/api/simular_pago.php" -d "{\"uid\":\"$UCA\"}" > /dev/null
+R=$(pub "$BASE/api/campanas.php?slug=$CS")
+N=$(echo "$R" | python3 -c "import sys,json; c=json.load(sys.stdin)['campana']; print(c['recibido_centavos'], c['fundaciones'], len(c['proyectos']), len(c['enlaces']))")
+[ "$N" = "10000 1 1 1" ] && ok "página pública: \$100 a 1 fundación, su proyecto y 1 fondo oficial" || mal "campaña pública: $N"
+[ "$(SQL "SELECT COALESCE(cuenta_banco_id,0) > 0 FROM cdi_cobros WHERE uid='$UCA'")" = "1" ] && ok "el donativo de campaña va a la CLABE de la fundación" || mal "donativo de campaña sin CLABE"
+[ "$(recibido_mes)" = "$ANTES" ] && ok "campaña sin comisión: ese donativo no paga el 1%" || mal "cuenta para comisión: antes $ANTES, después $(recibido_mes)"
+[ "$(pub "$BASE/api/campanas.php" | python3 -c "import sys,json; print(any(c['slug']=='$CS' for c in json.load(sys.stdin)['campanas']))")" = "True" ] && ok "aparece en la portada" || mal "no aparece en la lista"
+R=$(w a -X POST "$BASE/api/admin_campanas.php" -d "{\"accion\":\"quitar_proyecto\",\"slug\":\"$CS\",\"fundacion\":\"$SLUG\",\"proyecto\":\"$PC\",\"motivo\":\"Prueba\"}")
+[ "$(pub "$BASE/api/campanas.php?slug=$CS" | campo "['campana']['fundaciones']")" = "0" ] && ok "el administrador saca un proyecto con motivo" || mal "quitar proyecto: $R"
+w a -X POST "$BASE/api/admin_campanas.php" -d "{\"accion\":\"cerrar\",\"slug\":\"$CS\"}" > /dev/null
+R=$(w f -X POST "$BASE/api/proyectos.php" -d "{\"accion\":\"crear\",\"uid\":\"$(uuid)\",\"titulo\":\"Tarde\",\"descripcion\":\"Proyecto que llega tarde a una campaña ya cerrada para la prueba.\",\"meta_centavos\":300000,\"campana\":\"$CS\"}")
+[ "$(echo "$R" | campo "['ok']")" = "False" ] && ok "campaña cerrada no acepta proyectos" || mal "cerrada aceptó: $R"
+w a -X POST "$BASE/api/admin_campanas.php" -d "{\"accion\":\"ocultar\",\"slug\":\"$CS\"}" > /dev/null
+[ "$(curl -s -o /dev/null -w '%{http_code}' "$BASE/api/campanas.php?slug=$CS")" = "404" ] && ok "campaña oculta → 404" || mal "oculta visible"
 
 echo
 [ $FALLAS = 0 ] && echo "TODO BIEN" || { echo "$FALLAS FALLA(S)"; exit 1; }

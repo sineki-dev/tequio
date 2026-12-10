@@ -113,6 +113,16 @@ class MainActivity : Activity() {
     private fun pantallaDirectorio(busqueda: String = "") {
         limpiar("Dona directo a fundaciones", null)
         texto("Pagas con CoDi desde la app de tu banco y el donativo llega íntegro a la cuenta de la fundación. Codi no toca tu dinero.")
+        val campanas = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }.also { raiz.addView(it) }
+        if (busqueda.isEmpty()) enFondo({ api.llamar("campanas.php") }) { r ->
+            val lista = r.optJSONArray("campanas") ?: return@enFondo
+            for (i in 0 until lista.length()) {
+                val c = lista.getJSONObject(i)
+                if (c.optString("estado") != "activa") continue
+                texto(c.optString("tipo_nombre") + (if (c.optString("zona").isNotEmpty()) " · " + c.optString("zona") else ""), 13f, campanas).setPadding(0, 16, 0, 0)
+                boton(c.optString("titulo"), campanas) { pantallaCampana(c.optString("slug")) }
+            }
+        }
         val q = campo("Busca por nombre o ciudad").apply { setText(busqueda) }
         boton("Buscar") { pantallaDirectorio(q.text.toString().trim()) }
         val caja = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }.also { raiz.addView(it) }
@@ -133,6 +143,41 @@ class MainActivity : Activity() {
         val ruta = "directorio.php" + if (busqueda.isEmpty()) "" else "?q=" + URLEncoder.encode(busqueda, "UTF-8")
         if (busqueda.isEmpty()) guardado("directorio")?.let { pintar(it) }
         enFondo({ api.llamar(ruta) }) { r -> if (busqueda.isEmpty()) guardar("directorio", r); pintar(r) }
+    }
+
+    /** Campaña especial (emergencia o evento): proyectos de fundaciones verificadas y fondos oficiales. */
+    private fun pantallaCampana(slug: String) {
+        limpiar("Campaña", { pantallaDirectorio() })
+        enFondo({ api.llamar("campanas.php?slug=" + URLEncoder.encode(slug, "UTF-8")) }) { r ->
+            val c = r.getJSONObject("campana")
+            limpiar(c.optString("titulo"), { pantallaDirectorio() })
+            texto(c.optString("tipo_nombre") + (if (c.optString("zona").isNotEmpty()) " · " + c.optString("zona") else "") + (if (c.optString("estado") != "activa") " · terminó" else ""), 13f)
+            texto(pesos.format(c.optLong("recibido_centavos") / 100.0) + " en " + c.optInt("donativos") + " donativo(s) a " + c.optInt("fundaciones") + " fundación(es)" +
+                (if (c.optBoolean("sin_comision")) " · Codi no cobra comisión en esta campaña" else ""), 14f)
+            texto(c.optString("descripcion"))
+            texto("Codi no junta el dinero de la campaña: cada donativo va directo a la cuenta de la fundación que eliges.", 13f)
+            val enlaces = c.optJSONArray("enlaces")
+            if (enlaces != null && enlaces.length() > 0) {
+                texto("Fondos oficiales", 19f).setPadding(0, 32, 0, 8)
+                texto("Se dona en su página oficial; Codi no cobra ni recibe esos donativos.", 13f)
+                for (i in 0 until enlaces.length()) {
+                    val e = enlaces.getJSONObject(i)
+                    val url = e.optString("url")
+                    if (url.startsWith("https://")) boton(e.optString("nombre") + " (" + (Uri.parse(url).host ?: "") + ")") { runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) } }
+                }
+            }
+            texto("Fundaciones verificadas", 19f).setPadding(0, 32, 0, 8)
+            val proyectos = c.optJSONArray("proyectos")
+            if (proyectos == null || proyectos.length() == 0) texto("Todavía ninguna fundación se ha sumado.", 14f)
+            for (i in 0 until (proyectos?.length() ?: 0)) {
+                val pr = proyectos!!.getJSONObject(i)
+                val f = pr.getJSONObject("fundacion")
+                texto(f.optString("nombre") + (if (f.optBoolean("donataria_sat")) " · deducible" else ""), 13f).setPadding(0, 16, 0, 0)
+                texto(pr.optString("titulo"), 17f)
+                texto(avance(pr), 14f)
+                boton(if (pr.optBoolean("puede_donar")) "Ver y donar" else "Ver rendición de cuentas") { pantallaProyecto(f.optString("slug"), pr.optString("slug")) }
+            }
+        }
     }
 
     private fun pantallaFundacion(slug: String) {
@@ -166,6 +211,7 @@ class MainActivity : Activity() {
             val pr = r.getJSONObject("proyecto")
             limpiar(pr.optString("titulo"), { pantallaFundacion(slug) })
             texto("Proyecto de " + r.getJSONObject("fundacion").optString("nombre"), 13f)
+            pr.optJSONObject("campana")?.let { c -> boton((if (c.optString("tipo") == "emergencia") "Emergencia: " else "Campaña: ") + c.optString("titulo")) { pantallaCampana(c.optString("slug")) } }
             raiz.addView(ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 100; progress = pr.optInt("avance") })
             texto(avance(pr), 14f)
             texto(pr.optString("descripcion"))
