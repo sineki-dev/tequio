@@ -70,7 +70,8 @@
       "webhook_pey",
       "directorio",
       "donar",
-      "archivo"
+      "archivo",
+      "campanas"
     ],
     "solo_cli": [
       "servidor/migrar.php",

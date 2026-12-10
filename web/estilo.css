@@ -65,3 +65,9 @@ main { max-width:56rem; }
 .subform { border-top:1px solid var(--borde); margin-top:.75rem; padding-top:.5rem; }
 details > summary { cursor:pointer; color:var(--marca); margin:.5rem 0; }
 .etiq { align-self:flex-start; font-size:.75rem; padding:.05rem .45rem; border-radius:99px; border:1px solid var(--borde); }
+.campana { border-left:4px solid #c2410c; }
+.banda-campana { display:block; border:1px solid var(--borde); border-left:4px solid #c2410c; border-radius:10px; padding:.75rem 1rem; margin:1rem 0; color:inherit; text-decoration:none; }
+.banda-campana b { display:block; font-size:1.05rem; }
+.etiq-campana { font-size:.8rem; padding:.1rem .55rem; border-radius:99px; border:1px solid #c2410c; color:inherit; text-decoration:none; }
+.enlaces { padding-left:1.1rem; }
+.enlaces li { margin:.4rem 0; }

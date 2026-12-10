@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <title>Codi · donativos directos a fundaciones con CoDi</title>
 <meta name="description" content="Directorio de fundaciones verificadas. Dona con CoDi: el donativo va directo de tu banco a la cuenta de la fundación.">
-<link rel="stylesheet" href="/estilo.css?v=7">
+<link rel="stylesheet" href="/estilo.css?v=8">
 </head>
 <body>
 <header class="barra">
@@ -24,6 +24,7 @@
   <section id="v-directorio" hidden>
     <h1>Dona directo a fundaciones verificadas</h1>
     <p class="suave">Pagas con CoDi desde la app de tu banco y el donativo llega íntegro a la cuenta de la fundación. Codi no toca tu dinero.</p>
+    <div id="d-campanas"></div>
     <form id="f-buscar" class="filtros" role="search">
       <input name="q" type="search" placeholder="Busca por nombre o ciudad" aria-label="Buscar fundación">
       <select name="causa" aria-label="Causa"><option value="">Todas las causas</option></select>
@@ -33,11 +34,32 @@
     <p id="d-vacio" class="suave" hidden>Todavía no hay fundaciones publicadas con esa búsqueda.</p>
   </section>
 
+  <!-- Campaña especial: emergencia o evento -->
+  <section id="v-campana" hidden>
+    <p><a href="/" class="volver">← Todas las fundaciones</a></p>
+    <article class="tarjeta campana">
+      <p class="suave chico" id="ca-tipo"></p>
+      <h1 id="ca-titulo"></h1>
+      <p id="ca-cifras"></p>
+      <p id="ca-desc" class="parrafos"></p>
+      <p class="suave chico">Codi no junta el dinero de la campaña: cada donativo va directo a la cuenta de la fundación que eliges, y cada una rinde cuentas en su proyecto.</p>
+    </article>
+    <section id="ca-oficiales" class="tarjeta" hidden>
+      <h2>Fondos oficiales</h2>
+      <p class="suave chico">Enlaces a sus páginas oficiales. Ahí se dona directamente; Codi no cobra ni recibe esos donativos y no los cuenta en esta página.</p>
+      <ul id="ca-enlaces" class="enlaces"></ul>
+    </section>
+    <h2>Fundaciones verificadas en esta campaña</h2>
+    <div id="ca-proyectos" class="rejilla"></div>
+    <p id="ca-vacio" class="suave" hidden>Todavía ninguna fundación se ha sumado.</p>
+  </section>
+
   <!-- Página pública de una fundación -->
   <section id="v-fundacion" hidden>
     <p><a href="/" class="volver" id="fp-volver">← Todas las fundaciones</a></p>
     <article class="tarjeta" id="fp-proyecto" hidden>
       <p class="suave chico">Proyecto de <a id="pp-fund"></a></p>
+      <p id="pp-campana" hidden><a class="etiq-campana"></a></p>
       <h1 id="pp-titulo"></h1>
       <div class="avance"><span id="pp-barra"></span></div>
       <p id="pp-cifras" class="chico"></p>
@@ -169,6 +191,7 @@
           <label>Meta en pesos <input name="meta" inputmode="decimal" required placeholder="50000"></label>
           <label>Cierra el (opcional) <input name="cierra_en" type="date"></label>
         </div>
+        <label id="pr-campana" hidden>Sumarlo a una campaña especial (opcional) <select name="campana"><option value="">Ninguna</option></select></label>
         <button>Abrir proyecto</button>
       </form>
       <div id="pr-lista"></div>
@@ -232,10 +255,24 @@
       </form>
       <p class="suave chico">Antes de aprobar, busca el RFC en el padrón de donatarias autorizadas del SAT y que el titular de la CLABE sea la misma persona moral.</p>
       <div id="rv-lista"></div>
+      <h2>Campañas especiales</h2>
+      <form id="f-campana" class="tarjeta">
+        <p class="suave chico">Emergencias por desastre o eventos reconocidos. La campaña no recibe dinero: agrupa proyectos de fundaciones verificadas y enlaza a fondos oficiales. Nunca uses el nombre de otra organización como si Codi cobrara por ella.</p>
+        <div class="dos">
+          <label>Tipo <select name="tipo"><option value="emergencia">Emergencia</option><option value="evento">Evento especial</option></select></label>
+          <label>Termina el (opcional) <input name="termina_en" type="date"></label>
+        </div>
+        <label>Título <input name="titulo" maxlength="120" required placeholder="Huracán … en Guerrero"></label>
+        <label>Zona (opcional) <input name="zona" maxlength="160"></label>
+        <label>Descripción <textarea name="descripcion" rows="4" maxlength="4000" required></textarea></label>
+        <label class="casilla"><input type="checkbox" name="sin_comision" checked> Codi no cobra su 1% de lo donado a los proyectos de esta campaña</label>
+        <button>Crear campaña</button>
+      </form>
+      <div id="cam-lista"></div>
     </div>
   </section>
   <p id="mensaje" role="status" class="mensaje" hidden></p>
 </main>
-<script src="/app.js?v=6"></script>
+<script src="/app.js?v=7"></script>
 </body>
 </html>

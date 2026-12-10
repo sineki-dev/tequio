@@ -131,7 +131,13 @@ function proyecto_publico(PDO $db, array $fund, array $pr, bool $detalle = false
         'evidencias_n' => (int)$ev['n'], 'gasto_comprobado_centavos' => (int)$ev['gasto'], 'declaraciones_n' => $decl,
         'rendicion_pendiente' => !$abierto && $recibido > 0 && $decl === 0,
         'creado_en' => str_replace(' ', 'T', $pr['creado_en']) . 'Z',
+        'campana' => null,
     ];
+    if (!empty($pr['campana_id'])) {
+        $q = $db->prepare("SELECT slug, titulo, tipo FROM {$p}_campanas WHERE id = ? AND estado <> 'oculta'");
+        $q->execute([(int)$pr['campana_id']]);
+        if ($c = $q->fetch()) $r['campana'] = ['slug' => $c['slug'], 'titulo' => $c['titulo'], 'tipo' => $c['tipo']];
+    }
     if ($detalle) {
         $r['evidencias'] = evidencias_publicas($db, (int)$pr['cuenta_id'], (int)$pr['id']);
         $r['declaraciones'] = declaraciones_publicas($db, (int)$pr['cuenta_id'], (int)$pr['id']);

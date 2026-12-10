@@ -53,12 +53,13 @@
     if (!sinHistoria && location.pathname !== ruta) history.pushState(null, '', ruta);
     for (const k of Object.keys(estado.sondeos)) pararSondeo(k);
     const [, primero, segundo] = location.pathname.split('/');
-    const vista = primero === 'f' && segundo ? 'fundacion' : primero === 'entrar' ? 'entrar' : primero === 'panel' ? 'panel' : 'directorio';
-    for (const v of ['directorio', 'fundacion', 'entrar', 'panel']) $('#v-' + v).hidden = v !== vista;
+    const vista = primero === 'f' && segundo ? 'fundacion' : primero === 'c' && segundo ? 'campana' : primero === 'entrar' ? 'entrar' : primero === 'panel' ? 'panel' : 'directorio';
+    for (const v of ['directorio', 'campana', 'fundacion', 'entrar', 'panel']) $('#v-' + v).hidden = v !== vista;
     $('#btn-entrar').hidden = !!estado.yo || vista === 'entrar';
     $('#btn-panel').hidden = !estado.yo || vista === 'panel';
     $('#btn-salir').hidden = !estado.yo;
-    if (vista === 'directorio') cargarDirectorio();
+    if (vista === 'directorio') { cargarDirectorio(); cargarCampanas(); }
+    if (vista === 'campana') cargarCampana(decodeURIComponent(segundo));
     if (vista === 'fundacion') cargarFundacionPublica(decodeURIComponent(segundo), location.pathname.split('/')[3] ? decodeURIComponent(location.pathname.split('/')[3]) : '');
     if (vista === 'panel') { if (!estado.yo) return ir('/entrar'); pestana('fundacion'); }
     window.scrollTo(0, 0);
@@ -93,6 +94,46 @@
       $('#d-vacio').hidden = r.fundaciones.length > 0;
     } catch (e) { avisar(e.message, true); }
   }
+  // ---------- Campañas especiales: /c/<slug> ----------
+  async function cargarCampanas() {
+    const cont = $('#d-campanas'); cont.textContent = '';
+    try {
+      const r = await api('campanas.php');
+      for (const c of r.campanas.filter((c) => c.estado === 'activa')) {
+        cont.append(el('a', { href: '/c/' + c.slug, className: 'banda-campana' },
+          el('span', { className: 'suave chico', textContent: c.tipo_nombre + (c.zona ? ' · ' + c.zona : '') }),
+          el('b', { textContent: c.titulo }),
+          el('span', { className: 'chico', textContent: `${pesos(c.recibido_centavos)} donados directo a ${c.fundaciones} fundación(es) verificada(s)` })));
+      }
+    } catch (_) { /* la portada sigue sin campañas */ }
+  }
+  async function cargarCampana(slug) {
+    try {
+      const { campana: c } = await api('campanas.php?slug=' + encodeURIComponent(slug));
+      document.title = c.titulo + ' · Codi';
+      $('#ca-tipo').textContent = c.tipo_nombre + (c.zona ? ' · ' + c.zona : '') + (c.estado !== 'activa' ? ' · Terminó' : '') + (c.termina_en && c.estado === 'activa' ? ' · hasta el ' + new Date(c.termina_en + 'T12:00').toLocaleDateString('es-MX') : '');
+      $('#ca-titulo').textContent = c.titulo;
+      $('#ca-desc').textContent = c.descripcion;
+      $('#ca-cifras').textContent = `${pesos(c.recibido_centavos)} en ${c.donativos} donativo(s) a ${c.fundaciones} fundación(es)` + (c.sin_comision ? ' · Codi no cobra comisión en esta campaña' : '');
+      const ul = $('#ca-enlaces'); ul.textContent = '';
+      for (const e of c.enlaces) {
+        let host = ''; try { host = new URL(e.url).host; } catch (_) {}
+        ul.append(el('li', {}, el('a', { href: e.url, target: '_blank', rel: 'noopener nofollow', textContent: e.nombre }), el('span', { className: 'suave chico', textContent: ' (' + host + ')' + (e.nota ? ' — ' + e.nota : '') })));
+      }
+      $('#ca-oficiales').hidden = !c.enlaces.length;
+      const lista = $('#ca-proyectos'); lista.textContent = '';
+      for (const pr of c.proyectos) {
+        const barra = el('span'); const cifras = el('p', { className: 'chico' });
+        lista.append(el('a', { href: `/f/${pr.fundacion.slug}/${pr.slug}`, className: 'tarjeta fundacion' },
+          el('span', { className: 'suave chico', textContent: pr.fundacion.nombre + (pr.fundacion.ciudad ? ' · ' + pr.fundacion.ciudad : '') + (pr.fundacion.donataria_sat ? ' · Deducible' : '') }),
+          el('h2', { textContent: pr.titulo }), el('div', { className: 'avance' }, barra), cifras,
+          el('span', { className: pr.puede_donar ? 'boton-falso' : 'suave chico', textContent: pr.puede_donar ? 'Donar' : 'Ver rendición de cuentas' })));
+        pintarAvance(barra, cifras, pr);
+      }
+      $('#ca-vacio').hidden = c.proyectos.length > 0;
+    } catch (e) { $('#ca-titulo').textContent = 'No encontramos esa campaña'; $('#ca-desc').textContent = ''; $('#ca-cifras').textContent = ''; $('#ca-tipo').textContent = ''; $('#ca-oficiales').hidden = true; $('#ca-proyectos').textContent = ''; }
+  }
+
   $('#f-buscar').addEventListener('submit', (ev) => { ev.preventDefault(); cargarDirectorio(); });
 
   // ---------- Página pública de la fundación y donativo ----------
@@ -150,6 +191,8 @@
         const a = $('#pp-fund'); a.href = '/f/' + f.slug; a.textContent = f.nombre;
         $('#pp-titulo').textContent = pr.titulo; $('#pp-desc').textContent = pr.descripcion;
         pintarAvance($('#pp-barra'), $('#pp-cifras'), pr);
+        $('#pp-campana').hidden = !pr.campana;
+        if (pr.campana) { const a = $('#pp-campana a'); a.href = '/c/' + pr.campana.slug; a.textContent = (pr.campana.tipo === 'emergencia' ? 'Emergencia: ' : 'Campaña: ') + pr.campana.titulo; }
         puede = pr.puede_donar;
         $('#fp-pausada').textContent = f.puede_donar ? 'Este proyecto ya no está recibiendo donativos.' : 'Esta fundación no está recibiendo donativos por ahora.';
         pintarEvidencias($('#fp-rend'), pr.evidencias); pintarDeclaraciones($('#fp-rend'), pr.declaraciones, pr.declaracion_texto);
@@ -238,7 +281,7 @@
   function pestana(nombre) {
     for (const b of $$('#pestanas button')) b.classList.toggle('activa', b.dataset.ir === nombre);
     for (const p of ['fundacion', 'donativos', 'proyectos', 'persona', 'banco', 'revisar']) $('#p-' + p).hidden = p !== nombre;
-    const cargas = { fundacion: cargarMiFundacion, proyectos: cargarProyectos, donativos: () => { cargarResumen(); cargarDonativos(); }, banco: cargarBancos, revisar: cargarRevision };
+    const cargas = { fundacion: cargarMiFundacion, proyectos: cargarProyectos, donativos: () => { cargarResumen(); cargarDonativos(); }, banco: cargarBancos, revisar: () => { cargarCampanasAdmin().catch((e) => avisar(e.message, true)); return cargarRevision(); } };
     if (cargas[nombre]) cargas[nombre]().catch((e) => avisar(e.message, true));
   }
   for (const b of $$('#pestanas button')) b.addEventListener('click', () => pestana(b.dataset.ir));
@@ -314,11 +357,17 @@
     const r = await api('proyectos.php');
     $('#pr-atrasada').hidden = !r.rendicion_atrasada;
     $('#pr-atrasada').textContent = r.rendicion_atrasada ? `Rinde cuentas de «${r.rendicion_atrasada}» (evidencias y declaración) para poder abrir otro proyecto.` : '';
+    const sel = $('#f-proyecto [name=campana]'); const elegida = sel.value; sel.textContent = '';
+    sel.append(el('option', { value: '', textContent: 'Ninguna' }));
+    for (const c of r.campanas || []) sel.append(el('option', { value: c.slug, textContent: c.tipo_nombre + ': ' + c.titulo + (c.sin_comision ? ' (sin comisión de Codi)' : '') }));
+    sel.value = elegida; $('#pr-campana').hidden = !(r.campanas || []).length;
     const lista = $('#pr-lista'); lista.textContent = '';
     for (const pr of r.proyectos) {
       const barra = el('span'); const cifras = el('p', { className: 'chico' });
       const t = el('div', { className: 'tarjeta' }, el('h2', { textContent: pr.titulo }), el('div', { className: 'avance' }, barra), cifras);
       pintarAvance(barra, cifras, pr);
+      if (pr.campana) t.append(el('p', { className: 'chico' }, el('a', { href: '/c/' + pr.campana.slug, className: 'etiq-campana', textContent: 'Campaña: ' + pr.campana.titulo })));
+      if (pr.motivo && pr.estado_real !== 'oculto') t.append(el('p', { className: 'aviso chico', textContent: pr.motivo }));
       if (pr.estado_real === 'oculto') t.append(el('p', { className: 'aviso', textContent: 'Codi ocultó este proyecto: ' + pr.motivo }));
       const fila = el('div', { className: 'fila' });
       if (estado.yo && estado.miSlug && pr.estado_real !== 'oculto') fila.append(el('a', { href: `/f/${estado.miSlug}/${pr.slug}`, textContent: 'Ver página pública' }));
@@ -403,7 +452,7 @@
     const meta = centavos(d.meta);
     if (!(meta >= 100000)) return avisar('La meta debe ser de al menos $1,000.', true);
     enviando(f, true);
-    try { await api('proyectos.php', { accion: 'crear', uid: uidProyecto, titulo: d.titulo, descripcion: d.descripcion, meta_centavos: meta, cierra_en: d.cierra_en }); uidProyecto = uid(); f.reset(); avisar('Proyecto abierto.'); cargarProyectos(); }
+    try { await api('proyectos.php', { accion: 'crear', uid: uidProyecto, titulo: d.titulo, descripcion: d.descripcion, meta_centavos: meta, cierra_en: d.cierra_en, campana: d.campana || '' }); uidProyecto = uid(); f.reset(); avisar('Proyecto abierto.'); cargarProyectos(); }
     catch (e) { avisar(e.message, true); } finally { enviando(f, false); }
   });
 
@@ -500,6 +549,45 @@
         el('div', { className: 'fila' }, ...acciones.map(accion))));
     }
   }
+  async function cargarCampanasAdmin(r) {
+    r = r || await api('admin_campanas.php');
+    const cont = $('#cam-lista'); cont.textContent = '';
+    const hacer = async (cuerpo) => { try { cargarCampanasAdmin(await api('admin_campanas.php', cuerpo)); avisar('Listo.'); } catch (e) { avisar(e.message, true); } };
+    for (const c of r.campanas) {
+      const t = el('div', { className: 'tarjeta' },
+        el('p', { className: 'suave chico', textContent: `${c.tipo_nombre} · ${c.estado_real}${c.sin_comision ? ' · sin comisión' : ''} · ${pesos(c.recibido_centavos)} en ${c.fundaciones} fundación(es)` }),
+        el('h3', {}, el('a', { href: '/c/' + c.slug, textContent: c.titulo })));
+      const fila = el('div', { className: 'fila' });
+      for (const [acc, txt] of [['cerrar', 'Cerrar'], ['reabrir', 'Reabrir'], ['ocultar', 'Ocultar']]) {
+        if ((acc === 'cerrar' && c.estado_real !== 'activa') || (acc === 'reabrir' && c.estado_real === 'activa') || (acc === 'ocultar' && c.estado_real === 'oculta')) continue;
+        fila.append(el('button', { className: 'secundario', textContent: txt, onclick: () => hacer({ accion: acc, slug: c.slug }) }));
+      }
+      t.append(fila);
+      const ul = el('ul', { className: 'enlaces' });
+      for (const e of c.enlaces) ul.append(el('li', {}, el('a', { href: e.url, target: '_blank', rel: 'noopener nofollow', textContent: e.nombre }), ' ',
+        el('button', { className: 'secundario', textContent: 'Quitar', onclick: () => hacer({ accion: 'quitar_enlace', slug: c.slug, id: e.id }) })));
+      const nombre = el('input', { maxLength: 120, placeholder: 'Nombre del fondo oficial' });
+      const url = el('input', { type: 'url', placeholder: 'https://… (página oficial verificada)' });
+      const nota = el('input', { maxLength: 300, placeholder: 'Nota (opcional)' });
+      t.append(el('details', { className: 'subform' }, el('summary', { textContent: `Fondos oficiales (${c.enlaces.length})` }), ul,
+        el('p', { className: 'suave chico', textContent: 'Sólo la página oficial de la organización o del gobierno, revisada por ti. Es un enlace: Codi no cobra por ellos.' }),
+        nombre, url, nota, el('button', { textContent: 'Agregar enlace', onclick: () => hacer({ accion: 'enlace', slug: c.slug, nombre: nombre.value, url: url.value, nota: nota.value }) })));
+      if (c.proyectos.length) {
+        const ps = el('ul', { className: 'enlaces' });
+        for (const pr of c.proyectos) ps.append(el('li', {}, el('a', { href: `/f/${pr.fundacion.slug}/${pr.slug}`, textContent: `${pr.fundacion.nombre}: ${pr.titulo}` }), ' ',
+          el('button', { className: 'secundario', textContent: 'Sacar', onclick: () => { const m = prompt('¿Por qué lo sacas de la campaña? Se le enseña a la fundación.'); if (m) hacer({ accion: 'quitar_proyecto', slug: c.slug, fundacion: pr.fundacion.slug, proyecto: pr.slug, motivo: m }); } })));
+        t.append(el('details', { className: 'subform' }, el('summary', { textContent: `Proyectos (${c.proyectos.length})` }), ps));
+      }
+      cont.append(t);
+    }
+  }
+  $('#f-campana').addEventListener('submit', async (ev) => {
+    ev.preventDefault(); const f = ev.target; const d = Object.fromEntries(new FormData(f));
+    enviando(f, true);
+    try { cargarCampanasAdmin(await api('admin_campanas.php', { accion: 'crear', tipo: d.tipo, titulo: d.titulo, zona: d.zona, descripcion: d.descripcion, termina_en: d.termina_en, sin_comision: !!d.sin_comision })); f.reset(); avisar('Campaña creada.'); }
+    catch (e) { avisar(e.message, true); } finally { enviando(f, false); }
+  });
+
   $('#f-revisar').addEventListener('submit', (ev) => { ev.preventDefault(); cargarRevision().catch((e) => avisar(e.message, true)); });
 
   sesion().then(() => ir(location.pathname, true));

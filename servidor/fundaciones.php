@@ -136,7 +136,9 @@ function fundacion_recibido_mes(PDO $db, int $cuentaId, string $periodo): int {
     [$ini, $fin] = fundacion_mes_utc($periodo);
     $q = $db->prepare("SELECT COALESCE(SUM(pg.monto_centavos), 0) FROM {$p}_pagos pg JOIN {$p}_cobros c ON c.id = pg.cobro_id
                         WHERE pg.cuenta_id = ? AND c.proposito = 'donativo' AND pg.estado IN ('confirmado','revision')
-                          AND pg.pagado_en >= ? AND pg.pagado_en < ?");
+                          AND pg.pagado_en >= ? AND pg.pagado_en < ?
+                          AND NOT EXISTS (SELECT 1 FROM {$p}_proyectos pr JOIN {$p}_campanas ca ON ca.id = pr.campana_id
+                                           WHERE pr.id = c.proyecto_id AND ca.sin_comision = 1)");
     $q->execute([$cuentaId, $ini, $fin]);
     return (int)$q->fetchColumn();
 }
