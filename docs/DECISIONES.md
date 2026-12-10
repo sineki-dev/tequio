@@ -91,3 +91,24 @@ facturadas).
 
 ## 10 dic 2026 — Fernando cancela Codi
 «No veo forma fácil de garantizar el proceso, cancela esto.» Sin pagos a cuenta de terceros no hay forma simple de condicionar las recompensas a la meta: las promesas no se cumplen y el depósito en garantía requiere un socio regulado. Se detiene el desarrollo. No se borró nada: el código, el servidor y el canal de DeviceBridge quedan como están hasta que Fernando diga qué apagar.
+
+## 10 dic 2026 — Fernando: Codi renace como directorio de fundaciones con donativos por CoDi
+Reemplaza el fondeo de proyectos (cancelado arriba). «Lo mismo pero sólo para fundaciones y que
+sean donaciones; un directorio de fundaciones y la opción de donar con CoDi; transacciones
+directas; sólo cuentas bancarias de personas morales tipo A.C.»
+- **Donativo directo**: del banco de quien dona a la CLABE de la fundación por CoDi (Pey). Codi
+  no custodia ni retiene; un donativo no depende de metas, así que no hay nada que garantizar.
+- **Sólo personas morales sin fines de lucro**; para arrancar, **sólo donatarias autorizadas del
+  SAT** (recomendación aceptada al pasar a precios; ampliar a cualquier A.C. es otra decisión).
+  La CLABE debe estar a nombre de la fundación (RFC de la persona moral).
+- Mensaje permitido: «pago directo con CoDi, llega íntegro a la fundación». No se insinúa
+  respaldo de Banxico ni se usa su logo fuera de sus reglas.
+- **Cobro de Codi** (a la cuenta propia de la plataforma, cobros CoDi aparte, nunca de los
+  donativos): **inscripción única de $1,500 MXN, no reembolsable y no abonable**, que paga la
+  verificación (sin pago no se revisa), **más 1% mensual de lo recibido** el mes anterior; si no
+  recibió nada, no paga. Cobro el día 1; **a los 10 días sin pagar se pausa su botón de donar**
+  hasta que pague. No se decidió lugar gratis para las primeras fundaciones (no hay).
+- Fernando aprueba cada fundación antes de que salga en el directorio.
+- Pendiente con abogado: que Pey cubra este uso, LFPIORPI (la obligación de donativos es de la
+  fundación; reforma de agregadores en discusión), y CFDI mensual de la comisión (las donatarias
+  pueden gastar hasta 5% en administración).
