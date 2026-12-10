@@ -60,3 +60,31 @@ Propuesta:
    rastreo).
 6. Quien promete y no paga queda marcado: su siguiente promesa se paga al momento.
 Reemplazaría a «se queda con lo que juntó» del mismo día.
+
+## 10 dic 2026 — Fernando: modelo de negocio (llegó desde otra sesión; él dijo «Sí» a pasarlo tal cual)
+Sus palabras: «en vez de % sería una cuota fija por inscripción... y por largar plazos... porque
+no podemos retener dinero» y «una calculadora según su meta... la investigación y aprobación de
+proyectos será con IA; aprovechamos para cobrar por investigación o no se lanza investigación
+hasta que no paguen cuota».
+1. **Sin retener dinero ni % sobre lo recaudado.** Las aportaciones van directo a la CLABE del
+   founder; Codi sólo cobra sus cuotas, con cobros CoDi aparte a la cuenta propia de la plataforma.
+2. **Calculadora de cuota por rango de meta × plazo** (ejemplo: hasta 10k / 10–50k / 50–200k /
+   +200k; 30, 60 o 90 días, más barato por día a mayor plazo). Precio visible antes de
+   registrarse. Subir de meta = pagar la diferencia al siguiente rango; más días = venta
+   adicional. Nivel gratis o barato con tope de meta y días para campañas chicas.
+3. **Revisión con IA cobrada antes, en dos pasos**: (a) cuota de revisión chica, no reembolsable;
+   sin ese pago no arranca la investigación (identidad, documentos, coherencia, señales de
+   fraude); (b) si se aprueba, cuota de publicación según la calculadora, menos lo ya pagado.
+   Rechazo: motivos por escrito y una corrección gratis. Así no hay devoluciones.
+4. **La IA no rechaza sola**: aprueba casos claros; rechazos y dudosos los confirma una persona
+   (Fernando). Es la primera IA de Codi: se prende por el camino de `docs/IA.md` (motor §9).
+5. **Identidad formal**: INE/CURP y CLABE a nombre del founder, con proveedor formal o lo que
+   ofrezca Pey; no sólo IA leyendo fotos.
+6. Extras opcionales: destacado, página con marca, recibos para aportantes, quitar la marca y
+   propina voluntaria a la plataforma (cobro CoDi aparte).
+
+**Pendiente de validar con abogado (Fernando):** que el apoyo sea sin retorno financiero
+(donativo o recompensa en especie; con rendimiento, participación o regalías es financiamiento
+colectivo de la Ley Fintech y requiere autorización de la CNBV), que lo que Pey confirmó por
+correo cubre este uso, y el tratamiento fiscal (aportaciones al founder; cuotas de Codi
+facturadas).

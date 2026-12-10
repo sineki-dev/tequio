@@ -47,3 +47,7 @@ reportes con filtros y CSV · comprobantes después · notas por renglón · voc
 | Comprobante: enlace al CEP de Banxico con la clave de rastreo | M | No | S |
 | Avisos al dueño cuando llega un pago (push/correo) | M | Parcial | M |
 | Nombre y dominio definitivos (sin «Fondeadora» ni que parezca de Banxico) | L | Sí | S |
+| Calculadora de cuota (meta × plazo) con precio visible antes de registrarse; cobro de cuotas por CoDi a la cuenta de la plataforma | L | Parcial | M |
+| Revisión de proyectos: cuota de revisión pagada → investigación con IA → aprobación clara o caso a persona; motivos y una corrección gratis | L | No | L |
+| Verificación de identidad formal (INE/CURP, titular de la CLABE = founder) con proveedor | L | No | M |
+| Extras: destacado, página con marca, recibos para aportantes, quitar marca, propina a la plataforma | D | Parcial | M |
