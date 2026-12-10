@@ -3,3 +3,797 @@
 # estado: pasa · falla · na (no aplica, con motivo) · acepta (sólo A y M, lo decide el dueño) · pendiente
 #
 # Los renglones por contestar los agrega: python <motor>/herramientas/lanzar.py . acta
+# == DAT · Datos y dinero
+# DAT-00 [A, juicio] La mesa hizo su cacería completa y anotó lo que halló
+#   cómo: Ronda de la mesa DAT según LANZAMIENTO.md; hallazgos en lanzamiento/hallazgos.txt
+DAT-00 | pendiente | | |
+# DAT-10 [B, prueba] Un respaldo del servidor se restauró de verdad en una copia y la app abrió con esos datos
+#   cómo: Restaurar el último respaldo en una base aparte, apuntar una app de prueba, comparar tres totales
+DAT-10 | pendiente | | |
+# DAT-11 [B, prueba] Un cobro mal hecho se corrige con movimiento contrario, motivo y quién; nunca se edita ni se borra
+#   cómo: Cobrar, corregir, y ver los dos movimientos en el reporte y en el servidor
+DAT-11 | pendiente | | |
+# DAT-12 [B, prueba] Los totales cuadran al centavo entre pantalla, reporte, CSV y servidor
+#   cómo: Día de prueba con 30 operaciones raras (descuento, devolución, abono, propina); sumar a mano
+DAT-12 | pendiente | | |
+# DAT-13 [A, prueba] Lo de antes del sistema entra como saldo inicial marcado y el primer reporte no miente
+#   cómo: Alta de saldos iniciales y reporte del primer mes
+DAT-13 | pendiente | | |
+# DAT-14 [B, prueba] La misma operación enviada dos veces se aplica una sola vez
+#   cómo: Repetir a mano la misma petición con el mismo uid; el saldo no cambia
+DAT-14 | pendiente | | |
+# DAT-15 [A, prueba] «Empezar de cero» saca copia antes y se puede regresar
+#   cómo: Empezar de cero en una cuenta de prueba y recuperar la copia
+DAT-15 | pendiente | | |
+# DAT-16 [A, juicio] Ninguna operación de dinero «reemplaza el estado»: son sumas o valores absolutos con uid
+#   cómo: Leer aplicarOp y cada escritura de saldos, inventario y caja
+DAT-16 | pendiente | | |
+# DAT-17 [A, juicio] Redondeos y repartos (descuento por renglón, impuesto, propina entre varios) no pierden ni inventan centavos
+#   cómo: Leer cada división y porcentaje sobre dinero; probar 3 entre 100.00
+DAT-17 | pendiente | | |
+# DAT-18 [A, juicio] Borrar es marcar (borrado = 1) y lo borrado no reaparece ni rompe reportes viejos
+#   cómo: Leer los DELETE del código y probar borrar algo con historia
+DAT-18 | pendiente | | |
+# DAT-19 [A, prueba] Exportar los datos del negocio (CSV) funciona y abre bien en hoja de cálculo, con acentos
+#   cómo: Exportar clientes y movimientos; abrir en Excel y en Google
+DAT-19 | pendiente | | |
+# DAT-20 [A, juicio] Nombres con apóstrofe, emoji, 200 letras o sólo espacios no rompen ni la base ni la pantalla
+#   cómo: Capturar O'Brien, 🎂, un nombre larguísimo y uno vacío en cada formulario
+DAT-20 | pendiente | | |
+# DAT-21 [M, juicio] Las fechas se guardan en ISO con zona clara y un corte de día a medianoche local no parte mal el reporte
+#   cómo: Venta a las 23:59 y a las 00:01; reporte del día
+DAT-21 | pendiente | | |
+
+# == SIN · Sincronía y trabajo sin red
+# SIN-00 [A, juicio] La mesa hizo su cacería completa y anotó lo que halló
+#   cómo: Ronda de la mesa SIN según LANZAMIENTO.md
+SIN-00 | pendiente | | |
+# SIN-10 [B, prueba] Humo sin red: abrir, capturar y cobrar en modo avión; al volver la red sube sin duplicar
+#   cómo: Modo avión, 10 operaciones, red, contar filas en el servidor
+SIN-10 | pendiente | | |
+# SIN-11 [B, prueba] Matar la app a media subida no duplica ni pierde
+#   cómo: Forzar cierre durante la sincronía con 200 pendientes; contar
+SIN-11 | pendiente | | |
+# SIN-12 [B, prueba] Dos aparatos sin red editan lo mismo: gana el más reciente y lo que pierde queda en bitácora
+#   cómo: Editar el mismo cliente en dos teléfonos; revisar bitácora
+SIN-12 | pendiente | | |
+# SIN-13 [A, prueba] Teléfono con la hora mal (un día atrás, un año adelante) no rompe ni gana conflictos que no debe
+#   cómo: Cambiar el reloj del teléfono y sincronizar
+SIN-13 | pendiente | | |
+# SIN-14 [A, prueba] Sesión vencida (401) pide entrar otra vez sin borrar nada de lo capturado
+#   cómo: Vencer el token en el servidor con pendientes sin subir
+SIN-14 | pendiente | | |
+# SIN-15 [A, prueba] Quitar a alguien del equipo (423) borra su copia local sin tocar el servidor
+#   cómo: Quitar al miembro y sincronizar su teléfono; nada cambia en el servidor
+SIN-15 | pendiente | | |
+# SIN-16 [A, prueba] Versiones mezcladas: la versión anterior y la nueva conviven sobre la misma cuenta
+#   cómo: Un teléfono con la versión previa y otro con la nueva, mismas operaciones
+SIN-16 | pendiente | | |
+# SIN-17 [A, prueba] Red mala (lenta, se corta, portal cautivo de Wi-Fi) no cuelga la pantalla ni marca error definitivo
+#   cómo: Limitar la red a 2G y cortar a media tanda
+SIN-17 | pendiente | | |
+# SIN-18 [A, juicio] Los errores definitivos se muestran y se sueltan; los transitorios reintentan con espera creciente y tope
+#   cómo: Leer el ciclo de sincronía
+SIN-18 | pendiente | | |
+# SIN-19 [A, juicio] Un hijo cuyo padre no ha llegado espera como huérfano y se resuelve solo
+#   cómo: Leer cómo viajan las ligas entre tablas; probar subir el hijo antes
+SIN-19 | pendiente | | |
+# SIN-20 [A, prueba] Instalar en teléfono nuevo y entrar trae todo lo de la cuenta, completo y en orden
+#   cómo: Cuenta con un año de datos sintéticos en un teléfono limpio
+SIN-20 | pendiente | | |
+# SIN-21 [M, prueba] El usuario ve cuándo fue la última subida y qué falta por subir
+#   cómo: Buscar el indicador con 5 pendientes y sin red
+SIN-21 | pendiente | | |
+# SIN-22 [A, prueba] Avisos de teléfono callado salen a tiempo, uno a la vez, y no culpan al usuario si falla el servidor
+#   cómo: Adelantar el reloj 24 h, 3 d y 7 d con pendientes; tumbar el servidor de prueba
+SIN-22 | pendiente | | |
+# SIN-23 [A, juicio] El candado contra repetidos del servidor dura más que la espera del cliente antes de rendirse, o cada operación viaja con su identificador único; y una repetida se le dice al usuario, no se calla
+#   cómo: Comparar la ventana del candado con el tiempo de espera de cada cliente (teléfono y web); buscar quién lee la marca de «repetida» y qué pasa con dos movimientos legítimos iguales seguidos
+SIN-23 | pendiente | | |
+
+# == SEG · Seguridad
+# SEG-00 [A, juicio] La mesa hizo su cacería completa y anotó lo que halló
+#   cómo: Ronda de la mesa SEG según LANZAMIENTO.md
+SEG-00 | pendiente | | |
+# SEG-14 [A, auto] Todo POST del panel lleva protección CSRF
+#   cómo: Lee los archivos del panel que reciben formularios
+SEG-14 | pendiente | | |
+# SEG-30 [B, red] El servidor no entrega archivos delicados (.git, .env, configuración, guiones)
+#   cómo: Pide esas rutas a la API y al panel; deben negar
+SEG-30 | pendiente | | |
+# SEG-31 [A, red] El panel manda cabeceras de protección y cookies seguras
+#   cómo: Lee las cabeceras del panel
+SEG-31 | pendiente | | |
+# SEG-32 [M, red] El servidor no presume versiones
+#   cómo: Lee Server y X-Powered-By
+SEG-32 | pendiente | | |
+# SEG-40 [B, prueba] Una cuenta no ve ni cambia datos de otra
+#   cómo: Dos cuentas; con el token de A pedir, cambiar y borrar ids y uids de B en cada ruta
+SEG-40 | pendiente | | |
+# SEG-41 [B, prueba] Un rol sin permiso recibe 403 en cada ruta prohibida, aunque la arme a mano
+#   cómo: Token de cajero y de ayudante contra todas las rutas de dueño y gerente
+SEG-41 | pendiente | | |
+# SEG-42 [B, prueba] Sin token o con token vencido, alterado o de otra app, toda ruta privada contesta 401
+#   cómo: Recorrer las rutas con token vacío, viejo y cambiado en una letra
+SEG-42 | pendiente | | |
+# SEG-43 [B, prueba] Fuerza bruta frenada: 20 intentos seguidos de entrada, código o recuperación se bloquean
+#   cómo: Guion de 20 intentos; ver bloqueo y que se levante solo
+SEG-43 | pendiente | | |
+# SEG-44 [A, prueba] Ninguna respuesta revela si un correo o teléfono tiene cuenta
+#   cómo: Comparar texto y tiempo de respuesta con cuenta que existe y que no
+SEG-44 | pendiente | | |
+# SEG-45 [A, prueba] Recuperar acceso: código de un solo uso, caduca, y al cambiar la contraseña mueren las otras sesiones
+#   cómo: Usar el código dos veces; usarlo tarde; revisar el otro aparato
+SEG-45 | pendiente | | |
+# SEG-46 [A, prueba] Cerrar sesión mata el token en el servidor
+#   cómo: Guardar el token, cerrar sesión, volver a usarlo
+SEG-46 | pendiente | | |
+# SEG-47 [A, prueba] La entrada rara no rompe: textos enormes, negativos, tipos cambiados, JSON roto, campos de más
+#   cómo: Mandar a cada ruta cantidades negativas, 1 MB de texto y arreglos donde va texto
+SEG-47 | pendiente | | |
+# SEG-48 [A, prueba] Subir archivos: sólo tipos permitidos, tamaño con tope, nombre propio y fuera de la carpeta pública
+#   cómo: Subir un .php disfrazado de imagen y un archivo de 50 MB
+SEG-48 | pendiente | | |
+# SEG-49 [A, juicio] Las lecturas por id también piden la cuenta y no hay ids adivinables expuestos
+#   cómo: Leer cada ruta que recibe id o uid
+SEG-49 | pendiente | | |
+# SEG-50 [A, juicio] El servidor decide precios, totales, plan y rol; nunca cree lo que manda el teléfono
+#   cómo: Leer cada escritura que toca dinero, plan o permisos
+SEG-50 | pendiente | | |
+# SEG-51 [A, juicio] Invitaciones: respuesta siempre igual, límite por hora y día, código que caduca y con tope de intentos
+#   cómo: Leer y probar la ruta de invitar
+SEG-51 | pendiente | | |
+# SEG-52 [A, juicio] Lo que escribe un tercero (cliente final, mensaje, archivo) se trata como dato y sale escapado en app, panel, correo y CSV
+#   cómo: Meter <script>, =SUMA(1) y saltos de línea en cada campo libre
+SEG-52 | pendiente | | |
+# SEG-53 [A, prueba] Teléfono perdido: el dueño puede cerrar esa sesión desde otro aparato o el panel
+#   cómo: Cerrar la sesión remota y ver que el teléfono «perdido» ya no entra
+SEG-53 | pendiente | | |
+# SEG-54 [A, juicio] Lo delicado en pantalla (saldos, datos de clientes) no sale en la vista de apps recientes ni en capturas donde no debe
+#   cómo: Revisar pantallas delicadas y la decisión tomada
+SEG-54 | pendiente | | |
+# SEG-55 [A, juicio] Las dependencias (Android y servidor) no traen fallas conocidas ni versiones abandonadas
+#   cómo: Listar versiones y cruzarlas con avisos de seguridad
+SEG-55 | pendiente | | |
+# SEG-56 [A, dueno] Quién tiene llaves, acceso al servidor y a la consola de la tienda está escrito, con doble factor
+#   cómo: Lista de accesos con fecha en DECISIONES.md
+SEG-56 | pendiente | | |
+
+# == PRI · Privacidad y legal
+# PRI-00 [A, juicio] La mesa hizo su cacería completa y anotó lo que halló
+#   cómo: Ronda de la mesa PRI según LANZAMIENTO.md
+PRI-00 | pendiente | | |
+# PRI-10 [B, red] Las ligas legales abren por https
+#   cómo: Pide aviso, términos y borrado de cuenta
+PRI-10 | pendiente | | |
+# PRI-20 [B, dueno] El aviso de privacidad dice quién es el responsable, qué datos, para qué, con quién se comparten y cómo ejercer derechos
+#   cómo: Texto revisado y aprobado por el dueño, con fecha
+PRI-20 | pendiente | | |
+# PRI-21 [B, dueno] Los términos dicen precio, renovación, cancelación, reembolso, qué pasa con los datos al irse y a quién reclamar
+#   cómo: Texto revisado y aprobado por el dueño, con fecha
+PRI-21 | pendiente | | |
+# PRI-22 [B, prueba] El aviso y los términos se aceptan antes de crear la cuenta y queda guardado cuándo y qué versión
+#   cómo: Crear cuenta y ver el registro de la aceptación
+PRI-22 | pendiente | | |
+# PRI-23 [B, prueba] Borrar la cuenta borra de verdad (o deja sólo lo que la ley obliga) y dice en cuánto tiempo
+#   cómo: Borrar una cuenta de prueba y buscar sus filas a los plazos dichos
+PRI-23 | pendiente | | |
+# PRI-24 [A, prueba] El dueño puede llevarse todos sus datos antes de irse
+#   cómo: Exportar todo desde una cuenta con datos
+PRI-24 | pendiente | | |
+# PRI-25 [A, juicio] Las métricas se mandan sólo con consentimiento, redondeadas y sin coordenadas; apagarlas las apaga
+#   cómo: Leer qué se manda con el consentimiento en no
+PRI-25 | pendiente | | |
+# PRI-26 [A, juicio] Sólo se piden los datos que se usan; lo delicado (salud, menores, identificaciones) tiene trato aparte
+#   cómo: Recorrer cada formulario y cada columna
+PRI-26 | pendiente | | |
+# PRI-27 [A, juicio] Los datos de los clientes del negocio son del negocio: la app no les escribe ni los usa para otra cosa
+#   cómo: Leer cada envío de mensajes y cada uso de esos datos
+PRI-27 | pendiente | | |
+# PRI-28 [A, dueno] Cada proveedor que toca datos (servidor, correo, mensajes, pagos) está nombrado en el aviso
+#   cómo: Lista de proveedores contra el aviso
+PRI-28 | pendiente | | |
+# PRI-29 [A, dueno] Lo fiscal está resuelto: quién factura, con qué datos y cómo pide su factura el cliente
+#   cómo: Decisión con fecha
+PRI-29 | pendiente | | |
+# PRI-30 [M, juicio] Los plazos de guardado están dichos: bitácoras, fallos, respaldos y cuentas inactivas
+#   cómo: Buscar la tabla de plazos y su poda
+PRI-30 | pendiente | | |
+# PRI-31 [A, juicio] Marca, nombre, ícono, imágenes, letras y bibliotecas: todo con derecho de uso y sin parecerse a otra marca
+#   cómo: Lista de materiales con su licencia
+PRI-31 | pendiente | | |
+# PRI-32 [A, juicio] La versión que se guarda al aceptar es la que dice el documento publicado, y quien recibe una cuenta creada por otro acepta en su primera entrada
+#   cómo: Comparar la versión escrita en el código con la fecha que enseña cada página legal; crear a alguien del equipo desde otra cuenta y entrar con ella
+PRI-32 | pendiente | | |
+# PRI-33 [A, juicio] Cada función publicada que guarda o manda un dato nuevo ya está en el aviso antes de publicarse: el dato, para qué, el proveedor que lo recibe y el plazo
+#   cómo: Por cada función nueva desde la última vuelta: listar datos, archivos y proveedores nuevos y buscarlos uno por uno en el aviso y en los términos
+PRI-33 | pendiente | | |
+
+# == USO · Seguimiento de uso y estímulos
+# USO-00 [A, juicio] La mesa hizo su cacería completa y anotó lo que halló
+#   cómo: Ronda de la mesa USO según LANZAMIENTO.md
+USO-00 | pendiente | | |
+# USO-10 [B, prueba] Con el permiso en «no», no se guarda ni se manda nada del uso de esa persona
+#   cómo: Negarse, usar la app diez minutos y contar sus filas en cada tabla de uso
+USO-10 | pendiente | | |
+# USO-11 [B, prueba] Negarse borra también lo que ya se había guardado de su uso, sin tocar los datos de su negocio
+#   cómo: Cuenta con historia: negarse y contar filas de uso (cero) y de negocio (las mismas)
+USO-11 | pendiente | | |
+# USO-12 [B, prueba] Borrar la cuenta borra su rastro de uso en el plazo que dice el aviso
+#   cómo: Borrar una cuenta de prueba, cumplir el plazo y buscar su número en cada tabla de uso
+USO-12 | pendiente | | |
+# USO-13 [A, prueba] La poda corre de verdad: el detalle más viejo que su plazo se borra y antes queda su resumen sin persona
+#   cómo: Sembrar filas viejas, correr la poda y comparar el resumen con lo borrado
+USO-13 | pendiente | | |
+# USO-14 [A, prueba] Una solicitud de borrar el uso de una persona se atiende con un guion, que primero dice cuánto hay y luego lo borra
+#   cómo: Correr el guion contra una cuenta de prueba, en ensayo y en firme
+USO-14 | pendiente | | |
+# USO-15 [A, prueba] Lo que corre solo (avisos en segundo plano, revisión de versión, sincronía) no cuenta como que la persona usó la app
+#   cómo: App cerrada una hora con la sesión viva: cero visitas nuevas
+USO-15 | pendiente | | |
+# USO-16 [A, prueba] Ninguna pantalla ni función nueva queda sin medir: la revisión de cobertura sale limpia
+#   cómo: Correr la cobertura: cero rutas en «otro» y cero tablas del negocio sin función que las cuente
+USO-16 | pendiente | | |
+# USO-17 [A, prueba] Un intento que falló no cuenta como uso de la función
+#   cómo: Mandar una operación inválida y ver que el conteo de registros no sube
+USO-17 | pendiente | | |
+# USO-20 [B, juicio] Se guarda cuándo, desde dónde y qué parte se usó; nunca la dirección con identificadores, lo que se buscó ni el cuerpo de la petición
+#   cómo: Leer la función que apunta el uso y cada columna que llena
+USO-20 | pendiente | | |
+# USO-21 [A, juicio] Cada número que sale del equipo (estudio, panorama, comparación) viene de un mínimo de cuentas, ninguna pesa más de la mitad y el dinero va como mediana y rango, redondeado
+#   cómo: Leer cada consulta de lo que se publica: el mínimo, el peso máximo y los redondeos
+USO-21 | pendiente | | |
+# USO-22 [A, juicio] El tablero interno enseña conteos, no personas: sin nombres, correos ni teléfonos
+#   cómo: Abrir el tablero con datos reales y leer su respuesta completa
+USO-22 | pendiente | | |
+# USO-23 [A, juicio] Lo que se junta entre cuentas (catálogos, bancos de productos o precios) no guarda de quién salió, y nada se enseña hasta que varias cuentas lo tienen
+#   cómo: Leer las tablas comunes: sin columna de cuenta; leer la regla del mínimo
+USO-23 | pendiente | | |
+# USO-24 [A, juicio] Las fotos que pasan a algo común van sin datos del aparato ni del lugar y sin personas
+#   cómo: Leer cómo se guarda la foto; revisar diez al azar
+USO-24 | pendiente | | |
+# USO-25 [A, juicio] Donde no hay cuenta, el uso se mide por instalación con un identificador al azar que no sale de ningún dato del aparato y que la persona puede reiniciar
+#   cómo: Leer de dónde sale el identificador y dónde se reinicia
+USO-25 | pendiente | | |
+# USO-26 [M, juicio] Está escrito qué cuenta como «la usa» en cada función (cuántos registros, en cuánto tiempo) y qué como «la dejó»
+#   cómo: Leer el catálogo de funciones contra docs/USO.md
+USO-26 | pendiente | | |
+# USO-27 [A, juicio] Del dinero del negocio, el seguimiento de uso guarda cuántas operaciones, nunca cuánto
+#   cómo: Leer cada conteo que toca cobros, ventas o gastos
+USO-27 | pendiente | | |
+# USO-30 [B, dueno] El aviso de privacidad nombra cada uso secundario (estadísticas, consejos, estudios, promociones), dice cómo negarse y cuánto se guarda, y cada compromiso es cierto hoy
+#   cómo: Aviso contra docs/USO.md, renglón por renglón, con fecha
+USO-30 | pendiente | | |
+# USO-32 [A, dueno] Está decidido qué se hace con los datos juntos (estudios, panoramas, comparaciones, venta) y con qué mínimos; lo que no está decidido no se hace
+#   cómo: Decisión con fecha en DECISIONES.md
+USO-32 | pendiente | | |
+
+# == ACT · Actualización y versiones
+# ACT-00 [A, juicio] La mesa hizo su cacería completa y anotó lo que halló
+#   cómo: Ronda de la mesa ACT según LANZAMIENTO.md
+ACT-00 | pendiente | | |
+# ACT-10 [B, prueba] Freno de emergencia: subir la mínima en una copia hace que la app pida actualizar; bajarla la suelta
+#   cómo: Probar en copia; nunca a media operación
+ACT-10 | pendiente | | |
+# ACT-11 [B, prueba] Apagar un módulo desde el servidor lo esconde en minutos, sin versión nueva, y los datos esperan
+#   cómo: Apagar por cuenta y por segmento; volver a prender
+ACT-11 | pendiente | | |
+# ACT-12 [B, prueba] Actualizar desde cada versión que exista en manos de alguien conserva todos los datos
+#   cómo: Instalar la vieja con datos, actualizar encima, comparar
+ACT-12 | pendiente | | |
+# ACT-13 [B, prueba] Misma firma que la versión anterior: se instala encima sin desinstalar
+#   cómo: Instalar encima de la publicada
+ACT-13 | pendiente | | |
+# ACT-14 [A, prueba] La descarga flexible se instala al salir y no interrumpe una venta o una cita
+#   cómo: Bajar la recomendada a media operación
+ACT-14 | pendiente | | |
+# ACT-15 [A, prueba] Las novedades salen una vez, sólo de lo que esa cuenta tiene
+#   cómo: Dos cuentas con módulos distintos
+ACT-15 | pendiente | | |
+# ACT-16 [A, prueba] Módulo que el servidor prende y la app no conoce: se ignora sin error
+#   cómo: Prender un módulo inventado a la cuenta de prueba
+ACT-16 | pendiente | | |
+# ACT-17 [A, prueba] Sin red al abrir, la app arranca con sus valores de fábrica
+#   cómo: Instalar limpia en modo avión
+ACT-17 | pendiente | | |
+# ACT-18 [A, dueno] Plan de regreso escrito: qué se apaga, quién decide y en cuánto tiempo, si el lanzamiento sale mal
+#   cómo: Receta en docs/ACTUALIZACIONES.md
+ACT-18 | pendiente | | |
+# ACT-19 [A, juicio] API y protocolo sólo agregan campos frente a la versión anterior
+#   cómo: Comparar las respuestas contra la versión publicada
+ACT-19 | pendiente | | |
+# ACT-20 [M, juicio] Publicar se niega si la firma cambia o el versionCode no sube
+#   cómo: Leer el guion de publicación
+ACT-20 | pendiente | | |
+# ACT-21 [A, juicio] Lo preparado sin publicar no choca con lo publicado: números de migración, versionCode y sellos de versión de la web no se repiten, y está escrito en qué orden entra cada rama
+#   cómo: En cada rama o copia de trabajo sin publicar: listar sus migraciones nuevas, su versionCode y sus sellos ?v=, y compararlos con producción y entre sí
+ACT-21 | pendiente | | |
+# ACT-22 [A, juicio] Toda migración se puede correr dos veces sin daño: la segunda no vuelve a marcar, mover ni borrar datos
+#   cómo: Leer cada UPDATE, DELETE e INSERT de las migraciones nuevas e imaginar la segunda corrida con datos ya vivos
+ACT-22 | pendiente | | |
+
+# == NOT · Notificaciones y mensajes
+# NOT-00 [A, juicio] La mesa hizo su cacería completa y anotó lo que halló
+#   cómo: Ronda de la mesa NOT según LANZAMIENTO.md
+NOT-00 | pendiente | | |
+# NOT-19 [A, juicio] Los mensajes al cliente final (WhatsApp, SMS) salen sólo si el dueño los prendió, con su nombre y con costo conocido
+#   cómo: Leer cada envío y su interruptor
+NOT-19 | pendiente | | |
+# NOT-20 [A, prueba] Los textos automáticos llevan el vocabulario del segmento y los datos correctos; sin llaves { } a la vista
+#   cómo: Disparar cada plantilla de cada pack
+NOT-20 | pendiente | | |
+# NOT-21 [M, juicio] Hay un solo lugar donde ver los avisos recientes aunque la notificación se haya descartado
+#   cómo: Buscar el historial de avisos
+NOT-21 | pendiente | | |
+# NOT-22 [A, dueno] Está decidido qué se avisa, a quién y por qué canal; lo que no está en la lista no se manda
+#   cómo: Tabla de avisos en DECISIONES.md
+NOT-22 | pendiente | | |
+
+# == EXP · Experiencia de uso
+# EXP-00 [A, juicio] La mesa hizo su cacería completa y anotó lo que halló
+#   cómo: Ronda de la mesa EXP según LANZAMIENTO.md
+EXP-00 | pendiente | | |
+# EXP-10 [B, prueba] Alguien que nunca vio la app llega a su primera operación real sin ayuda
+#   cómo: Tres personas del giro, sin explicación; anotar dónde se atoran
+EXP-10 | pendiente | | |
+# EXP-11 [A, prueba] Cada pantalla tiene sus cuatro caras: vacía, cargando, con error y sin red; ninguna queda en blanco
+#   cómo: Recorrer todas con cuenta nueva, red lenta y modo avión
+EXP-11 | pendiente | | |
+# EXP-12 [A, juicio] Los errores dicen qué pasó y qué hacer, en palabras del usuario, sin códigos ni culpas
+#   cómo: Provocar cada error y leerlo en voz alta
+EXP-12 | pendiente | | |
+# EXP-13 [A, prueba] Lo que borra o cobra pide confirmar o se puede deshacer; el botón peligroso no queda junto al de siempre
+#   cómo: Recorrer cada acción destructiva
+EXP-13 | pendiente | | |
+# EXP-14 [B, prueba] Tocar dos veces rápido no cobra ni guarda doble
+#   cómo: Doble toque en cada botón que escribe
+EXP-14 | pendiente | | |
+# EXP-15 [A, prueba] Girar el teléfono, recibir una llamada o salir y volver no pierde lo que se estaba capturando
+#   cómo: A media captura: girar, ir a otra app 10 minutos, volver
+EXP-15 | pendiente | | |
+# EXP-16 [A, prueba] El teclado no tapa el campo ni el botón; cada campo abre el teclado que le toca
+#   cómo: Cada formulario en teléfono chico
+EXP-16 | pendiente | | |
+# EXP-17 [A, prueba] Con letra del sistema al máximo y pantalla chica nada se corta ni se encima
+#   cómo: Letra a 200 % en el teléfono más chico soportado
+EXP-17 | pendiente | | |
+# EXP-18 [A, prueba] Claro y oscuro: todo se lee, ningún texto gris sobre gris ni imagen con fondo blanco
+#   cómo: Recorrer todas las pantallas en los dos temas
+EXP-18 | pendiente | | |
+# EXP-19 [A, prueba] El botón atrás hace lo esperado en cada pantalla y nunca saca a media operación sin avisar
+#   cómo: Atrás en cada pantalla y cada cuadro
+EXP-19 | pendiente | | |
+# EXP-20 [A, prueba] Con lector de pantalla se puede hacer la operación principal; zonas de toque de buen tamaño
+#   cómo: Hacer una venta o cita con TalkBack
+EXP-20 | pendiente | | |
+# EXP-21 [A, juicio] Toda la app habla con la palabra del cliente (vocabulario del pack), igual en menú, pantallas, avisos y correos
+#   cómo: Recorrer con dos segmentos distintos
+EXP-21 | pendiente | | |
+# EXP-22 [A, juicio] Dinero, fechas y teléfonos se escriben igual en todos lados y como aquí se acostumbra
+#   cómo: Comparar cinco pantallas, un reporte y un CSV
+EXP-22 | pendiente | | |
+# EXP-23 [A, prueba] La operación principal se hace con una mano y en pocos toques; contados
+#   cómo: Contar toques de la operación más repetida
+EXP-23 | pendiente | | |
+# EXP-24 [M, prueba] Buscar tolera acentos, mayúsculas y pedazos de palabra
+#   cómo: Buscar «jose», «JOSÉ» y «osé»
+EXP-24 | pendiente | | |
+# EXP-25 [A, juicio] Ninguna pantalla promete algo que la app no hace todavía
+#   cómo: Leer cada texto contra docs/APP.md
+EXP-25 | pendiente | | |
+# EXP-26 [M, juicio] Lo apagado no deja huecos: sin menús vacíos ni botones que no hacen nada
+#   cómo: Recorrer con el plan y el rol más limitados
+EXP-26 | pendiente | | |
+# EXP-27 [A, prueba] El rol más limitado entiende por qué no puede algo y a quién pedirlo
+#   cómo: Recorrer como ayudante
+EXP-27 | pendiente | | |
+
+# == CTA · Cuenta y acceso
+# CTA-00 [A, juicio] La mesa hizo su cacería completa y anotó lo que halló
+#   cómo: Ronda de la mesa CTA según LANZAMIENTO.md
+CTA-00 | pendiente | | |
+# CTA-10 [B, prueba] Registro completo de principio a fin en teléfono limpio, con correo o teléfono reales
+#   cómo: Crear tres cuentas con datos distintos
+CTA-10 | pendiente | | |
+# CTA-11 [B, prueba] Recuperar el acceso funciona de punta a punta y el mensaje llega en menos de un minuto
+#   cómo: Olvidar la contraseña en teléfono limpio
+CTA-11 | pendiente | | |
+# CTA-12 [A, prueba] Cambiar correo, teléfono o contraseña pide la actual y avisa al dato anterior
+#   cómo: Cambiar cada uno
+CTA-12 | pendiente | | |
+# CTA-13 [A, prueba] Registrarse dos veces con el mismo dato no crea dos cuentas ni revela nada
+#   cómo: Repetir el registro
+CTA-13 | pendiente | | |
+# CTA-14 [A, prueba] Cerrar sesión con cambios sin subir avisa antes de borrar lo local
+#   cómo: Cerrar sesión en modo avión con pendientes
+CTA-14 | pendiente | | |
+# CTA-15 [A, prueba] Entrar en un segundo aparato no tumba ni mezcla al primero
+#   cómo: Misma cuenta en dos teléfonos
+CTA-15 | pendiente | | |
+# CTA-16 [A, prueba] Invitar, aceptar, cambiar de rol y quitar a alguien funciona y el cambio se nota en su siguiente sincronía
+#   cómo: Ciclo completo con dos personas
+CTA-16 | pendiente | | |
+# CTA-17 [A, dueno] Está decidido cómo se pasa el negocio a otro dueño y qué pasa si el dueño ya no puede entrar
+#   cómo: Decisión con fecha y camino en soporte
+CTA-17 | pendiente | | |
+# CTA-18 [A, prueba] Una misma persona en dos negocios no mezcla datos
+#   cómo: Mismo correo en dos cuentas
+CTA-18 | pendiente | | |
+# CTA-19 [M, juicio] Candado opcional de la app (huella o PIN) para quien presta el teléfono
+#   cómo: Decisión tomada: se hace o va a IDEAS.md
+CTA-19 | pendiente | | |
+# CTA-20 [A, prueba] Correo con mayúsculas, espacios al final o teléfono con lada se reconoce como el mismo
+#   cómo: Entrar escribiéndolo de tres formas
+CTA-20 | pendiente | | |
+# CTA-21 [A, juicio] Quien sale del equipo y se queda sin negocio todavía puede entrar a lo suyo (ver sus datos y borrar su cuenta), se entera de la baja, y está escrito qué pasa con lo que capturó como propio
+#   cómo: Dar de baja a alguien que sólo tenía ese negocio y entrar con su cuenta; leer la decisión escrita sobre lo que era suyo
+CTA-21 | pendiente | | |
+
+# == COB · Cobro y planes
+# COB-00 [A, juicio] La mesa hizo su cacería completa y anotó lo que halló
+#   cómo: Ronda de la mesa COB según LANZAMIENTO.md
+COB-00 | pendiente | | |
+# COB-10 [B, prueba] Pago real de punta a punta con la llave de producción: se cobra una vez, el plan se prende y llega el recibo
+#   cómo: Un pago real chico y su devolución
+COB-10 | pendiente | | |
+# COB-11 [B, prueba] El mismo aviso del proveedor repetido o en desorden no cobra ni prende doble
+#   cómo: Reenviar el aviso tres veces y fuera de orden
+COB-11 | pendiente | | |
+# COB-12 [B, prueba] Pago rechazado, a medias o en efectivo que vence: el plan no se prende y el usuario sabe qué hacer
+#   cómo: Tarjetas de prueba de rechazo y una ficha vencida
+COB-12 | pendiente | | |
+# COB-13 [B, prueba] Cancelar es tan fácil como contratar y dice hasta cuándo sigue el servicio
+#   cómo: Cancelar desde la app; ver fecha de corte
+COB-13 | pendiente | | |
+# COB-14 [B, prueba] Al vencer o bajar de plan nadie pierde datos: queda lectura y exportación
+#   cómo: Vencer una cuenta con datos por encima del tope
+COB-14 | pendiente | | |
+# COB-15 [A, prueba] Renovación: avisa antes, cobra una vez, y si falla da días de gracia con avisos claros
+#   cómo: Adelantar la fecha de renovación con tarjeta que falla
+COB-15 | pendiente | | |
+# COB-16 [A, prueba] Subir y bajar de plan cobra lo justo y la misma función decide en los dos sentidos
+#   cómo: Subir a medio mes y bajar
+COB-16 | pendiente | | |
+# COB-17 [A, prueba] Los precios dentro de la app, en la página y en el cobro son los mismos, con impuestos dichos
+#   cómo: Comparar los tres
+COB-17 | pendiente | | |
+# COB-18 [B, juicio] Las llaves de producción viven sólo en la configuración privada del servidor; ninguna llave de prueba en producción
+#   cómo: Leer la configuración privada (sin imprimirla) y el adaptador
+COB-18 | pendiente | | |
+# COB-19 [A, prueba] Lo cobrado cuadra contra el tablero del proveedor
+#   cómo: Conciliar una semana de pagos de prueba
+COB-19 | pendiente | | |
+# COB-20 [A, dueno] Política de reembolsos, prueba gratis y contracargos escrita y en los términos
+#   cómo: Decisión con fecha
+COB-20 | pendiente | | |
+# COB-22 [A, juicio] Los topes del plan avisan antes de tocarse (80 %) y nunca frenan una venta a media operación
+#   cómo: Llenar una cuenta hasta el tope
+COB-22 | pendiente | | |
+# COB-23 [A, juicio] Ningún dato de tarjeta toca el servidor propio ni queda en registros
+#   cómo: Leer el flujo de pago y los registros
+COB-23 | pendiente | | |
+# COB-24 [A, juicio] Hay camino para deshacer: una devolución, un contracargo y un comprobante mal emitido tienen pasos escritos y una orden que los ejecuta sin tocar la base a mano
+#   cómo: Seguir cada uno hasta el final: qué cambia en saldo, plan y comprobante, y quién lo hace
+COB-24 | pendiente | | |
+
+# == SOP · Soporte y contacto
+# SOP-00 [A, juicio] La mesa hizo su cacería completa y anotó lo que halló
+#   cómo: Ronda de la mesa SOP según LANZAMIENTO.md
+SOP-00 | pendiente | | |
+# SOP-10 [B, prueba] El canal de soporte funciona hoy: se escribe y alguien contesta
+#   cómo: Mensaje real por cada canal publicado; anotar cuánto tardó
+SOP-10 | pendiente | | |
+# SOP-11 [A, prueba] «Reportar un problema» manda versión, aparato y cuenta sin que el usuario los escriba, y sin datos de sus clientes
+#   cómo: Mandar un reporte y leer lo que llegó
+SOP-11 | pendiente | | |
+# SOP-12 [A, prueba] Un fallo de la app llega al equipo y alguien se entera el mismo día
+#   cómo: Tirar la app de prueba adrede; ver la traza y el aviso
+SOP-12 | pendiente | | |
+# SOP-13 [A, dueno] Quién atiende, en qué horario y en cuánto tiempo responde está escrito y dicho al usuario
+#   cómo: Decisión con fecha; texto en la pantalla de ayuda
+SOP-13 | pendiente | | |
+# SOP-14 [A, juicio] Hay ayuda dentro de la app para lo más preguntado y funciona sin red
+#   cómo: Leer la ayuda contra las diez dudas más probables
+SOP-14 | pendiente | | |
+# SOP-15 [A, dueno] Hay manual de incidentes: qué hacer si se cae el servidor, si se cobra mal o si se filtran datos, y a quién avisar
+#   cómo: Documento con nombres y teléfonos
+SOP-15 | pendiente | | |
+# SOP-16 [A, juicio] Soporte puede ver el estado de una cuenta (versión, última subida, módulos, errores) sin pedir contraseñas ni ver más de lo necesario
+#   cómo: Revisar la herramienta de soporte y su bitácora
+SOP-16 | pendiente | | |
+# SOP-17 [M, juicio] Cuando el servidor está en mantenimiento o caído, la app lo dice
+#   cómo: Tumbar el servidor de prueba y abrir la app
+SOP-17 | pendiente | | |
+# SOP-18 [M, juicio] Hay un lugar para sugerencias y se anotan en FALTANTES.md
+#   cómo: Mandar una sugerencia y seguirle el rastro
+SOP-18 | pendiente | | |
+# SOP-19 [A, prueba] El correo de soporte recibe, no rebota y no cae en correo no deseado; el número publicado es de la marca
+#   cómo: Escribirle desde Gmail y Outlook
+SOP-19 | pendiente | | |
+# SOP-20 [A, dueno] Capacidad reservada para el primer mes: quién arregla y cuánto tiempo hay apartado para la ráfaga de pedidos
+#   cómo: Decisión con fecha
+SOP-20 | pendiente | | |
+# SOP-21 [A, juicio] Todo estado que le promete al usuario «lo revisamos nosotros» le avisa a alguien del equipo ese mismo día; «se está haciendo» y «quedó por revisar» se dicen distinto, y una falla propia no se dice como culpa del usuario
+#   cómo: Listar cada estado intermedio (en proceso, por revisar, atorado, rechazado): quién recibe aviso, qué texto ve el usuario y cómo sale de ahí
+SOP-21 | pendiente | | |
+
+# == OPC · Opciones y ajustes
+# OPC-00 [A, juicio] La mesa hizo su cacería completa y anotó lo que halló
+#   cómo: Ronda de la mesa OPC según LANZAMIENTO.md
+OPC-00 | pendiente | | |
+# OPC-10 [A, juicio] Ajustes trae lo básico: datos del negocio, mi cuenta, avisos, tema, respaldo, exportar, ayuda, legal, versión, cerrar sesión y borrar cuenta
+#   cómo: Recorrer Ajustes contra esta lista
+OPC-10 | pendiente | | |
+# OPC-11 [A, prueba] Cada ajuste dice si es del negocio o sólo de este aparato, y los del negocio llegan a los demás aparatos
+#   cómo: Cambiar cada uno y mirar el otro teléfono
+OPC-11 | pendiente | | |
+# OPC-12 [A, juicio] Los valores de fábrica son los que usaría la mayoría: nadie tiene que configurar para empezar
+#   cómo: Cuenta nueva sin tocar Ajustes; hacer la operación principal
+OPC-12 | pendiente | | |
+# OPC-13 [A, prueba] «Respaldar ahora» existe, dice cuándo fue la última copia y qué falta
+#   cómo: Tocarlo con y sin red
+OPC-13 | pendiente | | |
+# OPC-14 [A, prueba] Cambiar un ajuste a media operación no la rompe ni cambia lo ya cobrado
+#   cómo: Cambiar impuesto o precio con una venta abierta
+OPC-14 | pendiente | | |
+# OPC-15 [M, juicio] Ningún ajuste que nadie usa: cada opción responde a un pedido o decisión
+#   cómo: Cruzar Ajustes con DECISIONES.md
+OPC-15 | pendiente | | |
+# OPC-16 [A, prueba] Los ajustes sobreviven a actualizar la app y a entrar en teléfono nuevo
+#   cómo: Actualizar y reinstalar
+OPC-16 | pendiente | | |
+# OPC-17 [A, prueba] Lo que sólo el dueño puede cambiar no lo cambia nadie más, ni desde la pantalla ni por la API
+#   cómo: Token de gerente contra las rutas de plan y negocio
+OPC-17 | pendiente | | |
+# OPC-18 [M, juicio] Los datos del negocio (nombre, logo, teléfono) salen bien en tickets, mensajes y reportes
+#   cómo: Cambiarlos y revisar cada salida
+OPC-18 | pendiente | | |
+
+# == OPE · Operación del servidor
+# OPE-00 [A, juicio] La mesa hizo su cacería completa y anotó lo que halló
+#   cómo: Ronda de la mesa OPE según LANZAMIENTO.md
+OPE-00 | pendiente | | |
+# OPE-02 [B, auto] Hay fecha de la última restauración probada
+#   cómo: Lee docs/APP.md
+OPE-02 | pendiente | | |
+# OPE-10 [B, red] La API responde por https con certificado vigente por más de 30 días
+#   cómo: Lee el certificado
+OPE-10 | pendiente | | |
+# OPE-11 [A, red] http manda a https y el servidor obliga a https
+#   cómo: Pide por http y lee HSTS
+OPE-11 | pendiente | | |
+# OPE-20 [B, prueba] Respaldos automáticos corriendo, con copia fuera del servidor, y alguien se entera si fallan
+#   cómo: Ver las copias de hoy, la copia externa y forzar una falla
+OPE-20 | pendiente | | |
+# OPE-21 [B, prueba] Alguien recibe una alerta si el servidor se cae, se llena el disco o suben los errores
+#   cómo: Apagar el servicio de prueba y esperar la alerta
+OPE-21 | pendiente | | |
+# OPE-22 [A, prueba] El despliegue se hace con un guion repetible y se puede regresar a la versión anterior en minutos
+#   cómo: Desplegar y regresar en el entorno de prueba
+OPE-22 | pendiente | | |
+# OPE-23 [A, prueba] Hay entorno de prueba separado: nada se prueba contra datos reales
+#   cómo: Ver base y dominio de prueba
+OPE-23 | pendiente | | |
+# OPE-24 [A, prueba] El servidor aguanta el primer mes: 10 veces las cuentas esperadas sincronizando a la vez
+#   cómo: Prueba de carga corta contra el entorno de prueba
+OPE-24 | pendiente | | |
+# OPE-25 [A, juicio] Los registros rotan, no llenan el disco y no guardan datos personales
+#   cómo: Leer la rotación y una muestra de registros
+OPE-25 | pendiente | | |
+# OPE-26 [A, juicio] Certificado, dominio, llaves y cuentas de proveedores tienen fecha de vencimiento anotada y dueño
+#   cómo: Tabla de vencimientos en docs/APP.md
+OPE-26 | pendiente | | |
+# OPE-27 [A, juicio] Si un proveedor externo se cae (pagos, correo, mensajes), la app sigue con lo demás y lo dice
+#   cómo: Simular cada caída
+OPE-27 | pendiente | | |
+# OPE-28 [A, juicio] El servidor corre con usuario propio y permisos mínimos; la base no es alcanzable desde fuera
+#   cómo: Revisar usuario, permisos de archivos (640 en lo privado) y puertos
+OPE-28 | pendiente | | |
+# OPE-29 [A, dueno] Más de una persona puede entrar al servidor y sabe restaurar; no depende de una sola
+#   cómo: Lista con fecha
+OPE-29 | pendiente | | |
+# OPE-30 [M, juicio] Las tareas programadas avisan si no corrieron
+#   cómo: Detener una y esperar el aviso
+OPE-30 | pendiente | | |
+# OPE-31 [A, juicio] Las migraciones pendientes se aplicaron en producción y coinciden con el repo
+#   cómo: php migrar.php en ensayo: «Sin migraciones pendientes»
+OPE-31 | pendiente | | |
+# OPE-32 [A, juicio] Cada tarea programada corre a la hora del negocio, no a la del servidor, y con el usuario de la app, no como administrador
+#   cómo: Comparar el huso del servidor con el de la app; por cada tarea: a qué hora local cae, con qué usuario corre y qué pasa si corre dos veces o no corre
+OPE-32 | pendiente | | |
+# OPE-40 [B, prueba] Al servidor sólo se entra con llave: ninguna cuenta acepta contraseña por ssh
+#   cómo: Desde fuera, una conexión nueva sin llave debe contestar sólo «publickey»; en la máquina, sshd -T (protocolo de servidores T1 a T5)
+OPE-40 | pendiente | | |
+# OPE-41 [B, prueba] Cortafuegos con entrada negada por defecto: sólo abre lo que la app publica
+#   cómo: Comparar lo que escucha hacia fuera con las reglas; desde fuera, un puerto interno (base, caja de pruebas) no abre (T7 a T12)
+OPE-41 | pendiente | | |
+# OPE-42 [A, prueba] Todo lo que pide contraseña hacia fuera tiene bloqueo de intentos, probado y con la ventana medida
+#   cómo: Bloquear y soltar una dirección de ejemplo (192.0.2.x); ver que la propia máquina y la red privada nunca se bloquean (T19 a T24)
+OPE-42 | pendiente | | |
+# OPE-43 [A, juicio] El entorno se revisó contra el protocolo vigente de seguridad y entorno de servidores, tronco y ramales del caso, y la ficha de infraestructura dice lo mismo que la máquina
+#   cómo: python herramientas/entorno.py <app>; cada punto marcado midiendo en la máquina, no de memoria
+OPE-43 | pendiente | | |
+# OPE-44 [A, dueno] Hay camino de rescate si se pierden las llaves y copia de las llaves fuera de la máquina de trabajo
+#   cómo: Escrito dónde está la consola del proveedor, quién guarda la contraseña de rescate y dónde vive la copia de las llaves (T4 y T6)
+OPE-44 | pendiente | | |
+
+# == TIE · Tienda y publicación
+# TIE-00 [A, juicio] La mesa hizo su cacería completa y anotó lo que halló
+#   cómo: Ronda de la mesa TIE según LANZAMIENTO.md
+TIE-00 | pendiente | | |
+# TIE-19 [A, prueba] La liga de descarga directa baja la versión correcta, por https, y explica cómo instalar
+#   cómo: Bajar e instalar en teléfono limpio
+TIE-19 | pendiente | | |
+# TIE-20 [A, dueno] Página pública de la app lista: qué hace, precio, contacto, aviso y términos
+#   cómo: Abrir la página desde un celular
+TIE-20 | pendiente | | |
+# TIE-21 [M, juicio] Lo que dice la ficha y la página es lo que la app hace hoy, sin prometer lo que falta
+#   cómo: Leer contra docs/APP.md
+TIE-21 | pendiente | | |
+
+# == WEB · Versión web
+# WEB-00 [A, juicio] La mesa hizo su cacería completa y anotó lo que halló
+#   cómo: Ronda de la mesa WEB según LANZAMIENTO.md; hallazgos en lanzamiento/hallazgos.txt
+WEB-00 | pendiente | | |
+# WEB-20 [A, red] La web manda una política de contenido que no deja correr guiones pegados ni de cualquier sitio
+#   cómo: Lee Content-Security-Policy de la página de entrada
+WEB-20 | pendiente | | |
+# WEB-21 [A, red] La página de entrada no se queda guardada en el navegador
+#   cómo: Lee Cache-Control de la página de entrada
+WEB-21 | pendiente | | |
+# WEB-30 [B, prueba] Cada rol ve y puede en la web lo que el servidor le permite, ni más ni menos
+#   cómo: Entrar con cada rol, abrir por liga directa cada pantalla que no le toca y repetir a mano la petición prohibida
+WEB-30 | pendiente | | |
+# WEB-31 [A, prueba] Al vencer la sesión la web lleva a entrar y no pierde lo que se estaba escribiendo
+#   cómo: Revocar la sesión a media captura y guardar
+WEB-31 | pendiente | | |
+# WEB-32 [A, prueba] Después de salir, el botón de atrás y las otras pestañas no enseñan datos
+#   cómo: Salir, atrás, recargar; repetir con una segunda pestaña abierta
+WEB-32 | pendiente | | |
+# WEB-33 [A, prueba] Dos pestañas o dos personas sobre lo mismo no se pisan sin aviso
+#   cómo: Editar el mismo registro en dos pestañas y guardar las dos
+WEB-33 | pendiente | | |
+# WEB-34 [A, prueba] Doble clic o Enter repetido no duplica ventas, cobros ni registros
+#   cómo: Doble clic en cada botón que guarda, con la red lenta
+WEB-34 | pendiente | | |
+# WEB-35 [A, prueba] La web sirve en celular, tableta y computadora, y en los navegadores de mayor uso
+#   cómo: Recorrer el camino principal a 360, 768 y 1280 de ancho en Chrome, Safari y Firefox
+WEB-35 | pendiente | | |
+# WEB-36 [A, prueba] Quien tiene la web abierta cuando se publica una versión no queda con media versión
+#   cómo: Dejar una pestaña abierta, publicar y seguir usándola
+WEB-36 | pendiente | | |
+# WEB-37 [A, prueba] Sin red o con el servidor caído la web lo dice y no pierde lo capturado
+#   cómo: Cortar la red a media captura y al guardar
+WEB-37 | pendiente | | |
+# WEB-38 [A, prueba] Una liga directa a una pantalla interna pide entrar y luego lleva a esa pantalla
+#   cómo: Abrir ligas internas sin sesión y con la sesión de otro rol
+WEB-38 | pendiente | | |
+# WEB-39 [A, prueba] Lo que se hace en la web aparece en la app y al revés
+#   cómo: Crear, cambiar y borrar en un lado y verlo en el otro
+WEB-39 | pendiente | | |
+# WEB-40 [M, prueba] La web se usa con teclado y con la letra al doble
+#   cómo: Recorrer el camino principal sin ratón y con el navegador a 200 %
+WEB-40 | pendiente | | |
+# WEB-41 [A, prueba] Listas, búsquedas y reportes de la web responden con los datos de un cliente grande
+#   cómo: Probar con la cuenta de más movimiento o con datos sembrados
+WEB-41 | pendiente | | |
+# WEB-42 [A, prueba] Subir archivos tiene límite de peso y tipo, y un archivo malo no rompe la pantalla
+#   cómo: Subir uno enorme, uno de otro tipo y uno con nombre raro
+WEB-42 | pendiente | | |
+# WEB-50 [A, juicio] Está escrito qué se puede en la app, qué en la web y qué en las dos, y cada diferencia es una decisión
+#   cómo: Comparar pantalla por pantalla contra la lista de funciones
+WEB-50 | pendiente | | |
+# WEB-51 [A, juicio] Las mismas reglas valen en los dos lados porque las aplica el servidor, no la pantalla
+#   cómo: Buscar validaciones y cálculos que sólo viven en el JS o sólo en la app
+WEB-51 | pendiente | | |
+# WEB-52 [A, juicio] Textos, nombres de las cosas y avisos dicen lo mismo en la web y en la app
+#   cómo: Leer lado a lado los textos de las mismas funciones
+WEB-52 | pendiente | | |
+# WEB-53 [A, juicio] Las páginas públicas (inicio, privacidad, términos, borrar cuenta) dicen lo mismo que la app y la ficha de la tienda
+#   cómo: Leer las tres fuentes lado a lado
+WEB-53 | pendiente | | |
+
+# == REN · Rendimiento y aparato
+# REN-00 [A, juicio] La mesa hizo su cacería completa y anotó lo que halló
+#   cómo: Ronda de la mesa REN según LANZAMIENTO.md
+REN-00 | pendiente | | |
+# REN-10 [B, prueba] Con un año de datos sintéticos, en teléfono barato, las pantallas pesadas y los reportes siguen instantáneos
+#   cómo: Sembrar el año y medir la operación principal, la búsqueda y el reporte mayor
+REN-10 | pendiente | | |
+# REN-11 [A, prueba] Arranque en frío en teléfono barato en menos de 3 segundos hasta poder operar
+#   cómo: Cronómetro, tres arranques
+REN-11 | pendiente | | |
+# REN-12 [A, prueba] Funciona en el Android más viejo soportado y en el más nuevo
+#   cómo: Un teléfono o emulador de cada extremo
+REN-12 | pendiente | | |
+# REN-13 [A, prueba] Con el teléfono casi lleno la app avisa y no corrompe la base
+#   cómo: Llenar el almacenamiento y operar
+REN-13 | pendiente | | |
+# REN-14 [A, prueba] Una jornada completa abierta no se pone lenta ni se come la batería
+#   cómo: Ocho horas de uso simulado; memoria y batería
+REN-14 | pendiente | | |
+# REN-15 [M, prueba] El paquete pesa lo razonable y no trae recursos sin usar
+#   cómo: Peso del paquete y análisis de contenido
+REN-15 | pendiente | | |
+# REN-16 [A, juicio] Las listas largas cargan por partes, en el teléfono y en el servidor
+#   cómo: Leer cada lista con más de 100 renglones posibles
+REN-16 | pendiente | | |
+# REN-17 [A, juicio] Las consultas pesadas del servidor tienen índice y no recorren tablas completas
+#   cómo: EXPLAIN de las diez consultas más usadas con datos de un año
+REN-17 | pendiente | | |
+# REN-18 [M, prueba] La primera sincronía de una cuenta grande avanza a la vista y se puede seguir trabajando
+#   cómo: Cuenta de un año en teléfono limpio
+REN-18 | pendiente | | |
+
+# == FUT · Futuro
+# FUT-00 [A, juicio] La mesa hizo su cacería completa y anotó lo que halló
+#   cómo: Ronda de la mesa FUT según LANZAMIENTO.md
+FUT-00 | pendiente | | |
+# FUT-10 [A, prueba] Cambio de año, 29 de febrero, fin de mes y cambio de horario no rompen reportes, vencimientos ni cortes
+#   cómo: Adelantar el reloj a cada fecha
+FUT-10 | pendiente | | |
+# FUT-11 [A, juicio] Nada del negocio está fijo en el código: impuestos, topes, plazos, textos y ligas viajan como ajuste
+#   cómo: Buscar números y ligas escritos a mano
+FUT-11 | pendiente | | |
+# FUT-12 [A, juicio] Los contadores y tablas grandes aguantan cinco años de la cuenta más grande imaginable
+#   cómo: Calcular filas por año y tamaño de cada id
+FUT-12 | pendiente | | |
+# FUT-13 [A, juicio] Todo lo que caduca tiene fecha anotada y aviso: certificados, llaves, tokens largos, dominio, nivel de Android exigido
+#   cómo: Tabla de vencimientos
+FUT-13 | pendiente | | |
+# FUT-14 [A, juicio] Cada interruptor tiene dueño y fecha de retiro; ninguno queda prendido a medias para siempre
+#   cómo: Lista de interruptores contra el grafo
+FUT-14 | pendiente | | |
+# FUT-15 [A, juicio] Lo que hoy se hace a mano y no escala está nombrado, con su límite
+#   cómo: Lista en docs/FALTANTES.md con prioridad
+FUT-15 | pendiente | | |
+# FUT-16 [A, juicio] Cambiar de proveedor (pagos, correo, mensajes, servidor) toca un solo archivo por proveedor
+#   cómo: Leer los adaptadores
+FUT-16 | pendiente | | |
+# FUT-17 [M, juicio] Segundo idioma, segunda moneda u otro país: está decidido que no, o no hay nada que lo impida
+#   cómo: Decisión en DECISIONES.md o IDEAS.md
+FUT-17 | pendiente | | |
+# FUT-18 [A, juicio] Las doce lecciones de operación real (MOTOR.md §7) se repasaron contra cada segmento que se lanza
+#   cómo: Tabla lección por segmento
+FUT-18 | pendiente | | |
+# FUT-19 [M, juicio] Cada biblioteca ajena copiada al repositorio dice de dónde salió, qué versión es y su licencia, y está declarada en lanzamiento.terceros
+#   cómo: Listar las carpetas con código que no es de la casa; cada una con su procedencia y su licencia; nadie la edita a mano
+FUT-19 | pendiente | | |
+
+# == COH · Coherencia y ambigüedades
+# COH-00 [A, juicio] La mesa hizo su cacería completa y anotó lo que halló
+#   cómo: Ronda de la mesa COH según LANZAMIENTO.md
+COH-00 | pendiente | | |
+# COH-05 [B, auto] Los permisos tienen las mismas claves en la app y en el servidor
+#   cómo: Compara PERMISO_PANTALLAS con PERMISO_RUTAS
+COH-05 | pendiente | | |
+# COH-11 [A, auto] Lo que juzgaron las mesas es lo que se lanza: ningún archivo de código cambió después de la última vuelta
+#   cómo: Compara el commit anotado en lanzamiento/vueltas.txt con el de hoy (git); lo que cambió lo lee una vuelta de delta
+COH-11 | pendiente | | |
+# COH-20 [A, juicio] docs/APP.md dice lo que el código hace: se toman diez funciones al azar y se comprueban
+#   cómo: Diez funciones, documento contra código y contra pantalla
+COH-20 | pendiente | | |
+# COH-21 [A, juicio] Ninguna decisión vigente contradice a otra ni al código
+#   cómo: Leer DECISIONES.md de la más nueva a la más vieja
+COH-21 | pendiente | | |
+# COH-22 [A, juicio] Términos, aviso, ficha, página y app dicen lo mismo sobre precio, datos y funciones
+#   cómo: Leer los cinco lado a lado
+COH-22 | pendiente | | |
+# COH-23 [A, juicio] Cada regla de negocio ambigua está resuelta por escrito (¿qué pasa si…?)
+#   cómo: Lista de preguntas de las mesas con su respuesta en DECISIONES.md
+COH-23 | pendiente | | |
+# COH-24 [M, juicio] Un mismo concepto tiene un solo nombre en código, base, API y documentos
+#   cómo: Glosario corto y búsqueda de sinónimos
+COH-24 | pendiente | | |
+# COH-25 [A, juicio] No hay código muerto ni rutas que nadie llama expuestas en el servidor
+#   cómo: Cruzar rutas del servidor con las que usa la app y el panel
+COH-25 | pendiente | | |
+# COH-26 [A, prueba] Las pruebas propias del proyecto pasan completas dos veces seguidas en limpio; ninguna «falla desde antes»
+#   cómo: Correr la batería entera dos veces sin limpiar a mano entre una y otra; la que falla por vieja se arregla o se borra, no se ignora
+COH-26 | pendiente | | |
+
+# == VB · Visto bueno
+# VB-01 [B, dueno] El dueño del producto dio el visto bueno para lanzar, con fecha y versión, después de leer el informe
+#   cómo: Renglón en docs/DECISIONES.md con fecha, versión y riesgos aceptados
+VB-01 | pendiente | | |
+
