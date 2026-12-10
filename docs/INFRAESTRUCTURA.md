@@ -25,7 +25,7 @@ Protocolo vigente: `python B:/Apps/SINEKI/motor-apps/herramientas/entorno.py .` 
 |---|---|
 | Herramientas | Java 21 (`openjdk-21-jdk-headless`, apt), SDK en `/opt/android-sdk` (cmdline-tools, platforms;android-36, build-tools;36.0.0, platform-tools; licencias del SDK aceptadas el 10 dic 2026), Gradle 8.11.1 en `/opt/gradle`. Instalado el 10 dic 2026 para Codi; los otros proyectos de la máquina no lo usan. |
 | Compilar | `ssh fulldi bash /srv/codi/dev/despliegue/compilar-app.sh` (rama `dev` del repo del servidor, en `/srv/codi/compilar`, como `codi`; registro en `/srv/codi/compilar.log`) |
-| Publicar | `… compilar-app.sh publicar` → `/srv/codi/apk/codi-<versión>-<code>.apk` y `ultima.json`; se niega si versionCode no sube. Servido en `/descargas/` (sin listado). |
+| Publicar | `… compilar-app.sh publicar` → `/srv/codi/apk/` (privado, 700) y luego `bash despliegue/publicar-bridge.sh` desde la PC → canal de DeviceBridge en devapps `/var/lib/devicebridge-apps/codi/` (`<sha12>-codi-<versión>-debug.apk` + `ultima.json`). Proyecto `codi` dado de alta en el gateway (10 dic 2026, sin server ni runner, como fiskea) y vinculado al Galaxy de Fernando. Nunca es descarga pública. Ambos pasos se niegan si versionCode no sube. |
 | Firma | Llave de depuración de `codi` en `/srv/codi/.android/debug.keystore` (SHA-256 del certificado 5dc61352…4100ac). Copiarla fuera junto con los respaldos: si se pierde, los teléfonos no aceptan la actualización. |
 
 ## Publicar

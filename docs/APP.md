@@ -114,7 +114,7 @@ Una sola página: entrar o crear cuenta; resumen (cobrado hoy y en 30 días); pe
 Nativa, sin librerías: entrar (la cuenta se crea en la web), cobrar QR o al celular, seguir el
 cobro hasta pagado, lista de cobros (la última se guarda en la base local para verse sin red),
 salir. Paracaídas, `BaseLocal` y `aplicarOp` de la plantilla. Se compila en fulldi
-(`despliegue/compilar-app.sh`) y se baja de https://codi.fulldi.com/descargas/ (0.1, versionCode 1,
+(`despliegue/compilar-app.sh`) y se instala desde DeviceBridge, proyecto `codi` (0.1, versionCode 1,
 firmada con la llave de depuración estable de `/srv/codi/.android`). **Compilada pero aún no
 probada en un teléfono.** Aún no pide `estado` (freno y novedades) ni sincroniza `clientes`.
 

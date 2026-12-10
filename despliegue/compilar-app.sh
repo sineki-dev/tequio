@@ -1,7 +1,8 @@
 #!/bin/bash
 # Compila la app Android de Codi EN fulldi (como root; compila el usuario codi):
 #   bash /srv/codi/dev/despliegue/compilar-app.sh            compila la rama dev
-#   bash /srv/codi/dev/despliegue/compilar-app.sh publicar   además la deja en https://codi.fulldi.com/descargas/
+#   bash /srv/codi/dev/despliegue/compilar-app.sh publicar   además la deja en /srv/codi/apk (privado) para mandarla
+#                                                           al canal de DeviceBridge con despliegue/publicar-bridge.sh
 # Sólo compila lo que ya está en el repo del servidor (nunca una copia local).
 # Firma: llave de depuración propia y estable en /srv/codi/.android (siempre la misma, motor §4);
 # la de producción/tienda se decide al lanzar. Publicar se niega si versionCode no sube.
@@ -30,9 +31,9 @@ if [ "${1:-}" = "publicar" ]; then
   ANTERIOR=$(python3 -c "import json;print(json.load(open('$APK/ultima.json'))['versionCode'])" 2>/dev/null || echo 0)
   [ "$CODIGO" -gt "$ANTERIOR" ] || { echo "ALTO: versionCode $CODIGO no sube (publicada: $ANTERIOR)"; exit 1; }
   DEST="codi-$NOMBRE-$CODIGO.apk"
-  install -o root -g www-data -m 644 "$SALIDA" "$APK/$DEST"
+  install -o root -g root -m 600 "$SALIDA" "$APK/$DEST"
   printf '{"versionCode": %s, "versionName": "%s", "apk": "/descargas/%s", "commit": "%s", "sha256": "%s"}\n' \
     "$CODIGO" "$NOMBRE" "$DEST" "$COMMIT" "$(sha256sum "$APK/$DEST" | cut -d" " -f1)" > "$APK/ultima.json"
-  chown root:www-data "$APK/ultima.json"; chmod 644 "$APK/ultima.json"; chmod 755 "$APK"; chown root:www-data "$APK"
-  echo "Publicado: https://codi.fulldi.com/descargas/$DEST"
+  chown root:root "$APK" "$APK/ultima.json"; chmod 700 "$APK"; chmod 600 "$APK/ultima.json"
+  echo "Listo para el bridge: $APK/$DEST (desde la PC: bash despliegue/publicar-bridge.sh)"
 fi
