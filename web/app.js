@@ -6,7 +6,7 @@
   const estado = { csrf: '', yo: null, cobroVivo: null, sondeo: null };
   const pesos = (c) => '$' + (c / 100).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const uid = () => crypto.randomUUID();
-  const nombresEstado = { creando: 'Generando…', pendiente: 'Esperando el pago', pagado: 'Pagado', vencido: 'Venció', fallido: 'No se pudo generar', cancelado: 'Cancelado' };
+  const nombresEstado = { creando: 'Generando…', pendiente: 'Esperando la aportación', pagado: 'Aportado', vencido: 'Venció', fallido: 'No se pudo generar', cancelado: 'Cancelado' };
 
   function avisar(texto, error = false) {
     const m = $('#mensaje'); m.textContent = texto; m.className = 'mensaje' + (error ? ' error' : ''); m.hidden = false;
@@ -61,7 +61,7 @@
     const activa = r.cuentas.some((c) => c.estado === 'ACTIVE');
     const av = $('#aviso-banco');
     av.hidden = activa;
-    av.textContent = r.cuentas.length ? 'Tu CLABE está en revisión de Banxico (hasta 5 días hábiles).' : 'Registra tu CLABE en «Mi CLABE» para recibir los pagos.';
+    av.textContent = r.cuentas.length ? 'Tu CLABE está en revisión de Banxico (hasta 5 días hábiles).' : 'Registra tu CLABE en «Mi CLABE» para recibir las aportaciones.';
     if (soloAviso) return;
     const lista = $('#b-lista'); lista.textContent = '';
     for (const c of r.cuentas) {
@@ -82,7 +82,7 @@
     const q = new URLSearchParams([...f].filter(([, v]) => v)).toString();
     $('#csv').href = '/api/cobros.php?formato=csv' + (q ? '&' + q : '');
     const r = await api('cobros.php' + (q ? '?' + q : ''));
-    $('#c-total').textContent = `Cobrado en estos filtros: ${pesos(r.cobrado_centavos)} en ${r.pagos} pago(s).`;
+    $('#c-total').textContent = `Recibido en estos filtros: ${pesos(r.cobrado_centavos)} en ${r.pagos} aportación(es).`;
     const tb = $('#c-filas'); tb.textContent = '';
     for (const c of r.cobros) {
       const tr = document.createElement('tr');

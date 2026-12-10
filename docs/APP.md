@@ -1,4 +1,4 @@
-# Codi, función por función (al día con la 0.1, versionCode 1 · 10 dic 2026)
+# Codi, función por función (al día con la 0.2, versionCode 2 · 10 dic 2026)
 
 **Qué es**: la referencia exacta de lo que la app hace **hoy**. Si algo no está aquí, la app no
 lo hace. Lo que falta: `FALTANTES.md`; lo que no se hará ahora: `IDEAS.md`.
@@ -6,7 +6,7 @@ lo hace. Lo que falta: `FALTANTES.md`; lo que no se hará ahora: `IDEAS.md`.
 **Regla**: quien cambie la app actualiza en el **mismo commit** este documento y el grafo, y
 sube la versión del encabezado.
 
-**Producto**: cobros con CoDi **sin custodia** (DECISIONES 10 dic 2026). Codi genera el mensaje
+**Producto**: fondeo de proyectos con recompensa, con CoDi y **sin custodia** (DECISIONES 10 dic 2026). Hoy los textos ya hablan de proyectos y aportaciones, pero el dominio sigue siendo el de cobros: proyectos, recompensas, promesas y aprobación están pendientes de la decisión del «todo o nada». Codi genera el mensaje
 de cobro CoDi (QR o al celular) por Pey y concilia el pago; el dinero va directo del banco de
 quien paga a la CLABE de la cuenta. Codi no guarda dinero de nadie: lo «cobrado» es informativo.
 

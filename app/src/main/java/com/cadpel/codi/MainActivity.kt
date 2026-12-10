@@ -83,7 +83,7 @@ class MainActivity : Activity() {
 
     private fun pantallaEntrar() {
         limpiar("Codi")
-        raiz.addView(TextView(this).apply { text = "El dinero va directo del banco de quien paga a tu cuenta. Codi no guarda tu dinero." })
+        raiz.addView(TextView(this).apply { text = "Fondea proyectos con CoDi. Cada aportación va directo a la cuenta del founder: Codi no guarda dinero." })
         val correo = campo("Correo", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
         val clave = campo("Contraseña", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
         boton("Entrar") {
@@ -95,25 +95,25 @@ class MainActivity : Activity() {
     }
 
     private fun pantallaCobrar() {
-        limpiar("Cobrar")
+        limpiar("Recibir aportación")
         val monto = campo("Monto (ej. 85.50)", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
         val concepto = campo("Concepto")
         val tipos = RadioGroup(this)
-        val qr = RadioButton(this).apply { text = "QR en pantalla"; id = View.generateViewId(); isChecked = true }
-        val push = RadioButton(this).apply { text = "Al celular de quien paga"; id = View.generateViewId() }
+        val qr = RadioButton(this).apply { text = "QR para que aporten"; id = View.generateViewId(); isChecked = true }
+        val push = RadioButton(this).apply { text = "Al celular de quien aporta"; id = View.generateViewId() }
         tipos.addView(qr); tipos.addView(push); raiz.addView(tipos)
         val telefono = campo("Celular (10 dígitos)", InputType.TYPE_CLASS_PHONE).apply { visibility = View.GONE }
         tipos.setOnCheckedChangeListener { _, id -> telefono.visibility = if (id == push.id) View.VISIBLE else View.GONE }
         // Un uid por intento: si se aprieta dos veces o la red reintenta, el servidor devuelve el mismo cobro.
         val uid = UUID.randomUUID().toString()
-        boton("Generar cobro") {
+        boton("Generar QR o solicitud") {
             val centavos = aCentavos(monto.text.toString())
             if (centavos == null || centavos <= 0) { Toast.makeText(this, "Escribe un monto válido", Toast.LENGTH_SHORT).show(); return@boton }
             val cuerpo = JSONObject().put("uid", uid).put("tipo", if (push.isChecked) "push" else "qr")
                 .put("monto_centavos", centavos).put("concepto", concepto.text.toString().trim()).put("telefono", telefono.text.toString())
             enFondo({ api.llamar("cobro_crear.php", cuerpo) }) { r -> pantallaCobro(r.getJSONObject("cobro")) }
         }
-        boton("Ver mis cobros") { pantallaLista() }
+        boton("Ver aportaciones") { pantallaLista() }
         boton("Salir") {
             enFondo({ runCatching { api.llamar("salir.php", JSONObject()) }; JSONObject() }) { api.token = null; pantallaEntrar() }
         }
@@ -135,7 +135,7 @@ class MainActivity : Activity() {
         }
         val estado = TextView(this).apply { textSize = 18f; setPadding(0, 24, 0, 24) }
         raiz.addView(estado)
-        fun pintar(e: String) { estado.text = mapOf("pendiente" to "Esperando el pago", "pagado" to "Pagado", "vencido" to "Venció", "fallido" to "No se pudo generar")[e] ?: e }
+        fun pintar(e: String) { estado.text = mapOf("pendiente" to "Esperando la aportación", "pagado" to "Aportado", "vencido" to "Venció", "fallido" to "No se pudo generar")[e] ?: e }
         pintar(c.optString("estado"))
         boton("Nuevo cobro") { pantallaCobrar() }
         if (c.optString("estado") == "pendiente") {
@@ -153,13 +153,13 @@ class MainActivity : Activity() {
     }
 
     private fun pantallaLista() {
-        limpiar("Mis cobros")
+        limpiar("Aportaciones")
         val base = BaseLocal(this)
-        boton("Cobrar") { pantallaCobrar() }
+        boton("Recibir aportación") { pantallaCobrar() }
         val caja = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }.also { raiz.addView(it) }
         fun pintar(r: JSONObject) {
             caja.removeAllViews()
-            caja.addView(TextView(this).apply { text = "Cobrado: " + pesos.format(r.optLong("cobrado_centavos") / 100.0); textSize = 18f })
+            caja.addView(TextView(this).apply { text = "Recibido: " + pesos.format(r.optLong("cobrado_centavos") / 100.0); textSize = 18f })
             val lista = r.optJSONArray("cobros") ?: return
             for (i in 0 until lista.length()) {
                 val c = lista.getJSONObject(i)

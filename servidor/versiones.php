@@ -11,7 +11,7 @@ declare(strict_types=1);
 /** Freno de emergencia: sólo error grave (pierde datos, cobra mal). La app lo revisa al volver, nunca a media operación. */
 const APP_VERSION_MINIMA = 0;
 /** La app baja la nueva en segundo plano si está debajo de ésta (o la tienda lleva días sin actualizarla). */
-const APP_VERSION_RECOMENDADA = 1;
+const APP_VERSION_RECOMENDADA = 2;
 /** Liga para quien no instaló desde la tienda (vacío = no hay). */
 const APP_APK_URL = '';   // la app se instala desde DeviceBridge (canal privado), no hay descarga pública
 
