@@ -24,3 +24,9 @@ fun.donar|ali|cob.lista
 fun.avisos|req|fun.revision,fun.cuotas
 fun.recibos|req|fun.donar
 mod.fundacion|inc|fun.perfil,fun.cuotas,fun.revision,fun.directorio,fun.donar
+pro.proyectos|req|fun.revision
+fun.donar|ali|pro.proyectos
+pro.evidencias|req|fun.perfil
+pro.declaracion|req|pro.evidencias,pro.proyectos
+pro.reportar|req|pro.evidencias
+mod.proyectos|inc|pro.proyectos,pro.evidencias,pro.declaracion

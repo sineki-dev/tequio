@@ -1,4 +1,4 @@
-# Codi, función por función (al día con la 0.3, versionCode 3 · 10 dic 2026)
+# Codi, función por función (al día con la 0.4, versionCode 4 · 10 dic 2026)
 
 **Qué es**: la referencia exacta de lo que la app hace **hoy**. Si algo no está aquí, la app no
 lo hace. Lo que falta: `FALTANTES.md`; lo que no se hará ahora: `IDEAS.md`.
@@ -71,7 +71,7 @@ cobros. Aún no hay pantallas para invitar al equipo.
 | Simulador de Pey (`pey_simulado`) | 30 días |
 | Uso (`uso_diario`, `estimulos_envios`) | 395 días (candado cerrado: hoy no se mide) |
 
-Cobros, pagos y cuotas **no se podan** (son el registro del dinero de cada cuenta). Son los plazos que
+Cobros, pagos, cuotas, proyectos, evidencias (y sus archivos) y declaraciones **no se podan** (son el registro del dinero de cada cuenta). Son los plazos que
 promete el aviso de privacidad (aún no publicado): se cambian en los dos lados.
 
 # 3. Fundaciones — `mod.fundacion` (`servidor/fundaciones.php`)
@@ -115,6 +115,30 @@ se prende en el servidor: `php servidor/admin.php correo` (como `codi`).
   uid de cuota no se puede leer por aquí. GET `?slug&uid` da sólo el estado para que la página
   se entere cuando llega.
 
+### Proyectos con meta — `pro.proyectos` (`servidor/proyectos.php`)
+`proyectos` (dueño, gerente, encargado): crear (título, descripción 40+, meta desde $1,000,
+fecha de cierre opcional), editar (no la meta) y cerrar. Sólo con la fundación publicada y sin
+deber la rendición de un proyecto cerrado hace más de 60 días con donativos. El cron diario
+(`comisiones.php`) cierra los que pasaron su fecha. `donar` acepta `proyecto`: el cobro guarda
+`proyecto_id` y va a la CLABE de la fundación. Avance = donativos confirmados ÷ meta (informativo).
+Página pública `/f/<fundación>/<proyecto>`. Un administrador puede ocultarlo con motivo.
+
+### Evidencias — `pro.evidencias`
+- `evidencia_subir` (POST con el archivo como cuerpo; datos en la dirección): foto JPG/PNG/WebP
+  (se vuelve a codificar a lo más 2000 px por lado: se van los metadatos, como la ubicación) o
+  PDF, hasta 10 MB y 500 MB por fundación. Guardada fuera de la web en `/srv/codi/archivos/<cuenta>/`
+  con su sha256. nginx sólo deja pasar 12 MB a esta ruta; las demás siguen en 256 KB.
+- `evidencia`: video enlazado (sólo `https://`) y **retirar** con motivo (no se borra; se ve
+  retirada y el archivo deja de entregarse). Un administrador también retira con motivo.
+- `archivo` (pública, 300/min): entrega el archivo de una evidencia vigente de una fundación
+  publicada; fotos en línea, PDF como descarga; `nosniff` y CSP `sandbox`.
+
+### Declaración bajo protesta — `pro.declaracion`
+`declaracion` (sólo dueño): nombre, cargo, ejercido, comentario y aceptar el texto (versión
+`v1`, en `proyectos.php`). Exige al menos una evidencia vigente. Guarda lo recibido a ese
+momento y la huella sha256 de la lista de evidencias vigentes. No se edita ni se borra. Hay
+rendición por proyecto y una general de la fundación.
+
 # 4. Cobros CoDi — `mod.cobros`
 
 ### CLABE para recibir — `cob.banco`
@@ -153,29 +177,33 @@ pendientes. Así se prueba el camino completo sin dinero.
 # 5. Web (`web/`)
 
 Una sola página con rutas: `/` directorio (búsqueda y causa), `/f/<slug>` página de la fundación
-con donar ($100, $200, $500 u otro; QR o celular; se entera sola cuando llega), `/entrar` (precio
+con donar ($100, $200, $500 u otro; QR o celular; se entera sola cuando llega), sus proyectos con
+barra de avance y su rendición de cuentas; `/f/<slug>/<proyecto>` el proyecto con su donar, sus
+evidencias y declaraciones; `/entrar` (precio
 visible antes de registrarse, entrar y registrar) y `/panel`: Mi fundación (pasos, estado y
 motivo, datos, pagar inscripción y comisiones con su QR), Donativos (recibido hoy y 30 días,
-filtros, CSV; en simulado, botón para simular), Cobrar en persona, Mi CLABE y Revisar (sólo
+filtros, CSV; en simulado, botón para simular), Proyectos y evidencias (abrir y cerrar
+proyectos, subir fotos, PDF o videos, retirar con motivo, firmar la declaración), Cobrar en persona, Mi CLABE y Revisar (sólo
 administradores). Probada en claro, oscuro y 375 px (10 dic 2026).
 
 # 6. App Android (`app/`)
 
 Nativa, sin librerías: abre en el directorio (sin cuenta; el último se guarda para verse sin
-red), búsqueda, ficha de la fundación y donar (al celular por omisión, o QR) con seguimiento
+red), búsqueda, ficha de la fundación con sus proyectos (avance) y rendición de cuentas
+(los archivos y videos se abren en el navegador), página del proyecto, y donar (al celular por omisión, o QR) con seguimiento
 hasta recibido. «Soy fundación»: entrar (el registro y los pagos a Codi se hacen en la web), su
 estado y adeudos, donativos recibidos (guardados sin red) y cobrar en persona. Atrás del sistema
 regresa a la pantalla anterior. Paracaídas, `BaseLocal` y `aplicarOp` de la plantilla. Se compila en fulldi
-(`despliegue/compilar-app.sh`) y se instala desde DeviceBridge, proyecto `codi` (0.3, versionCode 3,
+(`despliegue/compilar-app.sh`) y se instala desde DeviceBridge, proyecto `codi` (0.4, versionCode 4,
 firmada con la llave de depuración estable de `/srv/codi/.android`). **Compilada pero aún no
 probada en un teléfono.** Aún no pide `estado` (freno y novedades) ni sincroniza `clientes`.
 
 # 7. Rutas del servidor
 
-**Públicas** (con `ruta_publica()`): `registro`, `login`, `fallo`, `webhook_pey`, `directorio`, `donar`.
+**Públicas** (con `ruta_publica()`): `registro`, `login`, `fallo`, `webhook_pey`, `directorio`, `donar`, `archivo`.
 **Con sesión**: `yo`, `estado`, `salir`, `banco`, `banco_registrar` (POST de `banco`),
 `cobro_crear`, `cobros`, `simular_pago`, `fundacion`, `fundacion_editar` (POST de `fundacion`),
-`cuota_pagar`, `admin_fundaciones`. **Sólo por línea de órdenes**: `migrar.php`, `limpiar.php`,
+`cuota_pagar`, `admin_fundaciones`, `proyectos`, `evidencias` (rutas `evidencia` y `evidencia_subir`), `declarar` (ruta `declaracion`). **Sólo por línea de órdenes**: `migrar.php`, `limpiar.php`,
 `comisiones.php`, `admin.php`.
 **Lo que todo el equipo puede**: `yo`, `estado`, `salir`, `fallo`. **Lo que suma cada rol**:
 `servidor/permisos.php`.
@@ -189,6 +217,8 @@ Al arreglar uno, se borra de aquí.
 - `cobros` sólo entrega los últimos 500 (sin paginar).
 - La comisión toma también los pagos en `revision` (monto distinto al pedido): se cobra sobre lo que
   de verdad llegó.
+- Si se borra una cuenta, sus archivos quedan en `/srv/codi/archivos/<cuenta>/` (hoy sólo las
+  pruebas borran cuentas, y limpian también sus archivos).
 - No hay correo: la fundación se entera de aprobación, corrección o comisión sólo al entrar.
 - Un cobro `pendiente` que vence sólo se ve como `vencido` al leerlo; en la base sigue
   `pendiente` (no hay tarea que lo cierre).

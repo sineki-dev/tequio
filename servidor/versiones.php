@@ -16,7 +16,7 @@ const APP_VERSION_RECOMENDADA = 4;
 const APP_APK_URL = '';   // la app se instala desde DeviceBridge (canal privado), no hay descarga pública
 
 /** Lo que tiene toda cuenta. */
-const MODULOS_TODOS = ['cobros', 'banco', 'clientes', 'fundacion'];
+const MODULOS_TODOS = ['cobros', 'banco', 'clientes', 'fundacion', 'proyectos'];
 
 /** Capa 1: extras por segmento (además de los de su pack). */
 const MODULOS_SEGMENTO = [

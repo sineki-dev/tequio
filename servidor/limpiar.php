@@ -5,6 +5,9 @@ declare(strict_types=1);
  *   php limpiar.php              ensayo: dice cuánto borraría
  *   php limpiar.php --aplicar    borra
  *
+ * No se podan (registro del dinero y rendición de cuentas): cobros, pagos, cuotas, proyectos,
+ * evidencias con sus archivos y declaraciones.
+ *
  * Plazos de guardado (días). Son los que promete el aviso de privacidad: si cambian aquí,
  * cambian allá. Una tabla nueva que crezca sola se agrega a esta lista en el mismo commit.
  *

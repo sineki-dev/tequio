@@ -112,3 +112,23 @@ directas; sólo cuentas bancarias de personas morales tipo A.C.»
 - Pendiente con abogado: que Pey cubra este uso, LFPIORPI (la obligación de donativos es de la
   fundación; reforma de agregadores en discusión), y CFDI mensual de la comisión (las donatarias
   pueden gastar hasta 5% en administración).
+
+## 10 dic 2026 — Fernando: proyectos con meta y rendición de cuentas pública
+«Sigue construyendo con opción de donación directa y lo que hicimos de proyectos con metas, y
+opción de subir pruebas, evidencia fotográfica o enlazar videos, y se acepta como un juramento
+de que se usó para lo que era; se pueden adjuntar facturas, recibos, etc. para que sea auditable
+para el público.»
+- Una fundación publicada abre **proyectos con meta**. El donativo a un proyecto llega directo a
+  su CLABE como cualquier otro; **la meta es informativa** (se queda con lo que junte; no hay
+  «todo o nada», que se descartó por no poder garantizarse sin custodia).
+- **Evidencias públicas**: fotos (se les quitan los metadatos), videos enlazados, facturas,
+  recibos y documentos en PDF, con el monto que amparan. No se borran: se retiran con motivo y el
+  retiro también es público.
+- **Declaración bajo protesta de decir verdad** firmada por quien representa a la fundación:
+  fija lo recibido, lo ejercido y la huella de las evidencias vigentes. No se edita.
+- Decidido por la sesión (ajustable por Fernando): un proyecto nuevo no necesita aprobación
+  (la fundación ya está verificada; un administrador puede ocultarlo con motivo); si un proyecto
+  cerrado con donativos pasa **60 días sin declaración**, no se abre otro y el público ve
+  «rendición de cuentas pendiente».
+- Pendiente con abogado: alcance real de la declaración ante el público (no es ante autoridad) y
+  datos personales de terceros en facturas y fotos (LFPDPPP).

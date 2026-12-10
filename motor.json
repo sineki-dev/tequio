@@ -69,7 +69,8 @@
       "fallo",
       "webhook_pey",
       "directorio",
-      "donar"
+      "donar",
+      "archivo"
     ],
     "solo_cli": [
       "servidor/migrar.php",

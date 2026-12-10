@@ -28,3 +28,9 @@ fun.donar|fn|hecho|Donar sin cuenta|QR o solicitud al celular a la CLABE de la f
 fun.avisos|fn|idea|Avisos a la fundación|Correo al aprobar, pedir corrección o generar la comisión
 fun.recibos|fn|idea|Recibos para donantes|Comprobante del donativo con la clave de rastreo (CEP) para pedir el CFDI deducible
 mod.fundacion|mod|hecho|Fundación|Perfil, cuotas, directorio y donar
+pro|rama|hecho|Proyectos y rendición|Proyectos con meta y rendición de cuentas pública
+pro.proyectos|fn|hecho|Proyectos con meta|Meta informativa; el donativo va directo a la CLABE de la fundación
+pro.evidencias|fn|hecho|Evidencias públicas|Fotos sin metadatos, videos enlazados, facturas y recibos en PDF; se retiran con motivo, no se borran
+pro.declaracion|fn|hecho|Declaración bajo protesta|Firma con lo recibido, lo ejercido y la huella de las evidencias vigentes
+pro.reportar|fn|idea|Reportar evidencia|El público avisa a Codi de una evidencia sospechosa
+mod.proyectos|mod|hecho|Proyectos|Proyectos, evidencias y declaración

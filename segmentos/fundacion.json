@@ -11,5 +11,5 @@
   "motivos": {"revision": ["Donó un monto distinto al pedido", "Donó dos veces"]},
   "topes": {"cobro_max_centavos": 5000000},
   "catalogo_semilla": [],
-  "modulos": ["fundacion", "cobros", "banco"]
+  "modulos": ["fundacion", "proyectos", "cobros", "banco"]
 }
