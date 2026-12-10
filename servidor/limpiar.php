@@ -17,6 +17,9 @@ declare(strict_types=1);
  * - uso_diario:       qué parte usó cada quien (docs/USO.md); 13 meses de detalle. Antes de podar,
  *                     cada mes cerrado queda junto en uso_mensual, sin persona ni cuenta.
  * - estimulos_envios: cada estímulo mandado y qué pasó con él; 13 meses.
+ * - sesiones:   las vencidas se borran 30 días después de vencer.
+ * - avisos_pey: avisos del proveedor tal como llegaron; 13 meses (cobros y pagos no se podan).
+ * - pey_simulado: respuestas del simulador de Pey; 30 días.
  *
  * Además, cada corrida con --aplicar recalcula en qué va cada función (uso_funciones), que no
  * acumula: se reescribe completa.
@@ -37,6 +40,9 @@ const PLAZOS_DIAS = [
     'bitacora'   => ['creado_en', 365],
     'uso_diario'       => ['fecha', 395],
     'estimulos_envios' => ['creado_en', 395],
+    'sesiones'         => ['vence_en', 30],      // sesiones vencidas hace más de un mes
+    'avisos_pey'       => ['creado_en', 395],    // lo que importa ya quedó en cobros y pagos
+    'pey_simulado'     => ['creado_en', 30],     // sólo modo simulado
 ];
 const TANDA = 5000;
 

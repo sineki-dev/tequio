@@ -13,10 +13,11 @@ declare(strict_types=1);
  */
 
 /** Lo que todo el equipo puede pedir (además de lo de su rol). */
-const EQUIPO_PUEDE = ['yo', 'inicio', 'estado', 'sync_subir', 'sync_bajar', 'fallo', 'ayuda'];
+const EQUIPO_PUEDE = ['yo', 'inicio', 'estado', 'sync_subir', 'sync_bajar', 'fallo', 'ayuda', 'salir'];
 
 /** Sólo el dueño, aunque una casilla dijera otra cosa. */
-const SOLO_DUENO = ['plan', 'suscripcion', 'cambiar_segmento', 'borrar_cuenta'];
+/** banco_registrar: la CLABE es a donde llega el dinero. simular_pago: sólo existe en modo simulado. */
+const SOLO_DUENO = ['plan', 'suscripcion', 'cambiar_segmento', 'borrar_cuenta', 'banco_registrar', 'simular_pago'];
 
 /** Roles fijos de fábrica: nombre visible y rutas que suman. */
 const ROLES_FIJOS = [
@@ -26,9 +27,9 @@ const ROLES_FIJOS = [
     'ayudante'  => ['Ayudante', 'Lo del día, sin números'],
 ];
 const ROL_RUTAS = [
-    'gerente'   => ['equipo', 'equipo_invitar', 'equipo_quitar', 'rol_guardar', 'rol_borrar', 'reportes', 'catalogo_editar'],
-    'encargado' => ['reportes', 'catalogo_editar'],
-    'cajero'    => [],
+    'gerente'   => ['equipo', 'equipo_invitar', 'equipo_quitar', 'rol_guardar', 'rol_borrar', 'reportes', 'catalogo_editar', 'cobro_crear', 'cobros', 'banco'],
+    'encargado' => ['reportes', 'catalogo_editar', 'cobro_crear', 'cobros', 'banco'],
+    'cajero'    => ['cobro_crear', 'cobros'],
     'ayudante'  => [],
 ];
 
@@ -38,6 +39,8 @@ const PERMISO_RUTAS = [
     'reportes' => ['reportes'],
     'equipo'   => ['equipo', 'equipo_invitar', 'equipo_quitar'],
     'dinero'   => ['reportes'],   // «costos y deudas»: además esconde importes en la app
+    'cobrar'   => ['cobro_crear', 'cobros'],
+    'banco'    => ['banco'],      // ver las CLABE; registrarlas es sólo del dueño
 ];
 
 /** ¿Puede este rol pedir esta ruta? $permisosPropios = casillas guardadas del rol propio ('p<id>'). */

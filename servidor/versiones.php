@@ -16,7 +16,7 @@ const APP_VERSION_RECOMENDADA = 1;
 const APP_APK_URL = '';
 
 /** Lo que tiene toda cuenta. */
-const MODULOS_TODOS = ['cobros', 'clientes'];
+const MODULOS_TODOS = ['cobros', 'banco', 'clientes'];
 
 /** Capa 1: extras por segmento (además de los de su pack). */
 const MODULOS_SEGMENTO = [
