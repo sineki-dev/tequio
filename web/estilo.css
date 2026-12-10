@@ -64,4 +64,4 @@ main { max-width:56rem; }
 .declaracion { border-left:3px solid var(--marca); padding:.4rem .8rem; margin:.75rem 0; font-size:.9rem; }
 .subform { border-top:1px solid var(--borde); margin-top:.75rem; padding-top:.5rem; }
 details > summary { cursor:pointer; color:var(--marca); margin:.5rem 0; }
-.etiq { font-size:.75rem; padding:.05rem .45rem; border-radius:99px; border:1px solid var(--borde); }
+.etiq { align-self:flex-start; font-size:.75rem; padding:.05rem .45rem; border-radius:99px; border:1px solid var(--borde); }
