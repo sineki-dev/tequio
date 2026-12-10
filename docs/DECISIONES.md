@@ -143,9 +143,10 @@ los fondos oficiales.»
   oficial**, revisada por el administrador: ahí se dona; Codi no cobra, no recibe y no cuenta esos
   donativos. Codi **nunca cobra a nombre de otra organización**: si el Teletón o la Cruz Roja
   quieren recibir por Codi, se registran y verifican como cualquier fundación.
-- Decidido por la sesión (ajustable por Fernando): cada campaña puede marcarse **sin comisión**
-  (la casilla viene marcada al crearla): lo donado a sus proyectos no entra a la base del 1%.
-  La inscripción de $1,500 no cambia. Las fundaciones se suman solas con un proyecto; el
-  administrador puede sacar uno con motivo.
+- Cada campaña puede marcarse **sin comisión** (la casilla viene marcada al crearla): lo donado
+  a sus proyectos no entra a la base del 1%. La inscripción de $1,500 no cambia. **Confirmado por
+  Fernando el 10 dic 2026**: «Sí, sin comisión» (las campañas de emergencia van sin su 1%).
+- Decidido por la sesión (ajustable por Fernando): las fundaciones se suman solas con un
+  proyecto; el administrador puede sacar uno con motivo.
 - Pendiente: usar el nombre o logo de terceros (marca registrada) sólo con su permiso; en
   desastres, revisar con abogado los avisos que exige Profeco/SAT sobre colectas.
