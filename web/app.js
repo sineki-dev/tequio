@@ -48,8 +48,10 @@
   }
 
   async function cargarResumen() {
-    const hoy = new Date().toISOString().slice(0, 10);
-    const hace30 = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);
+    // Medianoche LOCAL de quien mira, mandada en UTC: el servidor guarda y compara en UTC.
+    const medianoche = new Date(); medianoche.setHours(0, 0, 0, 0);
+    const hoy = encodeURIComponent(medianoche.toISOString().slice(0, 19) + 'Z');
+    const hace30 = encodeURIComponent(new Date(medianoche.getTime() - 29 * 864e5).toISOString().slice(0, 19) + 'Z');
     const [a, b] = await Promise.all([api('cobros.php?desde=' + hoy), api('cobros.php?desde=' + hace30)]);
     $('#r-hoy').textContent = pesos(a.cobrado_centavos); $('#r-mes').textContent = pesos(b.cobrado_centavos);
   }

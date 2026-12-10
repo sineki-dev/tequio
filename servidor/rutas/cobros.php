@@ -18,6 +18,8 @@ if (in_array($f('tipo'), ['qr', 'push'], true)) { $donde[] = 'c.tipo = ?'; $args
 if (in_array($f('estado'), ['pendiente', 'pagado', 'fallido', 'cancelado'], true)) { $donde[] = 'c.estado = ?'; $args[] = $f('estado'); }
 if ($f('estado') === 'vencido') { $donde[] = "c.estado IN ('pendiente','creando') AND c.vence_en < UTC_TIMESTAMP()"; }
 if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $f('desde')) === 1) { $donde[] = 'c.creado_en >= ?'; $args[] = $f('desde') . ' 00:00:00'; }
+// Instante exacto en UTC (la web manda la medianoche local de quien mira): «hoy» es el día de la persona, no el del servidor.
+if (preg_match('/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}:\d{2})Z$/', $f('desde'), $m) === 1) { $donde[] = 'c.creado_en >= ?'; $args[] = $m[1] . ' ' . $m[2]; }
 if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $f('hasta')) === 1) { $donde[] = 'c.creado_en < ? + INTERVAL 1 DAY'; $args[] = $f('hasta') . ' 00:00:00'; }
 $where = implode(' AND ', $donde);
 $q = $db->prepare("SELECT c.* FROM {$p}_cobros c WHERE $where ORDER BY c.id DESC LIMIT 500");
