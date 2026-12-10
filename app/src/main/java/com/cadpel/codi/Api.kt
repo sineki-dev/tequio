@@ -28,7 +28,7 @@ class Api(private val ctx: Context) {
             con.connectTimeout = 10_000
             con.readTimeout = 20_000
             con.setRequestProperty("Accept", "application/json")
-            con.setRequestProperty("X-App-Version", BuildConfigVersion.CODIGO.toString())
+            con.setRequestProperty("X-App-Version", BuildConfig.VERSION_CODE.toString())
             token?.let { con.setRequestProperty("Authorization", "Bearer $it") }
             if (cuerpo != null) {
                 con.requestMethod = "POST"
@@ -58,8 +58,3 @@ class Api(private val ctx: Context) {
     }
 }
 
-/** La versión del paquete, a mano para no depender de BuildConfig (ACT-07: debe decir lo mismo que build.gradle.kts). */
-object BuildConfigVersion {
-    const val CODIGO = 1
-    const val NOMBRE = "0.1"
-}

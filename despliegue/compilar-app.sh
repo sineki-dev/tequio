@@ -18,8 +18,6 @@ git --git-dir="$GIT" archive "$RAMA" | sudo -u codi tar -x -C "$OBRA"
 COMMIT=$(git --git-dir="$GIT" rev-parse --short "$RAMA")
 CODIGO=$(grep -oP 'versionCode\s*=\s*\K\d+' "$OBRA/app/build.gradle.kts")
 NOMBRE=$(grep -oP 'versionName\s*=\s*"\K[^"]+' "$OBRA/app/build.gradle.kts")
-MANO=$(grep -oP 'const val CODIGO = \K\d+' "$OBRA/app/src/main/java/com/cadpel/codi/Api.kt")
-[ "$CODIGO" = "$MANO" ] || { echo "ALTO: versionCode $CODIGO y BuildConfigVersion.CODIGO $MANO no coinciden (ACT-07)"; exit 1; }
 
 cd "$OBRA"
 sudo -u codi -H env ANDROID_HOME=$ANDROID_HOME JAVA_HOME=$JAVA_HOME GRADLE_USER_HOME=/srv/codi/.gradle \
