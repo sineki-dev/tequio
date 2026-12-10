@@ -4,22 +4,81 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Codi · fondea proyectos con CoDi</title>
-<link rel="stylesheet" href="/estilo.css?v=3">
+<title>Codi · donativos directos a fundaciones con CoDi</title>
+<meta name="description" content="Directorio de fundaciones verificadas. Dona con CoDi: el donativo va directo de tu banco a la cuenta de la fundación.">
+<link rel="stylesheet" href="/estilo.css?v=4">
 </head>
 <body>
 <header class="barra">
-  <strong>Codi</strong>
-  <span id="cuenta-nombre"></span>
-  <span id="modo" class="etiqueta" hidden></span>
+  <a href="/" id="ir-inicio" class="marca"><strong>Codi</strong></a>
+  <span id="cuenta-nombre" class="suave"></span>
+  <span id="modo" class="etiqueta" hidden>Modo de prueba: sin dinero real</span>
+  <span class="empuje"></span>
+  <button id="btn-panel" class="enlace" hidden>Mi fundación</button>
+  <button id="btn-entrar" class="enlace">Soy fundación</button>
   <button id="btn-salir" class="enlace" hidden>Salir</button>
 </header>
 
 <main>
-  <!-- Entrar / crear cuenta -->
+  <!-- Directorio público -->
+  <section id="v-directorio" hidden>
+    <h1>Dona directo a fundaciones verificadas</h1>
+    <p class="suave">Pagas con CoDi desde la app de tu banco y el donativo llega íntegro a la cuenta de la fundación. Codi no toca tu dinero.</p>
+    <form id="f-buscar" class="filtros" role="search">
+      <input name="q" type="search" placeholder="Busca por nombre o ciudad" aria-label="Buscar fundación">
+      <select name="causa" aria-label="Causa"><option value="">Todas las causas</option></select>
+      <button>Buscar</button>
+    </form>
+    <div id="d-lista" class="rejilla"></div>
+    <p id="d-vacio" class="suave" hidden>Todavía no hay fundaciones publicadas con esa búsqueda.</p>
+  </section>
+
+  <!-- Página pública de una fundación -->
+  <section id="v-fundacion" hidden>
+    <p><a href="/" class="volver">← Todas las fundaciones</a></p>
+    <article class="tarjeta">
+      <p class="suave" id="fp-causa"></p>
+      <h1 id="fp-nombre"></h1>
+      <p class="suave" id="fp-legal"></p>
+      <p id="fp-sello" class="sello" hidden>Donataria autorizada por el SAT: puede darte recibo deducible</p>
+      <p id="fp-desc" class="parrafos"></p>
+      <p id="fp-sitio" hidden><a rel="noopener nofollow" target="_blank"></a></p>
+    </article>
+    <p id="fp-pausada" class="aviso" hidden>Esta fundación no está recibiendo donativos por ahora.</p>
+    <form id="f-donar" class="tarjeta">
+      <h2>Donar con CoDi</h2>
+      <div class="montos" role="group" aria-label="Monto">
+        <button type="button" data-monto="10000">$100</button>
+        <button type="button" data-monto="20000">$200</button>
+        <button type="button" data-monto="50000">$500</button>
+        <button type="button" data-monto="0">Otro</button>
+      </div>
+      <label id="l-otro" hidden>Monto en pesos <input name="monto" inputmode="decimal" placeholder="0.00"></label>
+      <fieldset class="opciones">
+        <label><input type="radio" name="tipo" value="qr" checked> Código QR (lo escaneas con la app de tu banco)</label>
+        <label><input type="radio" name="tipo" value="push"> Solicitud a mi celular (llega a la app de mi banco)</label>
+      </fieldset>
+      <label id="l-tel" hidden>Celular registrado en tu banco (10 dígitos) <input name="telefono" inputmode="numeric" maxlength="10" autocomplete="tel-national"></label>
+      <button id="b-donar">Donar</button>
+      <p class="suave chico">Tu banco te pide confirmar. Codi no guarda tu número completo ni tus datos bancarios.</p>
+    </form>
+    <div id="donativo-vivo" class="tarjeta" hidden>
+      <h2 id="dv-monto"></h2>
+      <div id="dv-qr" class="qr"></div>
+      <p id="dv-estado" class="estado"></p>
+      <button id="dv-otro" class="secundario">Hacer otro donativo</button>
+    </div>
+  </section>
+
+  <!-- Entrar / registrar fundación -->
   <section id="v-entrar" hidden>
-    <h1>Fondea proyectos con CoDi</h1>
-    <p class="suave">Sube tu proyecto y el público lo fondea con CoDi. Cada aportación va directo del banco de quien aporta a la cuenta del founder: Codi no guarda dinero.</p>
+    <h1>Recibe donativos directos con CoDi</h1>
+    <div class="tarjeta precio">
+      <h2>Cuánto cuesta</h2>
+      <p><b>$1,500</b> de inscripción, una sola vez: paga la verificación de tu fundación. No se reembolsa.</p>
+      <p><b>1% de lo que recibas en el mes</b>, cobrado el día 1. Si no recibiste nada, no pagas nada.</p>
+      <p class="suave">Los donativos nunca pasan por Codi ni se les descuenta nada: llegan completos a tu cuenta. Por ahora sólo aceptamos donatarias autorizadas por el SAT, con cuenta bancaria a nombre de la persona moral.</p>
+    </div>
     <form id="f-entrar" class="tarjeta">
       <h2>Entrar</h2>
       <label>Correo <input name="correo" type="email" autocomplete="username" required></label>
@@ -27,80 +86,122 @@
       <button>Entrar</button>
     </form>
     <form id="f-registro" class="tarjeta">
-      <h2>Crear cuenta</h2>
-      <label>Tu nombre <input name="nombre" autocomplete="name" required maxlength="120"></label>
+      <h2>Registrar mi fundación</h2>
+      <label>Tu nombre (quien representa a la fundación) <input name="nombre" autocomplete="name" required maxlength="120"></label>
       <label>Correo <input name="correo" type="email" autocomplete="email" required></label>
       <label>Contraseña (10 o más) <input name="clave" type="password" autocomplete="new-password" minlength="10" required></label>
-      <label>Nombre de tu proyecto <input name="cuenta" maxlength="120" placeholder="Opcional"></label>
-      <label>Subes el proyecto como <select name="segmento"><option value="persona">Persona</option><option value="negocio">Empresa</option></select></label>
       <input name="sitio" class="oculto" tabindex="-1" autocomplete="off" aria-hidden="true">
       <button>Crear cuenta</button>
     </form>
   </section>
 
-  <!-- Inicio -->
-  <section id="v-inicio" hidden>
-    <div class="resumen tarjeta">
-      <div><span class="suave">Recibido hoy</span><b id="r-hoy">$0.00</b></div>
-      <div><span class="suave">Recibido en 30 días</span><b id="r-mes">$0.00</b></div>
-    </div>
-    <p id="aviso-banco" class="aviso" hidden></p>
-    <nav class="pestanas">
-      <button data-ir="cobrar" class="activa">Recibir aportación</button>
-      <button data-ir="cobros">Aportaciones</button>
+  <!-- Panel de la fundación -->
+  <section id="v-panel" hidden>
+    <nav class="pestanas" id="pestanas">
+      <button data-ir="fundacion" class="activa">Mi fundación</button>
+      <button data-ir="donativos">Donativos</button>
+      <button data-ir="persona">Cobrar en persona</button>
       <button data-ir="banco">Mi CLABE</button>
+      <button data-ir="revisar" id="pest-revisar" hidden>Revisar</button>
     </nav>
 
-    <div id="p-cobrar">
-      <form id="f-cobro" class="tarjeta">
-        <label>Monto <input name="monto" inputmode="decimal" placeholder="0.00" required></label>
-        <label>Concepto <input name="concepto" maxlength="40" required placeholder="Ej. Aportación recompensa Básica"></label>
-        <fieldset class="opciones">
-          <label><input type="radio" name="tipo" value="qr" checked> QR para que aporten</label>
-          <label><input type="radio" name="tipo" value="push"> Al celular de quien aporta</label>
-        </fieldset>
-        <label id="l-tel" hidden>Celular (10 dígitos) <input name="telefono" inputmode="numeric" maxlength="10"></label>
-        <button>Generar QR o solicitud</button>
-      </form>
-      <div id="cobro-vivo" class="tarjeta" hidden>
-        <h2 id="cv-monto"></h2>
-        <p id="cv-concepto" class="suave"></p>
-        <div id="cv-qr"></div>
-        <p id="cv-estado" class="estado"></p>
-        <div class="fila">
-          <button id="cv-simular" class="secundario" hidden>Simular que aportaron</button>
-          <button id="cv-otro" class="secundario">Nueva aportación</button>
+    <div id="p-fundacion">
+      <div class="tarjeta" id="estado-fund">
+        <h2 id="ef-estado"></h2>
+        <p id="ef-motivo" class="aviso" hidden></p>
+        <ol class="pasos" id="ef-pasos"></ol>
+        <div id="ef-acciones" class="fila"></div>
+        <p id="ef-liga" hidden>Tu página: <a target="_blank"></a></p>
+      </div>
+      <div id="cuota-viva" class="tarjeta" hidden>
+        <h2 id="qv-titulo"></h2>
+        <p class="suave">Escanéalo con la app del banco de la fundación. Este pago va a la cuenta de Codi, no sale de tus donativos.</p>
+        <div id="qv-qr" class="qr"></div>
+        <p id="qv-estado" class="estado"></p>
+        <button id="qv-simular" class="secundario" hidden>Simular que se pagó</button>
+      </div>
+      <form id="f-fundacion" class="tarjeta">
+        <h2>Datos de la fundación</h2>
+        <label>Nombre público <input name="nombre" maxlength="120" required></label>
+        <label>Razón social, como en el SAT <input name="razon_social" maxlength="200" required></label>
+        <label>RFC de la persona moral <input name="rfc" maxlength="12" required autocapitalize="characters"></label>
+        <p class="suave chico" id="legal-fijo" hidden>La razón social y el RFC ya no se pueden cambiar. Si cambiaron, escríbenos.</p>
+        <label>Causa <select name="causa"></select></label>
+        <label>¿Qué hacen y en qué usan los donativos? <textarea name="descripcion" rows="6" maxlength="2000" required></textarea></label>
+        <div class="dos">
+          <label>Ciudad <input name="ciudad" maxlength="80"></label>
+          <label>Estado <input name="estado_mx" maxlength="40"></label>
         </div>
+        <label>Sitio web (opcional) <input name="sitio" type="url" maxlength="200" placeholder="https://"></label>
+        <button>Guardar</button>
+      </form>
+      <div class="tarjeta">
+        <h2>Lo que le pagas a Codi</h2>
+        <table class="lista"><thead><tr><th>Concepto</th><th>Monto</th><th>Estado</th><th></th></tr></thead><tbody id="cuotas-filas"></tbody></table>
       </div>
     </div>
 
-    <div id="p-cobros" hidden>
+    <div id="p-donativos" hidden>
+      <div class="resumen tarjeta">
+        <div><span class="suave">Recibido hoy</span><b id="r-hoy">$0.00</b></div>
+        <div><span class="suave">Recibido en 30 días</span><b id="r-mes">$0.00</b></div>
+      </div>
       <form id="f-filtros" class="filtros">
-        <select name="estado"><option value="">Todos</option><option>pendiente</option><option>pagado</option><option>vencido</option><option>fallido</option></select>
-        <select name="tipo"><option value="">QR y celular</option><option value="qr">QR</option><option value="push">Celular</option></select>
+        <select name="estado" aria-label="Estado"><option value="">Todos</option><option value="pagado">Recibidos</option><option value="pendiente">Esperando</option><option value="vencido">Vencidos</option></select>
         <input type="date" name="desde" aria-label="Desde"> <input type="date" name="hasta" aria-label="Hasta">
         <button>Filtrar</button> <a id="csv" href="/api/cobros.php?formato=csv">CSV</a>
       </form>
       <p id="c-total" class="suave"></p>
-      <table class="lista"><thead><tr><th>Fecha</th><th>Concepto</th><th>Monto</th><th>Estado</th></tr></thead><tbody id="c-filas"></tbody></table>
+      <table class="lista"><thead><tr><th>Fecha</th><th>Monto</th><th>Estado</th><th></th></tr></thead><tbody id="c-filas"></tbody></table>
+    </div>
+
+    <div id="p-persona" hidden>
+      <form id="f-cobro" class="tarjeta">
+        <h2>Recibir un donativo en persona</h2>
+        <p class="suave">Para eventos o colectas: generas el QR aquí y la persona lo escanea con su banco.</p>
+        <label>Monto (vacío: quien dona lo escribe) <input name="monto" inputmode="decimal" placeholder="0.00"></label>
+        <label>Concepto <input name="concepto" maxlength="40" required value="Donativo"></label>
+        <fieldset class="opciones">
+          <label><input type="radio" name="tipoc" value="qr" checked> QR en pantalla</label>
+          <label><input type="radio" name="tipoc" value="push"> Al celular de quien dona</label>
+        </fieldset>
+        <label id="l-telc" hidden>Celular (10 dígitos) <input name="telefono" inputmode="numeric" maxlength="10"></label>
+        <button>Generar</button>
+      </form>
+      <div id="cobro-vivo" class="tarjeta" hidden>
+        <h2 id="cv-monto"></h2>
+        <div id="cv-qr" class="qr"></div>
+        <p id="cv-estado" class="estado"></p>
+        <div class="fila">
+          <button id="cv-simular" class="secundario" hidden>Simular que donaron</button>
+          <button id="cv-otro" class="secundario">Otro</button>
+        </div>
+      </div>
     </div>
 
     <div id="p-banco" hidden>
       <div id="b-lista"></div>
       <form id="f-banco" class="tarjeta">
-        <h2>Registrar mi CLABE</h2>
-        <p class="suave">Ahí llegan directo las aportaciones a tu proyecto. Banxico la activa en hasta 5 días hábiles. Codi sólo guarda el banco y los últimos 4 dígitos.</p>
+        <h2>CLABE de la fundación</h2>
+        <p class="suave">Debe estar a nombre de la fundación (persona moral) con el RFC de tus datos. Ahí llegan directo los donativos. Banxico la activa en hasta 5 días hábiles. Codi sólo guarda el banco y los últimos 4 dígitos.</p>
         <label>CLABE (18 dígitos) <input name="clabe" inputmode="numeric" maxlength="18" required></label>
         <label>Titular, como aparece en el banco <input name="titular" maxlength="120" required></label>
-        <label>Alias <input name="alias" maxlength="60" placeholder="Mi cuenta"></label>
-        <label>Tipo <select name="tipo"><option value="PERSON">Persona</option><option value="BUSINESS">Empresa</option></select></label>
-        <label>RFC (opcional) <input name="rfc" maxlength="13"></label>
+        <label>Alias <input name="alias" maxlength="60" placeholder="Cuenta de donativos"></label>
         <button>Registrar</button>
       </form>
+    </div>
+
+    <div id="p-revisar" hidden>
+      <form id="f-revisar" class="filtros">
+        <select name="estado" aria-label="Estado"></select>
+        <button>Ver</button>
+      </form>
+      <p class="suave chico">Antes de aprobar, busca el RFC en el padrón de donatarias autorizadas del SAT y que el titular de la CLABE sea la misma persona moral.</p>
+      <div id="rv-lista"></div>
     </div>
   </section>
   <p id="mensaje" role="status" class="mensaje" hidden></p>
 </main>
-<script src="/app.js?v=3"></script>
+<script src="/app.js?v=4"></script>
 </body>
 </html>

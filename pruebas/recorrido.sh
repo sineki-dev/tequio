@@ -6,6 +6,9 @@
 set -uo pipefail
 BASE=${1:-https://codi.fulldi.com}
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
+# Corre EN el servidor como root (ssh fulldi 'bash -s URL' < pruebas/recorrido.sh): al final borra las cuentas @codi.test.
+limpiar() { sudo -u codi mysql codi_dev -N -e "DELETE c FROM cdi_cuentas c JOIN cdi_miembros m ON m.cuenta_id = c.id JOIN cdi_usuarios u ON u.id = m.usuario_id WHERE u.correo LIKE '%@codi.test'; DELETE FROM cdi_usuarios WHERE correo LIKE '%@codi.test';" 2>/dev/null; rm -rf "$TMP"; }
+trap limpiar EXIT
 JAR=$TMP/galletas
 FALLAS=0
 ok()   { echo "  ok   $1"; }
@@ -18,7 +21,7 @@ CORREO="prueba-$(date +%s)-$RANDOM@codi.test"
 CLAVE=$(python3 -c 'import secrets; print(secrets.token_urlsafe(18))')
 
 echo "1. Alta y sesión web"
-R=$(web -X POST "$BASE/api/registro.php" -d "{\"nombre\":\"Prueba\",\"correo\":\"$CORREO\",\"clave\":\"$CLAVE\",\"cuenta\":\"Tiendita de prueba\",\"segmento\":\"negocio\",\"canal\":\"web\"}")
+R=$(web -X POST "$BASE/api/registro.php" -d "{\"nombre\":\"Prueba\",\"correo\":\"$CORREO\",\"clave\":\"$CLAVE\",\"canal\":\"web\"}")
 [ "$(echo "$R" | campo "['ok']")" = "True" ] && ok "registro" || mal "registro: $R"
 R=$(web "$BASE/api/yo.php"); CSRF=$(echo "$R" | campo "['csrf']")
 [ -n "$CSRF" ] && [ "$(echo "$R" | campo "['pey_modo']")" = "simulado" ] && ok "yo (modo simulado, csrf)" || mal "yo: $R"
@@ -28,7 +31,10 @@ CODIGO=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H "Origin: https://malo
 [ "$CODIGO" = "403" ] && ok "login desde otro origen → 403" || mal "otro origen dio $CODIGO"
 X=(-H "X-CSRF: $CSRF")
 
-echo "2. CLABE"
+echo "2. Fundación y CLABE"
+RFC=$(python3 -c 'import random; print("PRU"+"%06d"%random.randint(0,999999)+"AB1")')
+R=$(web "${X[@]}" -X POST "$BASE/api/fundacion.php" -d "{\"nombre\":\"Recorrido\",\"razon_social\":\"Recorrido AC\",\"rfc\":\"$RFC\",\"descripcion\":\"Fundación del recorrido automático, se borra al terminar la prueba.\"}")
+[ "$(echo "$R" | campo "['fundacion']['estado']")" = "registro" ] && ok "perfil de fundación" || mal "perfil: $R"
 R=$(web "${X[@]}" -X POST "$BASE/api/banco.php" -d "{\"uid\":\"$(uuid)\",\"clabe\":\"012180001234567890\",\"titular\":\"Prueba\"}")
 [ "$(echo "$R" | campo "['ok']")" = "False" ] && ok "CLABE con dígito de control malo → rechazada" || mal "CLABE mala aceptada: $R"
 CLABE=$(python3 -c '
@@ -39,7 +45,7 @@ web "${X[@]}" -X POST "$BASE/api/simular_pago.php" -d '{"activar_bancos":true}' 
 R=$(web "$BASE/api/banco.php")
 [ "$(echo "$R" | campo "['cuentas'][0]['estado']")" = "ACTIVE" ] && ok "aviso bank.account.updated → ACTIVE (consulta de vuelta)" || mal "activar: $R"
 
-echo "3. Cobro QR, idempotente"
+echo "3. Donativo en persona (QR del panel), idempotente"
 U=$(uuid)
 R1=$(web "${X[@]}" -X POST "$BASE/api/cobro_crear.php" -d "{\"uid\":\"$U\",\"tipo\":\"qr\",\"monto_centavos\":8550,\"concepto\":\"Pedido 12\"}")
 R2=$(web "${X[@]}" -X POST "$BASE/api/cobro_crear.php" -d "{\"uid\":\"$U\",\"tipo\":\"qr\",\"monto_centavos\":8550,\"concepto\":\"Pedido 12\"}")
@@ -69,7 +75,7 @@ R=$(curl -s -X POST -H 'Content-Type: application/json' "$BASE/api/login.php" -d
 TOKEN=$(echo "$R" | campo "['token']")
 [ ${#TOKEN} = 64 ] && ok "login de app → token" || mal "login app: $R"
 R=$(curl -s -H "Authorization: Bearer $TOKEN" "$BASE/api/estado.php?version=1")
-[ "$(echo "$R" | campo "['recomendada']")" = "1" ] && ok "estado de la app" || mal "estado: $R"
+[ "$(echo "$R" | campo "['recomendada']")" = "2" ] && ok "estado de la app" || mal "estado: $R"
 R=$(curl -s -X POST -H "Authorization: Bearer $TOKEN" "$BASE/api/salir.php")
 CODIGO=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $TOKEN" "$BASE/api/yo.php")
 [ "$CODIGO" = "401" ] && ok "salir mata el token" || mal "token vivo tras salir ($CODIGO)"
