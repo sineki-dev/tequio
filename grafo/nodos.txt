@@ -19,3 +19,12 @@ cob.simulador|fn|hecho|Simulador de Pey|Modo de prueba sin dinero real: pagos y 
 cob.revision|fn|idea|Pagos en revisión|Resolver un pago con monto distinto: aceptar, devolver o corregir con motivo
 cob.qr_fijo|fn|idea|QR de mostrador|QR sin monto impreso para el mostrador
 mod.cobros|mod|hecho|Cobros|Lo que se enciende para cobrar con CoDi
+fun|rama|hecho|Fundaciones|Directorio de fundaciones con donativos directos por CoDi; Codi cobra inscripción y 1% mensual aparte
+fun.perfil|fn|hecho|Perfil de la fundación|Razón social, RFC de persona moral, causa y descripción; CLABE forzada a persona moral
+fun.cuotas|fn|hecho|Inscripción y comisión|$1,500 única y 1% mensual de lo recibido, por CoDi a la CLABE de Codi; pausa a los 10 días sin pagar
+fun.revision|fn|hecho|Revisión de fundaciones|El administrador aprueba (donataria SAT), pide corrección, rechaza o pausa, con motivo
+fun.directorio|fn|hecho|Directorio público|Fundaciones publicadas por causa y texto, sin datos privados
+fun.donar|fn|hecho|Donar sin cuenta|QR o solicitud al celular a la CLABE de la fundación; quien dona ve cuando llega
+fun.avisos|fn|idea|Avisos a la fundación|Correo al aprobar, pedir corrección o generar la comisión
+fun.recibos|fn|idea|Recibos para donantes|Comprobante del donativo con la clave de rastreo (CEP) para pedir el CFDI deducible
+mod.fundacion|mod|hecho|Fundación|Perfil, cuotas, directorio y donar

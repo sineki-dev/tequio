@@ -67,6 +67,10 @@ renglón en el mismo commit.** (Llenar: lista de funciones y de dónde se cuenta
 Etapa de la cuenta (si se usa): nueva (menos de 7 días), arrancando, activa, en riesgo (de 8 a
 21 días sin entrar), dormida (más de 21).
 
+Funciones que se siguen (`USO_FUNCIONES`): `clientes`, `cobros` (donativos), `banco` (CLABE) y
+`fundacion` (perfil; se configura una vez). El directorio y donar son públicos: no se mide a
+quien dona.
+
 ## 5. Lo que sale del equipo
 
 Nada de esto se enseña fuera sin decisión con fecha en `DECISIONES.md`.

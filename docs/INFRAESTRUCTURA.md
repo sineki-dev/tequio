@@ -16,7 +16,9 @@ Protocolo vigente: `python B:/Apps/SINEKI/motor-apps/herramientas/entorno.py .` 
 | PHP | pool `codi-dev` (`/etc/php/8.3/fpm/pool.d/codi-dev.conf`): usuario codi, open_basedir, sin exec, UTC. Errores en `/var/log/codi/php-error.log`. |
 | nginx | `/etc/nginx/sites-available/codi-dev.conf` (fuente: `despliegue/nginx-codi-dev.conf`). Raíz `web/`; `/api/<ruta>.php` → `servidor/rutas/`. CSP, HSTS, sin enmarcar. |
 | Certificado | Let's Encrypt `codi.fulldi.com` (webroot, se renueva con el timer de certbot) |
-| Tareas | `/etc/cron.d/codi` (fuente: `despliegue/cron-codi`): poda 09:30 UTC, respaldo de la base 09:45 UTC (14 días en `/srv/codi/respaldos`). Marca de éxito: `/var/log/codi/limpiar.ok`. |
+| Tareas | `/etc/cron.d/codi` (fuente: `despliegue/cron-codi`): comisiones 07:05 UTC (`servidor/comisiones.php`: comisión del mes anterior y pausa por no pagar; marca `/var/log/codi/comisiones.ok`), poda 09:30 UTC, respaldo de la base 09:45 UTC (14 días en `/srv/codi/respaldos`). Marca de éxito: `/var/log/codi/limpiar.ok`. |
+| Administradores | `sudo -u codi APP_CONFIG=/srv/codi/privado/config.json php /srv/codi/dev/servidor/admin.php <correo> [--quitar]` (la persona ya debe tener cuenta). |
+| Pruebas | `ssh fulldi 'bash -s https://codi.fulldi.com' < pruebas/recorrido.sh` y `… < pruebas/fundaciones.sh` (en simulado; crean y borran cuentas `@codi.test`). |
 | Pey | Modo `simulado`. Llave y secreto movidos de Taro (10 dic 2026). Webhook en el portal: todavía apunta a Taro; debe apuntar a `https://codi.fulldi.com/api/webhook_pey.php`. |
 
 ## App Android

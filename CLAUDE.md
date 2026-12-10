@@ -29,17 +29,20 @@ Antes de cambiar algo, lee lo que aplica:
 | Compilar / publicar la app | En fulldi (SDK 36 en `/opt/android-sdk`, Gradle 8.11.1 en `/opt/gradle`, Java 21): `git push servidor dev` y `ssh fulldi bash /srv/codi/dev/despliegue/compilar-app.sh publicar` y luego, desde la PC, `bash despliegue/publicar-bridge.sh` → canal privado de DeviceBridge (proyecto `codi`, como las demás apps) |
 | Desplegar el servidor | `git push servidor dev` y `ssh fulldi bash /srv/codi/dev/despliegue/desplegar.sh` |
 | Entorno del servidor | Ramales `web, movil, compartido, correo, cobra, debian, ip-cambiante`; `python B:/Apps/SINEKI/motor-apps/herramientas/entorno.py .` |
-| Tareas programadas | `/etc/cron.d/codi`: poda 09:30 UTC y respaldo 09:45 UTC como usuario `codi`; alerta si no corren: pendiente |
+| Tareas programadas | `/etc/cron.d/codi` como usuario `codi`: comisiones 07:05 UTC, poda 09:30 UTC y respaldo 09:45 UTC; alerta si no corren: pendiente |
 
 ## Lo propio de Codi
 
-- **Sin custodia**: Codi nunca recibe ni guarda dinero; genera cobros CoDi y concilia. Cualquier
+- **Es un directorio de fundaciones con donativos directos por CoDi** (DECISIONES 10 dic 2026).
+  Codi cobra inscripción ($1,500) y 1% mensual con cobros CoDi aparte a su propia CLABE; nunca
+  descuenta de un donativo. Lógica en `servidor/fundaciones.php`.
+- **Sin custodia**: Codi nunca recibe ni guarda dinero de terceros; genera cobros CoDi y concilia. Cualquier
   función que haga que el dinero pase por Codi o que guarde saldo de usuarios es otra decisión
   de Fernando (IFPE, Ley Fintech) y no se construye sin ella.
 - **Pey sólo en `servidor/pey.php`**. Modo `simulado` por omisión; pasar a `produccion` (dinero
   real) sólo con Fernando. Pey no tiene sandbox.
 - **Todo aviso de Pey se verifica y se consulta de vuelta** antes de creerse.
-- Prueba de punta a punta: `pruebas/recorrido.sh` (ver la ficha).
+- Pruebas de punta a punta: `pruebas/recorrido.sh` y `pruebas/fundaciones.sh` (ver la ficha).
 
 ## Reglas
 

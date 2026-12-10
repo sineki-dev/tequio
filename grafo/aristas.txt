@@ -13,3 +13,14 @@ cob.simulador|ali|cob.aviso
 cob.revision|req|cob.aviso
 cob.qr_fijo|req|cob.qr
 mod.cobros|inc|cob.banco,cob.qr,cob.push,cob.aviso,cob.lista
+fun.perfil|req|nuc.cuenta
+cob.banco|req|fun.perfil
+fun.cuotas|req|fun.perfil,cob.qr
+cob.aviso|ali|fun.cuotas
+fun.revision|req|fun.cuotas
+fun.directorio|req|fun.revision
+fun.donar|req|fun.directorio,cob.qr,cob.push
+fun.donar|ali|cob.lista
+fun.avisos|req|fun.revision,fun.cuotas
+fun.recibos|req|fun.donar
+mod.fundacion|inc|fun.perfil,fun.cuotas,fun.revision,fun.directorio,fun.donar

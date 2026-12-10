@@ -34,9 +34,9 @@ reportes con filtros y CSV · comprobantes después · notas por renglón · voc
 |---|---|---|---|
 | Pasar Pey a producción: webhook del portal a `codi.fulldi.com`, prueba real de $0.01 autorizada por Fernando, confirmar la firma de los avisos | L | Sí | S |
 | Aviso de privacidad y términos (datos financieros = delicados; LFPDPPP 2025) aprobados por Fernando y aceptados al registrarse | L | No | M |
-| Opinión legal: que orquestar cobros CoDi sin custodia no requiere autorización (Ley Fintech, PLD/agregadores) | L | — | — |
+| Opinión legal: que orquestar donativos CoDi sin custodia y cobrar 1% aparte no requiere autorización (Ley Fintech, LFPIORPI y la reforma de agregadores), y que Pey cubre este uso | L | — | — |
 | Recuperar contraseña y verificar el correo | L | No | M |
-| Probar la app en un teléfono real (entrar, cobrar, pagado) y decidir la llave de firma de producción | L | No | S |
+| Probar la app 0.3 en un teléfono real (directorio, donar, entrar, cobrar en persona) y decidir la llave de firma de producción | L | No | S |
 | La app pide `estado` al abrir (freno de versión, novedades) y `tiene()` por módulo | L | Parcial | S |
 | Copia de la base fuera de fulldi y alerta si la poda o el respaldo no corren (T25, T28) | L | No | S |
 | Pagos en revisión: aceptar, devolver o corregir con motivo (`cob.revision`) | M | No | M |
@@ -47,7 +47,13 @@ reportes con filtros y CSV · comprobantes después · notas por renglón · voc
 | Comprobante: enlace al CEP de Banxico con la clave de rastreo | M | No | S |
 | Avisos al dueño cuando llega un pago (push/correo) | M | Parcial | M |
 | Nombre y dominio definitivos (sin «Fondeadora» ni que parezca de Banxico) | L | Sí | S |
-| Calculadora de cuota (meta × plazo) con precio visible antes de registrarse; cobro de cuotas por CoDi a la cuenta de la plataforma | L | Parcial | M |
-| Revisión de proyectos: cuota de revisión pagada → investigación con IA → aprobación clara o caso a persona; motivos y una corrección gratis | L | No | L |
-| Verificación de identidad formal (INE/CURP, titular de la CLABE = founder) con proveedor | L | No | M |
-| Extras: destacado, página con marca, recibos para aportantes, quitar marca, propina a la plataforma | D | Parcial | M |
+| **Fundaciones (10 dic 2026)** | | | |
+| CLABE de Codi registrada en Pey y su `bankAccountId` en `pey.cuenta_plataforma` (sin ella no se cobran cuotas con dinero real) | L | Sí | S |
+| CFDI mensual de la comisión y de la inscripción (las donatarias lo necesitan para justificar gasto de administración, tope 5%) | L | No | M |
+| Avisos por correo a la fundación: aprobada, corrección, comisión generada y por vencer (`fun.avisos`) | L | No | S |
+| Fernando como administrador: crear su cuenta y `php servidor/admin.php <correo>` | L | Sí | S |
+| Documentos para revisar (acta constitutiva, constancia de donataria, estado de cuenta con la CLABE) y verificación de identidad del representante | L | No | M |
+| Comprobante para donantes con la clave de rastreo (CEP) para pedir su recibo deducible (`fun.recibos`) | M | No | S |
+| Página de la fundación con foto o logo | M | No | S |
+| Fotos de la fundación y causa en la app nativa con diseño propio | D | No | M |
+| Propina voluntaria del donante a Codi como cobro aparte | D | No | S |

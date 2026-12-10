@@ -6,3 +6,4 @@ membresias
 proyectos
 venta_directa
 cuenta_propia
+donativos

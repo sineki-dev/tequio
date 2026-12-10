@@ -67,11 +67,15 @@
       "login",
       "registro",
       "fallo",
-      "webhook_pey"
+      "webhook_pey",
+      "directorio",
+      "donar"
     ],
     "solo_cli": [
       "servidor/migrar.php",
-      "servidor/limpiar.php"
+      "servidor/limpiar.php",
+      "servidor/comisiones.php",
+      "servidor/admin.php"
     ],
     "target_sdk_minimo": 36,
     "vigencia_dias": 30
