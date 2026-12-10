@@ -29,13 +29,16 @@ Antes de cambiar algo, lee lo que aplica:
 | Compilar / publicar la app | En fulldi (SDK 36 en `/opt/android-sdk`, Gradle 8.11.1 en `/opt/gradle`, Java 21): `git push servidor dev` y `ssh fulldi bash /srv/codi/dev/despliegue/compilar-app.sh publicar` y luego, desde la PC, `bash despliegue/publicar-bridge.sh` → canal privado de DeviceBridge (proyecto `codi`, como las demás apps) |
 | Desplegar el servidor | `git push servidor dev` y `ssh fulldi bash /srv/codi/dev/despliegue/desplegar.sh` |
 | Entorno del servidor | Ramales `web, movil, compartido, correo, cobra, debian, ip-cambiante`; `python B:/Apps/SINEKI/motor-apps/herramientas/entorno.py .` |
-| Tareas programadas | `/etc/cron.d/codi` como usuario `codi`: comisiones 07:05 UTC, poda 09:30 UTC y respaldo 09:45 UTC; alerta si no corren: pendiente |
+| Tareas programadas | `/etc/cron.d/codi` como usuario `codi`: comisiones y cierre de proyectos 07:05 UTC, poda 09:30 UTC, respaldo 09:45 UTC y archivos de evidencias 09:50 UTC; alerta si no corren: pendiente |
 
 ## Lo propio de Codi
 
 - **Es un directorio de fundaciones con donativos directos por CoDi** (DECISIONES 10 dic 2026).
   Codi cobra inscripción ($1,500) y 1% mensual con cobros CoDi aparte a su propia CLABE; nunca
   descuenta de un donativo. Lógica en `servidor/fundaciones.php`.
+- **Proyectos con meta y rendición de cuentas pública** (`servidor/proyectos.php`): evidencias
+  (fotos sin metadatos, videos enlazados, PDF) que nunca se borran, sólo se retiran con motivo, y
+  declaración bajo protesta. Los archivos viven fuera de la web y sólo los entrega `api/archivo.php`.
 - **Sin custodia**: Codi nunca recibe ni guarda dinero de terceros; genera cobros CoDi y concilia. Cualquier
   función que haga que el dinero pase por Codi o que guarde saldo de usuarios es otra decisión
   de Fernando (IFPE, Ley Fintech) y no se construye sin ella.
