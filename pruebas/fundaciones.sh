@@ -14,7 +14,7 @@ limpiar() {
 }
 trap limpiar EXIT
 # Corre desde el mismo servidor: su IP choca con el límite de 5 registros por hora. Se libera sólo el de registro.
-sudo -u codi mysql codi_dev -N -e "DELETE FROM cdi_limites WHERE clave LIKE 'registro:%'"
+sudo -u codi mysql codi_dev -N -e "DELETE FROM cdi_limites WHERE clave LIKE 'registro:%' OR clave LIKE 'donar:%'"
 FALLAS=0
 ok()   { echo "  ok   $1"; }
 mal()  { echo "  MAL  $1"; FALLAS=$((FALLAS+1)); }
@@ -123,6 +123,69 @@ w f -X POST "$BASE/api/cuota_pagar.php" -d "{\"uid\":\"$UC\",\"cuota\":$CUOTA}" 
 w f -X POST "$BASE/api/simular_pago.php" -d "{\"uid\":\"$UC\"}" > /dev/null
 R=$(pub "$BASE/api/directorio.php?slug=$SLUG")
 [ "$(echo "$R" | campo "['fundacion']['puede_donar']")" = "True" ] && ok "al pagar la comisión vuelve sola" || mal "reanudar: $R"
+
+echo "6. Proyectos con meta, evidencias y declaración"
+R=$(w f -X POST "$BASE/api/proyectos.php" -d "{\"accion\":\"crear\",\"uid\":\"$(uuid)\",\"titulo\":\"Techo nuevo del comedor\",\"descripcion\":\"Cambiar la lámina del comedor antes de lluvias: material, mano de obra y flete.\",\"meta_centavos\":5000000}")
+PS=$(echo "$R" | campo "['proyectos'][0]['slug']")
+[ "$PS" = "techo-nuevo-del-comedor" ] && ok "proyecto creado (meta \$50,000)" || mal "proyecto: $R"
+UP=$(uuid)
+pub -X POST "$BASE/api/donar.php" -d "{\"slug\":\"$SLUG\",\"proyecto\":\"$PS\",\"uid\":\"$UP\",\"tipo\":\"qr\",\"monto_centavos\":1250000}" > /dev/null
+w f -X POST "$BASE/api/simular_pago.php" -d "{\"uid\":\"$UP\"}" > /dev/null
+R=$(pub "$BASE/api/directorio.php?slug=$SLUG&proyecto=$PS")
+[ "$(echo "$R" | campo "['proyecto']['recibido_centavos']")" = "1250000" ] && [ "$(echo "$R" | campo "['proyecto']['avance']")" = "25" ] && ok "donativo al proyecto: \$12,500 = 25% de la meta" || mal "avance: $R"
+[ "$(SQL "SELECT COALESCE(cuenta_banco_id,0) > 0 FROM cdi_cobros WHERE uid='$UP'")" = "1" ] && ok "el donativo del proyecto va a la CLABE de la fundación" || mal "donativo de proyecto sin CLABE de la fundación"
+CODIGO=$(w f -o /dev/null -w '%{http_code}' -X POST "$BASE/api/declaracion.php" -d "{\"uid\":\"$(uuid)\",\"proyecto\":\"$PS\",\"nombre\":\"Prueba Representante\",\"cargo\":\"Presidenta\",\"ejercido_centavos\":1000000,\"acepto\":true}")
+[ "$CODIGO" = "409" ] && ok "no se firma la declaración sin evidencias" || mal "declaró sin evidencias ($CODIGO)"
+php8.3 -r '$i=imagecreatetruecolor(3000,1500); imagefill($i,0,0,imagecolorallocate($i,200,120,40)); imagejpeg($i, "php://stdout", 95);' > $TMP/foto.jpg
+UE=$(uuid)
+R=$(curl -s -b "$TMP/f" -H "Origin: $BASE" -H "X-CSRF: $(cat $TMP/f.csrf)" -H 'Content-Type: image/jpeg' --data-binary @$TMP/foto.jpg \
+  "$BASE/api/evidencia_subir.php?uid=$UE&tipo=foto&proyecto=$PS&titulo=L%C3%A1mina%20instalada")
+URL=$(echo "$R" | campo "['evidencia']['archivo']")
+[ -n "$URL" ] && [ "$URL" != "None" ] && ok "foto subida" || mal "foto: $R"
+curl -s -D $TMP/cab -o $TMP/bajada.jpg "$BASE$URL"
+python3 -c "import struct,sys; d=open(sys.argv[1],'rb').read(); i=d.find(b'\xff\xc0'); h,w=struct.unpack('>HH',d[i+5:i+9]); print(w,h)" $TMP/bajada.jpg | grep -q "^2000 1000$" && ok "foto reducida a 2000 px y vuelta a codificar (sin metadatos)" || mal "foto no reducida"
+grep -qi "sandbox" $TMP/cab && grep -qi "nosniff" $TMP/cab && ok "archivo servido con sandbox y nosniff" || mal "cabeceras: $(cat $TMP/cab)"
+printf '%%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%%%EOF\n' > $TMP/factura.pdf
+R=$(curl -s -b "$TMP/f" -H "Origin: $BASE" -H "X-CSRF: $(cat $TMP/f.csrf)" -H 'Content-Type: application/pdf' --data-binary @$TMP/factura.pdf \
+  "$BASE/api/evidencia_subir.php?uid=$(uuid)&tipo=factura&proyecto=$PS&titulo=Factura%20l%C3%A1mina&gasto_centavos=980000&fecha_gasto=2026-12-01")
+[ "$(echo "$R" | campo "['evidencia']['es_pdf']")" = "True" ] && ok "factura PDF con monto" || mal "pdf: $R"
+curl -s -D - -o /dev/null "$BASE$(echo "$R" | campo "['evidencia']['archivo']")" | grep -qi "attachment" && ok "el PDF se entrega como descarga" || mal "PDF en línea"
+echo '<script>alert(1)</script>' > $TMP/malo.html
+R=$(curl -s -b "$TMP/f" -H "Origin: $BASE" -H "X-CSRF: $(cat $TMP/f.csrf)" -H 'Content-Type: image/jpeg' --data-binary @$TMP/malo.html "$BASE/api/evidencia_subir.php?uid=$(uuid)&tipo=foto&titulo=x")
+[ "$(echo "$R" | campo "['ok']")" = "False" ] && ok "HTML disfrazado de foto → rechazado" || mal "aceptó HTML: $R"
+head -c 13000000 /dev/zero > $TMP/grande.bin
+CODIGO=$(curl -s -o /dev/null -w '%{http_code}' -b "$TMP/f" -H "Origin: $BASE" -H "X-CSRF: $(cat $TMP/f.csrf)" -H 'Content-Type: application/pdf' --data-binary @$TMP/grande.bin "$BASE/api/evidencia_subir.php?uid=$(uuid)&tipo=documento&titulo=x")
+[ "$CODIGO" = "413" ] && ok "archivo de 13 MB → 413" || mal "grande dio $CODIGO"
+python3 -c 'print("{\"accion\":\"guardar\",\"x\":\"" + "a"*300000 + "\"}")' > $TMP/grande.json
+CODIGO=$(w f -o /dev/null -w '%{http_code}' -X POST "$BASE/api/fundacion.php" --data-binary @$TMP/grande.json)
+[ "$CODIGO" = "413" ] && ok "las demás rutas siguen en 256 KB" || mal "ruta normal aceptó 300 KB ($CODIGO)"
+R=$(w f -X POST "$BASE/api/evidencia.php" -d "{\"accion\":\"video\",\"uid\":\"$(uuid)\",\"proyecto\":\"$PS\",\"titulo\":\"Recorrido de la obra\",\"url\":\"https://www.youtube.com/watch?v=abc123\"}")
+[ "$(echo "$R" | campo "['evidencia']['tipo']")" = "video" ] && ok "video enlazado" || mal "video: $R"
+R=$(w f -X POST "$BASE/api/evidencia.php" -d "{\"accion\":\"video\",\"uid\":\"$(uuid)\",\"titulo\":\"x\",\"url\":\"javascript:alert(1)\"}")
+[ "$(echo "$R" | campo "['ok']")" = "False" ] && ok "enlace javascript: → rechazado" || mal "aceptó javascript: $R"
+R=$(w f -X POST "$BASE/api/evidencia.php" -d "{\"accion\":\"retirar\",\"uid\":\"$UE\",\"motivo\":\"Salía la cara de un niño\"}")
+[ "$(echo "$R" | campo "['evidencia']['estado']")" = "retirada" ] && [ "$(echo "$R" | campo "['evidencia']['archivo']")" = "None" ] && ok "retirar: queda visible como retirada, sin archivo" || mal "retirar: $R"
+[ "$(curl -s -o /dev/null -w '%{http_code}' "$BASE$URL")" = "404" ] && ok "el archivo retirado ya no se entrega" || mal "archivo retirado sigue público"
+R=$(w f -X POST "$BASE/api/declaracion.php" -d "{\"uid\":\"$(uuid)\",\"proyecto\":\"$PS\",\"nombre\":\"Prueba Representante\",\"cargo\":\"Presidenta\",\"ejercido_centavos\":980000,\"acepto\":true}")
+[ "$(echo "$R" | campo "['declaraciones'][0]['recibido_centavos']")" = "1250000" ] && [ "$(echo "$R" | campo "['declaraciones'][0]['evidencias_n']")" = "2" ] && ok "declaración firmada: fija recibido y 2 evidencias vigentes" || mal "declaración: $R"
+R=$(pub "$BASE/api/directorio.php?slug=$SLUG&proyecto=$PS")
+N=$(echo "$R" | python3 -c "import sys,json; p=json.load(sys.stdin)['proyecto']; print(len(p['evidencias']), len(p['declaraciones']), p['gasto_comprobado_centavos'])")
+[ "$N" = "3 1 980000" ] && ok "el público ve 3 evidencias (una retirada), la declaración y \$9,800 comprobados" || mal "público: $N"
+w f -X POST "$BASE/api/proyectos.php" -d "{\"accion\":\"cerrar\",\"slug\":\"$PS\"}" > /dev/null
+R=$(pub -X POST "$BASE/api/donar.php" -d "{\"slug\":\"$SLUG\",\"proyecto\":\"$PS\",\"uid\":\"$(uuid)\",\"tipo\":\"qr\",\"monto_centavos\":100}")
+[ "$(echo "$R" | campo "['ok']")" = "False" ] && ok "proyecto cerrado no recibe" || mal "cerrado recibió: $R"
+R=$(w f -X POST "$BASE/api/proyectos.php" -d "{\"accion\":\"crear\",\"uid\":\"$(uuid)\",\"titulo\":\"Segundo\",\"descripcion\":\"Otro proyecto de prueba con descripción suficientemente larga.\",\"meta_centavos\":200000}")
+P2=$(echo "$R" | campo "['proyectos'][0]['slug']")
+UP2=$(uuid); pub -X POST "$BASE/api/donar.php" -d "{\"slug\":\"$SLUG\",\"proyecto\":\"$P2\",\"uid\":\"$UP2\",\"tipo\":\"qr\",\"monto_centavos\":5000}" > /dev/null
+w f -X POST "$BASE/api/simular_pago.php" -d "{\"uid\":\"$UP2\"}" > /dev/null
+w f -X POST "$BASE/api/proyectos.php" -d "{\"accion\":\"cerrar\",\"slug\":\"$P2\"}" > /dev/null
+SQL "UPDATE cdi_proyectos SET cerrado_en = UTC_TIMESTAMP() - INTERVAL 61 DAY WHERE slug='$P2'"
+R=$(w f -X POST "$BASE/api/proyectos.php" -d "{\"accion\":\"crear\",\"uid\":\"$(uuid)\",\"titulo\":\"Tercero\",\"descripcion\":\"Otro proyecto de prueba con descripción suficientemente larga.\",\"meta_centavos\":200000}")
+[ "$(echo "$R" | campo "['ok']")" = "False" ] && ok "sin rendir cuentas a los 60 días no se abre otro proyecto" || mal "abrió sin rendir: $R"
+R=$(pub "$BASE/api/directorio.php?slug=$SLUG")
+echo "$R" | python3 -c "import sys,json; print([p['rendicion_pendiente'] for p in json.load(sys.stdin)['proyectos'] if p['slug']=='$P2'])" | grep -q True && ok "el público ve «rendición pendiente»" || mal "sin aviso público de rendición"
+R=$(w a -X POST "$BASE/api/admin_fundaciones.php" -d "{\"slug\":\"$SLUG\",\"accion\":\"ocultar_proyecto\",\"proyecto\":\"$P2\",\"motivo\":\"Prueba\"}")
+[ "$(echo "$R" | campo "['hecho']")" = "ocultar_proyecto" ] && ok "el administrador oculta un proyecto con motivo" || mal "ocultar: $R"
 
 echo
 [ $FALLAS = 0 ] && echo "TODO BIEN" || { echo "$FALLAS FALLA(S)"; exit 1; }
