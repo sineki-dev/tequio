@@ -30,6 +30,8 @@ function pey_cfg(): array {
         'modo' => $modo,
         'api_key' => (string)($c['api_key'] ?? ''),
         'secreto' => (string)($c['webhook_secret'] ?? ''),
+        // bankAccountId de Pey de la CLABE de Codi (la registra Fernando): ahí llegan inscripciones y comisiones.
+        'cuenta_plataforma' => (string)($c['cuenta_plataforma'] ?? ''),
         'secreto_simulado' => (string)($c['secreto_simulado'] ?? ('whsec_' . base64_encode(hash('sha256', 'sim:' . (config_privada()['sal'] ?? ''), true)))),
     ];
 }

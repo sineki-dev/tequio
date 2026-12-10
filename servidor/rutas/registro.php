@@ -1,8 +1,9 @@
 <?php
 declare(strict_types=1);
 /*
- * Ruta pública `registro`: crea persona, cuenta (negocio o persona) y la deja como dueña.
- *   POST {"nombre","correo","clave","cuenta","segmento":"negocio|persona","canal":"web|app","aparato"}
+ * Ruta pública `registro`: crea persona y la cuenta de su fundación, y la deja como dueña.
+ *   POST {"nombre","correo","clave","cuenta","canal":"web|app","aparato"}
+ * Toda cuenta nueva es del segmento `fundacion` (DECISIONES 10 dic 2026).
  * Límite: 5 por hora por IP. Origen propio en web. La respuesta no dice si el correo ya existía.
  */
 require_once __DIR__ . '/../sesion.php';
@@ -19,7 +20,7 @@ $nombre = texto($d, 'nombre', 120);
 $correo = mb_strtolower(texto($d, 'correo', 190));
 $clave = (string)($d['clave'] ?? '');
 $cuenta = texto($d, 'cuenta', 120);
-$segmento = ($d['segmento'] ?? '') === 'persona' ? 'persona' : 'negocio';
+$segmento = 'fundacion';
 $canal = ($d['canal'] ?? '') === 'app' ? 'app' : 'web';
 
 if ($nombre === '' || !filter_var($correo, FILTER_VALIDATE_EMAIL)) responder_error('Revisa tu nombre y tu correo.', 400);

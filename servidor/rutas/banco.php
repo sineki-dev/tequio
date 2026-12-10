@@ -20,6 +20,13 @@ if ($post) {
     $alias = texto($d, 'alias', 60) ?: 'Mi cuenta';
     $tipo = ($d['tipo'] ?? '') === 'BUSINESS' ? 'BUSINESS' : 'PERSON';
     $rfc = strtoupper(preg_replace('/[^A-Za-z0-9&Ñ]/u', '', texto($d, 'rfc', 13)));
+    // Una fundación sólo recibe en una cuenta de persona moral con su propio RFC (DECISIONES 10 dic 2026).
+    $fund = $db->prepare("SELECT rfc FROM {$p}_fundaciones WHERE cuenta_id = ?");
+    $fund->execute([$sesion['cuenta_id']]);
+    $rfcFundacion = (string)$fund->fetchColumn();
+    if ($rfcFundacion === '') responder_error('Primero completa los datos de tu fundación (razón social y RFC).', 409);
+    $tipo = 'BUSINESS';
+    $rfc = $rfcFundacion;
     if (preg_match('/^[0-9a-f-]{36}$/', $uid) !== 1) responder_error('Petición inválida.', 400);
     if (!codi_clabe_valida($clabe)) responder_error('La CLABE no es válida: son 18 dígitos y el último es de control.', 400);
     if ($titular === '') responder_error('Escribe el nombre del titular tal como aparece en el banco.', 400);

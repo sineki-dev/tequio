@@ -70,7 +70,9 @@ function codi_registrar_banco(PDO $db, array $sesion, string $uid, string $alias
 
 /**
  * Crea un cobro CoDi. Idempotente por uid: si llega dos veces, contesta el mismo cobro (W4, SIN-23).
- * $datos: tipo (qr|push), monto_centavos, concepto, telefono (push), vence_seg.
+ * $datos: tipo (qr|push), monto_centavos, concepto, telefono (push), vence_seg,
+ *         proposito (donativo | cuota) y cuota_id. Un donativo va a la CLABE de la fundación; una
+ *         cuota (inscripción o comisión) va a la CLABE de Codi (pey.cuenta_plataforma).
  */
 function codi_crear_cobro(PDO $db, array $sesion, string $uid, array $datos): array {
     $p = prefijo();
@@ -87,24 +89,33 @@ function codi_crear_cobro(PDO $db, array $sesion, string $uid, array $datos): ar
     if ($tipo === 'push' && ($centavos < 1 || preg_match('/^\d{10}$/', $telefono) !== 1)) responder_error('Para cobrar al celular pon el monto y un número de 10 dígitos.', 400);
     if ($concepto === '') responder_error('Escribe el concepto del cobro.', 400);
 
-    $banco = codi_banco_activo($db, $cuentaId);
+    $proposito = ($datos['proposito'] ?? '') === 'cuota' ? 'cuota' : 'donativo';
+    $cuotaId = $proposito === 'cuota' ? (int)($datos['cuota_id'] ?? 0) : null;
     $modo = pey_modo();
-    if ($modo === 'produccion' && !$banco) responder_error('Primero registra tu CLABE y espera a que Banxico la active.', 409);
+    if ($proposito === 'cuota') {
+        $banco = null;
+        $bancoPey = pey_cfg()['cuenta_plataforma'] ?: null;
+        if ($modo === 'produccion' && !$bancoPey) responder_error('Codi todavía no tiene lista su cuenta para recibir cuotas. Intenta más tarde.', 409);
+    } else {
+        $banco = codi_banco_activo($db, $cuentaId);
+        $bancoPey = $banco['pey_id'] ?? null;
+        if ($modo === 'produccion' && !$banco) responder_error('La fundación todavía no tiene su CLABE activa en Banxico.', 409);
+    }
 
     $numRef = (string)random_int(1, 9999999);
-    $db->prepare("INSERT INTO {$p}_cobros (cuenta_id, uid, usuario_id, cuenta_banco_id, tipo, monto_centavos, concepto, num_ref, telefono_ult4, modo, estado, vence_en)
-                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'creando', UTC_TIMESTAMP() + INTERVAL ? SECOND)")
+    $db->prepare("INSERT INTO {$p}_cobros (cuenta_id, uid, usuario_id, cuenta_banco_id, tipo, monto_centavos, concepto, num_ref, telefono_ult4, modo, estado, vence_en, proposito, cuota_id)
+                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'creando', UTC_TIMESTAMP() + INTERVAL ? SECOND, ?, ?)")
        ->execute([$cuentaId, $uid, $sesion['usuario_id'], $banco['id'] ?? null, $tipo, $centavos, $concepto, $numRef,
-                  $tipo === 'push' ? substr($telefono, -4) : '', $modo, $vence]);
+                  $tipo === 'push' ? substr($telefono, -4) : '', $modo, $vence, $proposito, $cuotaId]);
     $id = (int)$db->lastInsertId();
     $meta = ['cuenta' => (string)$cuentaId, 'cobro' => $uid];
     try {
         if ($tipo === 'qr') {
-            $r = pey_crear_qr($centavos, $concepto, $numRef, $vence, $meta, $banco['pey_id'] ?? null);
+            $r = pey_crear_qr($centavos, $concepto, $numRef, $vence, $meta, $bancoPey);
             $db->prepare("UPDATE {$p}_cobros SET pey_id = ?, qr_texto = ?, qr_imagen = ?, estado = 'pendiente' WHERE id = ?")
                ->execute([$r['pey_id'], $r['qr_texto'], $r['qr_imagen'], $id]);
         } else {
-            $r = pey_crear_push($centavos, $telefono, $concepto, $numRef, $vence, $meta, $banco['pey_id'] ?? null);
+            $r = pey_crear_push($centavos, $telefono, $concepto, $numRef, $vence, $meta, $bancoPey);
             $db->prepare("UPDATE {$p}_cobros SET pey_id = ?, codi_id = ?, estado = 'pendiente' WHERE id = ?")
                ->execute([$r['pey_id'], $r['codi_id'], $id]);
         }
@@ -128,7 +139,7 @@ function codi_cobro_por_uid(PDO $db, int $cuentaId, string $uid): ?array {
 function codi_cobro_publico(array $r): array {
     $vencido = in_array($r['estado'], ['pendiente', 'creando'], true) && $r['vence_en'] && strtotime($r['vence_en'] . ' UTC') < time();
     return [
-        'uid' => $r['uid'], 'tipo' => $r['tipo'], 'monto_centavos' => (int)$r['monto_centavos'], 'concepto' => $r['concepto'],
+        'uid' => $r['uid'], 'tipo' => $r['tipo'], 'proposito' => $r['proposito'] ?? 'donativo', 'monto_centavos' => (int)$r['monto_centavos'], 'concepto' => $r['concepto'],
         'estado' => $vencido ? 'vencido' : $r['estado'], 'modo' => $r['modo'], 'telefono_ult4' => $r['telefono_ult4'],
         'qr_texto' => $r['qr_texto'] ?? null, 'qr_imagen' => $r['qr_imagen'] ?? null, 'error' => $r['error'] !== '' ? 'No se pudo generar el cobro. Intenta otra vez.' : '',
         'pagado_centavos' => (int)$r['pagado_centavos'], 'vence_en' => $r['vence_en'] ? $r['vence_en'] . 'Z' : null,
@@ -177,10 +188,33 @@ function codi_aplicar_aviso(PDO $db, array $ev): string {
         if ($ins->rowCount() === 0) { $db->commit(); return 'ya_estaba'; }
         $db->prepare("UPDATE {$p}_cobros SET pagado_centavos = pagado_centavos + ?, estado = 'pagado' WHERE id = ?")->execute([$t['centavos'], (int)$cobro['id']]);
         bitacora($db, (int)$cobro['cuenta_id'], null, 'pago_confirmado', ['cobro' => (int)$cobro['id'], 'estado' => $estadoPago]);
+        if ($estadoPago === 'confirmado' && ($cobro['proposito'] ?? '') === 'cuota' && $cobro['cuota_id']) {
+            codi_cuota_pagada($db, (int)$cobro['cuota_id'], (int)$cobro['cuenta_id']);
+        }
         $db->commit();
     } catch (Throwable $e) {
         $db->rollBack();
         throw $e;
     }
     return $estadoPago === 'confirmado' ? 'pagado' : 'revision';
+}
+
+/**
+ * Una cuota pagada completa (dentro de la transacción del pago). Inscripción → la fundación pasa a
+ * revisión. Comisión → si estaba pausada y ya no debe nada vencido, vuelve a recibir donativos.
+ */
+function codi_cuota_pagada(PDO $db, int $cuotaId, int $cuentaId): void {
+    $p = prefijo();
+    $q = $db->prepare("SELECT tipo FROM {$p}_cuotas WHERE id = ? AND cuenta_id = ?");
+    $q->execute([$cuotaId, $cuentaId]);
+    $tipo = (string)$q->fetchColumn();
+    if ($tipo === '') return;
+    $db->prepare("UPDATE {$p}_cuotas SET estado = 'pagada', pagada_en = UTC_TIMESTAMP() WHERE id = ? AND estado IN ('pendiente','vencida')")->execute([$cuotaId]);
+    if ($tipo === 'inscripcion') {
+        $db->prepare("UPDATE {$p}_fundaciones SET estado = 'en_revision', motivo = '' WHERE cuenta_id = ? AND estado = 'registro'")->execute([$cuentaId]);
+    } else {
+        $db->prepare("UPDATE {$p}_fundaciones SET estado = 'aprobada', motivo = '' WHERE cuenta_id = ? AND estado = 'pausada'
+                        AND NOT EXISTS (SELECT 1 FROM {$p}_cuotas WHERE cuenta_id = ? AND estado = 'vencida')")->execute([$cuentaId, $cuentaId]);
+    }
+    bitacora($db, $cuentaId, null, 'cuota_pagada', ['cuota' => $cuotaId, 'tipo' => $tipo]);
 }

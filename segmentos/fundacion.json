@@ -1,0 +1,15 @@
+{
+  "id": "fundacion",
+  "familia": "donativos",
+  "nombre": "Fundación que recibe donativos con CoDi",
+  "keywords": ["fundacion", "asociacion civil", "a.c.", "donataria", "donativo", "causa"],
+  "vocabulario": {"cliente": "Donante", "cobro": "Donativo", "venta": "Donativo"},
+  "sugeridos": [],
+  "origen": "borrador 10 dic 2026: ajustar con las primeras 3 fundaciones reales",
+  "estados": ["pendiente", "pagado", "vencido", "fallido"],
+  "plantillas": {},
+  "motivos": {"revision": ["Donó un monto distinto al pedido", "Donó dos veces"]},
+  "topes": {"cobro_max_centavos": 5000000},
+  "catalogo_semilla": [],
+  "modulos": ["fundacion", "cobros", "banco"]
+}

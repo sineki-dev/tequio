@@ -10,7 +10,7 @@ require_once __DIR__ . '/../uso.php';
 
 [$db, $sesion] = ruta_con_sesion('cobros');
 $p = prefijo();
-$donde = ['c.cuenta_id = ?'];
+$donde = ['c.cuenta_id = ?', "c.proposito = 'donativo'"];   // las cuotas de Codi van aparte (ruta fundacion)
 $args = [$sesion['cuenta_id']];
 $f = static function (string $k): string { return (string)($_GET[$k] ?? ''); };
 if (preg_match('/^[0-9a-f-]{36}$/', $f('uid')) === 1) { $donde[] = 'c.uid = ?'; $args[] = $f('uid'); }
