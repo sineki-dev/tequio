@@ -18,7 +18,9 @@ sudo -u codi -H APP_CONFIG=$APP_CONFIG php "$TMP/servidor/migrar.php" --aplicar
 
 # Código: cambio en un solo paso.
 rsync -a --delete --exclude privado "$TMP"/ "$DEST"/
-chown root:codi "$DEST"; chmod 750 "$DEST"
+# nginx (www-data) sólo atraviesa /srv/codi y /srv/codi/dev y lee web/ (pública). servidor/ y lo demás: sólo el pool codi.
+chown root:codi "$DEST"; chmod 751 /srv/codi "$DEST"
+find "$DEST/web" -type d -exec chmod 755 {} +; find "$DEST/web" -type f -exec chmod 644 {} +
 git --git-dir="$GIT" rev-parse "$RAMA" > "$DEST/.version"; chmod 640 "$DEST/.version"; chown root:codi "$DEST/.version"
 systemctl reload php8.3-fpm
 echo "Publicado $(cat "$DEST/.version") de $RAMA"
