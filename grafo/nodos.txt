@@ -34,3 +34,6 @@ pro.evidencias|fn|hecho|Evidencias públicas|Fotos sin metadatos, videos enlazad
 pro.declaracion|fn|hecho|Declaración bajo protesta|Firma con lo recibido, lo ejercido y la huella de las evidencias vigentes
 pro.reportar|fn|idea|Reportar evidencia|El público avisa a Codi de una evidencia sospechosa
 mod.proyectos|mod|hecho|Proyectos|Proyectos, evidencias y declaración
+cam|rama|hecho|Campañas especiales|Emergencias y eventos que agrupan proyectos verificados
+cam.campanas|fn|hecho|Campañas|Las crea un administrador; no reciben dinero; pueden ir sin comisión
+cam.oficiales|fn|hecho|Fondos oficiales|Sólo enlaces a páginas oficiales revisadas; Codi no cobra por terceros

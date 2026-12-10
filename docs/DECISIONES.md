@@ -132,3 +132,20 @@ para el público.»
   «rendición de cuentas pendiente».
 - Pendiente con abogado: alcance real de la declaración ante el público (no es ante autoridad) y
   datos personales de terceros en facturas y fotos (LFPDPPP).
+
+## 10 dic 2026 — Fernando: campañas especiales y fondos oficiales
+«Campañas especiales o eventos reconocidos como donaciones al Teletón o en desastres naturales a
+los fondos oficiales.»
+- Un administrador de Codi crea **campañas** de tipo *emergencia* (desastre) o *evento especial*.
+  La campaña **no recibe dinero**: agrupa proyectos de fundaciones ya verificadas (cada donativo
+  va directo a la CLABE de esa fundación, con su rendición de cuentas) y suma lo recibido.
+- **Fondos oficiales** (gobierno, Cruz Roja, el Teletón…) aparecen sólo como **enlace a su página
+  oficial**, revisada por el administrador: ahí se dona; Codi no cobra, no recibe y no cuenta esos
+  donativos. Codi **nunca cobra a nombre de otra organización**: si el Teletón o la Cruz Roja
+  quieren recibir por Codi, se registran y verifican como cualquier fundación.
+- Decidido por la sesión (ajustable por Fernando): cada campaña puede marcarse **sin comisión**
+  (la casilla viene marcada al crearla): lo donado a sus proyectos no entra a la base del 1%.
+  La inscripción de $1,500 no cambia. Las fundaciones se suman solas con un proyecto; el
+  administrador puede sacar uno con motivo.
+- Pendiente: usar el nombre o logo de terceros (marca registrada) sólo con su permiso; en
+  desastres, revisar con abogado los avisos que exige Profeco/SAT sobre colectas.

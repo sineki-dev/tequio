@@ -213,7 +213,7 @@ R=$(pub "$BASE/api/campanas.php?slug=$CS")
 N=$(echo "$R" | python3 -c "import sys,json; c=json.load(sys.stdin)['campana']; print(c['recibido_centavos'], c['fundaciones'], len(c['proyectos']), len(c['enlaces']))")
 [ "$N" = "10000 1 1 1" ] && ok "página pública: \$100 a 1 fundación, su proyecto y 1 fondo oficial" || mal "campaña pública: $N"
 [ "$(SQL "SELECT COALESCE(cuenta_banco_id,0) > 0 FROM cdi_cobros WHERE uid='$UCA'")" = "1" ] && ok "el donativo de campaña va a la CLABE de la fundación" || mal "donativo de campaña sin CLABE"
-[ "$(recibido_mes)" = "$ANTES" ] && ok "campaña sin comisión: ese donativo no paga el 1%" || mal "cuenta para comisión: antes $ANTES, después $(recibido_mes)"
+[[ "$ANTES" =~ ^[1-9][0-9]*$ ]] && [ "$(recibido_mes)" = "$ANTES" ] && ok "campaña sin comisión: ese donativo no paga el 1%" || mal "cuenta para comisión: antes $ANTES, después $(recibido_mes)"
 [ "$(pub "$BASE/api/campanas.php" | python3 -c "import sys,json; print(any(c['slug']=='$CS' for c in json.load(sys.stdin)['campanas']))")" = "True" ] && ok "aparece en la portada" || mal "no aparece en la lista"
 R=$(w a -X POST "$BASE/api/admin_campanas.php" -d "{\"accion\":\"quitar_proyecto\",\"slug\":\"$CS\",\"fundacion\":\"$SLUG\",\"proyecto\":\"$PC\",\"motivo\":\"Prueba\"}")
 [ "$(pub "$BASE/api/campanas.php?slug=$CS" | campo "['campana']['fundaciones']")" = "0" ] && ok "el administrador saca un proyecto con motivo" || mal "quitar proyecto: $R"

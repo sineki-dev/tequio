@@ -1,4 +1,4 @@
-# Codi, función por función (al día con la 0.4, versionCode 4 · 10 dic 2026)
+# Codi, función por función (al día con la 0.5, versionCode 5 · 10 dic 2026)
 
 **Qué es**: la referencia exacta de lo que la app hace **hoy**. Si algo no está aquí, la app no
 lo hace. Lo que falta: `FALTANTES.md`; lo que no se hará ahora: `IDEAS.md`.
@@ -139,6 +139,16 @@ Página pública `/f/<fundación>/<proyecto>`. Un administrador puede ocultarlo 
 momento y la huella sha256 de la lista de evidencias vigentes. No se edita ni se borra. Hay
 rendición por proyecto y una general de la fundación.
 
+### Campañas especiales — `cam.campanas` (`servidor/campanas.php`)
+Emergencias por desastre y eventos especiales. Las crea un administrador (`admin_campanas`:
+crear, editar, cerrar, reabrir, ocultar, enlaces a fondos oficiales sólo `https://`, sacar un
+proyecto con motivo). No reciben dinero: una fundación publicada suma un proyecto al crearlo o
+editarlo (`proyectos` con `campana`, sólo si la campaña está abierta; una vez). La ruta pública
+`campanas` lista las activas (y las cerradas de 90 días) con lo recibido por sus proyectos y da
+el detalle con proyectos y fondos oficiales. Con `sin_comision`, lo donado a sus proyectos no
+entra a la base del 1% (`fundacion_recibido_mes`). Web `/c/<slug>` y banda en la portada; app
+igual. Cerrar una campaña no cierra sus proyectos.
+
 # 4. Cobros CoDi — `mod.cobros`
 
 ### CLABE para recibir — `cob.banco`
@@ -194,13 +204,13 @@ red), búsqueda, ficha de la fundación con sus proyectos (avance) y rendición 
 hasta recibido. «Soy fundación»: entrar (el registro y los pagos a Codi se hacen en la web), su
 estado y adeudos, donativos recibidos (guardados sin red) y cobrar en persona. Atrás del sistema
 regresa a la pantalla anterior. Paracaídas, `BaseLocal` y `aplicarOp` de la plantilla. Se compila en fulldi
-(`despliegue/compilar-app.sh`) y se instala desde DeviceBridge, proyecto `codi` (0.4, versionCode 4,
+(`despliegue/compilar-app.sh`) y se instala desde DeviceBridge, proyecto `codi` (0.5, versionCode 5,
 firmada con la llave de depuración estable de `/srv/codi/.android`). **Compilada pero aún no
 probada en un teléfono.** Aún no pide `estado` (freno y novedades) ni sincroniza `clientes`.
 
 # 7. Rutas del servidor
 
-**Públicas** (con `ruta_publica()`): `registro`, `login`, `fallo`, `webhook_pey`, `directorio`, `donar`, `archivo`.
+**Públicas** (con `ruta_publica()`): `registro`, `login`, `fallo`, `webhook_pey`, `directorio`, `donar`, `archivo`, `campanas`.
 **Con sesión**: `yo`, `estado`, `salir`, `banco`, `banco_registrar` (POST de `banco`),
 `cobro_crear`, `cobros`, `simular_pago`, `fundacion`, `fundacion_editar` (POST de `fundacion`),
 `cuota_pagar`, `admin_fundaciones`, `proyectos`, `evidencias` (rutas `evidencia` y `evidencia_subir`), `declarar` (ruta `declaracion`). **Sólo por línea de órdenes**: `migrar.php`, `limpiar.php`,

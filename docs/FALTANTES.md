@@ -58,6 +58,8 @@ reportes con filtros y CSV · comprobantes después · notas por renglón · voc
 | Copia de `/srv/codi/archivos` fuera de fulldi (hoy: tar diario 7 días en el mismo servidor) | L | No | S |
 | Aviso a donantes de un proyecto cuando la fundación publica evidencias o declara (con su permiso) | M | No | M |
 | Reportar una evidencia sospechosa (el público avisa a Codi) | M | No | S |
+| Campañas: aviso a fundaciones de la zona cuando se abre una emergencia | M | No | M |
+| Campañas: imagen o logo (con permiso del dueño de la marca) | L | No | S |
 | Subir evidencias desde la app (cámara) | M | No | M |
 | Fotos de la fundación y causa en la app nativa con diseño propio | D | No | M |
 | Propina voluntaria del donante a Codi como cobro aparte | D | No | S |

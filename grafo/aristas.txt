@@ -30,3 +30,6 @@ pro.evidencias|req|fun.perfil
 pro.declaracion|req|pro.evidencias,pro.proyectos
 pro.reportar|req|pro.evidencias
 mod.proyectos|inc|pro.proyectos,pro.evidencias,pro.declaracion
+cam.campanas|req|pro.proyectos
+cam.oficiales|req|cam.campanas
+mod.proyectos|inc|cam.campanas,cam.oficiales
