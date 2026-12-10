@@ -1,0 +1,32 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
+
+android {
+    namespace = "com.cadpel.codi"
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = "com.cadpel.codi"
+        minSdk = 26
+        targetSdk = 36
+        // Cada cambio de la app sube los dos (motor §4); publicar se niega si no sube.
+        versionCode = 1
+        versionName = "0.1"
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = "17" }
+}
+
+// Sin dependencias externas: vistas de la plataforma, HttpURLConnection y SQLite.

@@ -6,7 +6,7 @@ import android.app.Application
  * Dirección de la API de esta app, con diagonal al final. Es la misma de
  * motor.json → lanzamiento.url_api. Mientras diga «ejemplo.com», lanzar.py no deja lanzar.
  */
-const val API_URL = "https://ejemplo.com/api/"
+const val API_URL = "https://codi.fulldi.com/api/"
 
 /**
  * Arranque de la app. Se registra en el manifiesto:
