@@ -4,27 +4,75 @@
   "docs": "docs",
   "grafo": "grafo",
   "migraciones": "servidor/migraciones",
-  "php": ["servidor"],
+  "php": [
+    "servidor"
+  ],
   "rutas_php": "servidor/rutas",
-  "funciones_autorizacion": ["exigir_rol", "exigir_sesion", "api_autorizar", "ruta_publica"],
+  "funciones_autorizacion": [
+    "exigir_rol",
+    "exigir_sesion",
+    "api_autorizar",
+    "ruta_publica",
+    "ruta_con_sesion"
+  ],
   "gradle": "app/build.gradle.kts",
-  "secretos_ignorar": ["config/*.json", ".env"],
-  "ia": {"activa": false, "casos": "ia/casos"},
+  "secretos_ignorar": [
+    "config/*.json",
+    ".env"
+  ],
+  "ia": {
+    "activa": false,
+    "casos": "ia/casos"
+  },
   "lanzamiento": {
-    "aplica": {"cobra": null, "notificaciones": null, "panel_web": null, "equipo": null, "correo": null, "tienda": null, "estimulos": null},
-    "uso": {"documento": "docs/USO.md", "tablas": {"uso_diario": 395, "uso_mensual": 0, "uso_funciones": 0, "estimulos_envios": 395}},
-    "url_api": "",
-    "url_panel": "",
+    "aplica": {
+      "cobra": true,
+      "notificaciones": false,
+      "panel_web": true,
+      "equipo": true,
+      "correo": false,
+      "tienda": "apk",
+      "estimulos": false
+    },
+    "uso": {
+      "documento": "docs/USO.md",
+      "tablas": {
+        "uso_diario": 395,
+        "uso_mensual": 0,
+        "uso_funciones": 0,
+        "estimulos_envios": 395
+      }
+    },
+    "url_api": "https://codi.fulldi.com/api/",
+    "url_panel": "https://codi.fulldi.com/",
     "url_privacidad": "",
     "url_terminos": "",
     "url_borrar_cuenta": "",
     "correo_soporte": "",
     "manifiesto": "app/src/main/AndroidManifest.xml",
     "panel_php": [],
-    "web": [],
-    "entorno": [],
-    "rutas_publicas": ["login", "registro", "recuperar", "fallo"],
-    "solo_cli": ["servidor/migrar.php", "servidor/limpiar.php"],
+    "web": [
+      "web"
+    ],
+    "entorno": [
+      "web",
+      "movil",
+      "compartido",
+      "correo",
+      "cobra",
+      "debian",
+      "ip-cambiante"
+    ],
+    "rutas_publicas": [
+      "login",
+      "registro",
+      "fallo",
+      "webhook_pey"
+    ],
+    "solo_cli": [
+      "servidor/migrar.php",
+      "servidor/limpiar.php"
+    ],
     "target_sdk_minimo": 36,
     "vigencia_dias": 30
   }

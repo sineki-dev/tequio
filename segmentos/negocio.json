@@ -1,0 +1,42 @@
+{
+  "id": "negocio",
+  "familia": "mostrador",
+  "nombre": "Negocio que cobra con CoDi",
+  "keywords": [
+    "tienda",
+    "mostrador",
+    "negocio",
+    "cobro"
+  ],
+  "vocabulario": {
+    "cliente": "Cliente",
+    "cobro": "Cobro",
+    "venta": "Venta"
+  },
+  "sugeridos": [
+    "clientes"
+  ],
+  "origen": "borrador: ajustar con los primeros 3 negocios reales",
+  "estados": [
+    "pendiente",
+    "pagado",
+    "vencido",
+    "fallido"
+  ],
+  "plantillas": {},
+  "motivos": {
+    "revision": [
+      "Pagó de menos",
+      "Pagó de más",
+      "Pagó dos veces"
+    ]
+  },
+  "topes": {
+    "cobro_max_centavos": 5000000
+  },
+  "catalogo_semilla": [],
+  "modulos": [
+    "cobros",
+    "banco"
+  ]
+}

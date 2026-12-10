@@ -27,3 +27,23 @@ reportes con filtros y CSV · comprobantes después · notas por renglón · voc
 
 | Función | Prioridad | Config | Tamaño | Nota |
 |---|---|---|---|---|
+
+## Núcleo y cobro (Codi, 10 dic 2026)
+
+| Qué | Prioridad | Config | Tamaño |
+|---|---|---|---|
+| Pasar Pey a producción: webhook del portal a `codi.fulldi.com`, prueba real de $0.01 autorizada por Fernando, confirmar la firma de los avisos | L | Sí | S |
+| Aviso de privacidad y términos (datos financieros = delicados; LFPDPPP 2025) aprobados por Fernando y aceptados al registrarse | L | No | M |
+| Opinión legal: que orquestar cobros CoDi sin custodia no requiere autorización (Ley Fintech, PLD/agregadores) | L | — | — |
+| Recuperar contraseña y verificar el correo | L | No | M |
+| Compilar la app: puente de compilación con SDK 36 (como el de otras apps) y canal privado del APK | L | No | S |
+| La app pide `estado` al abrir (freno de versión, novedades) y `tiene()` por módulo | L | Parcial | S |
+| Copia de la base fuera de fulldi y alerta si la poda o el respaldo no corren (T25, T28) | L | No | S |
+| Pagos en revisión: aceptar, devolver o corregir con motivo (`cob.revision`) | M | No | M |
+| Cerrar en la base los cobros vencidos (tarea diaria) | M | No | S |
+| Invitar al equipo (cajeros) con roles | M | Parcial | M |
+| QR fijo de mostrador sin monto (`cob.qr_fijo`) | M | No | S |
+| Paginación de cobros arriba de 500 | M | No | S |
+| Comprobante: enlace al CEP de Banxico con la clave de rastreo | M | No | S |
+| Avisos al dueño cuando llega un pago (push/correo) | M | Parcial | M |
+| Nombre y dominio definitivos (sin «Fondeadora» ni que parezca de Banxico) | L | Sí | S |

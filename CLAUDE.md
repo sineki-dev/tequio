@@ -23,13 +23,23 @@ Antes de cambiar algo, lee lo que aplica:
 
 | | |
 |---|---|
-| Remoto git | (llenar: `servidor` = …) |
-| Servidor | (llenar: host, ruta, base, pool) |
-| Configuración privada | (llenar: ruta fuera del repo; nunca se imprime) |
-| Compilar / publicar la app | (llenar: puente u orden) |
-| Desplegar el servidor | (llenar: script) |
-| Entorno del servidor | (llenar: ramales del caso en `motor.json → lanzamiento.entorno` y ficha de infraestructura; se monta y se revisa con `python <motor>/herramientas/entorno.py .`, que trae el protocolo vigente) |
-| Tareas programadas | (llenar: cron diario de `servidor/limpiar.php --aplicar` y de los respaldos; quién se entera si no corren) |
+| Remoto git | `servidor` = `fulldi:/srv/codi/repos/codi.git`, rama `dev` |
+| Servidor | fulldi (Ubuntu 24.04 compartido): `/srv/codi/dev`, base MariaDB `codi_dev`, pool `codi-dev`, https://codi.fulldi.com. Ficha: `docs/INFRAESTRUCTURA.md` |
+| Configuración privada | `/srv/codi/privado/config.json` (640, nunca se imprime): base, sal y Pey (`modo`, llave, secreto) |
+| Compilar / publicar la app | Pendiente: ni esta PC ni fulldi tienen el SDK de Android (falta puente de compilación) |
+| Desplegar el servidor | `git push servidor dev` y `ssh fulldi bash /srv/codi/dev/despliegue/desplegar.sh` |
+| Entorno del servidor | Ramales `web, movil, compartido, correo, cobra, debian, ip-cambiante`; `python B:/Apps/SINEKI/motor-apps/herramientas/entorno.py .` |
+| Tareas programadas | `/etc/cron.d/codi`: poda 09:30 UTC y respaldo 09:45 UTC como usuario `codi`; alerta si no corren: pendiente |
+
+## Lo propio de Codi
+
+- **Sin custodia**: Codi nunca recibe ni guarda dinero; genera cobros CoDi y concilia. Cualquier
+  función que haga que el dinero pase por Codi o que guarde saldo de usuarios es otra decisión
+  de Fernando (IFPE, Ley Fintech) y no se construye sin ella.
+- **Pey sólo en `servidor/pey.php`**. Modo `simulado` por omisión; pasar a `produccion` (dinero
+  real) sólo con Fernando. Pey no tiene sandbox.
+- **Todo aviso de Pey se verifica y se consulta de vuelta** antes de creerse.
+- Prueba de punta a punta: `pruebas/recorrido.sh` (ver la ficha).
 
 ## Reglas
 

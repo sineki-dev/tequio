@@ -1,0 +1,39 @@
+{
+  "id": "persona",
+  "familia": "cuenta_propia",
+  "nombre": "Persona que cobra o se fondea con CoDi",
+  "keywords": [
+    "persona",
+    "independiente",
+    "fondeo"
+  ],
+  "vocabulario": {
+    "cliente": "Quién paga",
+    "cobro": "Cobro",
+    "venta": "Ingreso"
+  },
+  "sugeridos": [],
+  "origen": "borrador: ajustar con las primeras 3 personas reales",
+  "estados": [
+    "pendiente",
+    "pagado",
+    "vencido",
+    "fallido"
+  ],
+  "plantillas": {},
+  "motivos": {
+    "revision": [
+      "Pagó de menos",
+      "Pagó de más",
+      "Pagó dos veces"
+    ]
+  },
+  "topes": {
+    "cobro_max_centavos": 5000000
+  },
+  "catalogo_semilla": [],
+  "modulos": [
+    "cobros",
+    "banco"
+  ]
+}

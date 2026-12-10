@@ -1,1 +1,5 @@
 nuc.cuenta|todos|Acceso y sesión de cualquier app del motor
+cob.qr|todos|Cobro CoDi por QR con monto; cualquier segmento que cobre en persona
+cob.push|todos|Cobro CoDi al celular; cobranza a distancia
+cob.aviso|todos|Conciliación automática de pagos CoDi
+cob.lista|todos|Lista de cobros con filtros y CSV

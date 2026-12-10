@@ -4,3 +4,12 @@ nuc.actualizar|req|nuc.cuenta
 equ.roles|req|nuc.cuenta
 ven.cobro|ali|nuc.sincronia
 mod.base|inc|nuc.cuenta,nuc.sincronia,nuc.respaldo,nuc.actualizar,nuc.fallos,equ.roles
+cob.banco|req|nuc.cuenta
+cob.qr|req|cob.banco
+cob.push|req|cob.banco
+cob.aviso|ali|cob.qr,cob.push,cob.banco
+cob.lista|req|cob.qr
+cob.simulador|ali|cob.aviso
+cob.revision|req|cob.aviso
+cob.qr_fijo|req|cob.qr
+mod.cobros|inc|cob.banco,cob.qr,cob.push,cob.aviso,cob.lista

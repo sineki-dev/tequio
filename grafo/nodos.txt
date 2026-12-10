@@ -5,7 +5,17 @@ nuc.cuenta|fn|hecho|Cuenta|Alta, acceso y sesión
 nuc.sincronia|fn|diseño|Sincronía|Bajar, subir, bajar; idempotente por uid
 nuc.respaldo|fn|diseño|Respaldo|Copias en el servidor y restauración
 nuc.actualizar|fn|diseño|Actualización|Seis capas: segmento, cuenta, tienda, flexible, freno, novedades
-nuc.fallos|fn|diseño|Reporte de fallos|Paracaídas: traza en la siguiente apertura
-equ.roles|fn|diseño|Roles y permisos|Lista blanca por rol y casillas por módulo
+nuc.fallos|fn|hecho|Reporte de fallos|Paracaídas: traza en la siguiente apertura
+equ.roles|fn|hecho|Roles y permisos|Lista blanca por rol y casillas por módulo
 ven.cobro|fn|idea|Cobro|Venta con forma de pago, en centavos
 mod.base|mod|diseño|Base|Lo que se enciende al entrar
+cob|rama|hecho|Cobros CoDi|Mensajes de cobro CoDi por Pey; el dinero va directo a la CLABE de la cuenta (sin custodia)
+cob.banco|fn|hecho|CLABE para recibir|Alta de la CLABE en Pey; Banxico la activa; sólo se guardan banco y últimos 4
+cob.qr|fn|hecho|Cobro por QR|QR CoDi con monto (o libre) y vencimiento; idempotente por uid
+cob.push|fn|hecho|Cobro al celular|Mensaje de cobro CoDi al celular de quien paga
+cob.aviso|fn|hecho|Aviso de Pey|Webhook firmado, idempotente, con consulta de vuelta antes de creer
+cob.lista|fn|hecho|Lista de cobros|Filtros combinables, total cobrado y CSV
+cob.simulador|fn|hecho|Simulador de Pey|Modo de prueba sin dinero real: pagos y activación de CLABE simulados
+cob.revision|fn|idea|Pagos en revisión|Resolver un pago con monto distinto: aceptar, devolver o corregir con motivo
+cob.qr_fijo|fn|idea|QR de mostrador|QR sin monto impreso para el mostrador
+mod.cobros|mod|hecho|Cobros|Lo que se enciende para cobrar con CoDi
