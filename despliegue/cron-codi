@@ -1,0 +1,5 @@
+# /etc/cron.d/codi — tareas de Codi, con su usuario (OPE-32). Horas en UTC (09:30 UTC = 03:30 en Ciudad de México).
+SHELL=/bin/bash
+APP_CONFIG=/srv/codi/privado/config.json
+30 9 * * * codi php /srv/codi/dev/servidor/limpiar.php --aplicar >> /var/log/codi/limpiar.log 2>&1 && date -u +\%FT\%TZ > /var/log/codi/limpiar.ok
+45 9 * * * codi bash -c 'mysqldump --single-transaction --routines codi_dev | gzip > /srv/codi/respaldos/diario-$(date -u +\%F).sql.gz && find /srv/codi/respaldos -name "diario-*.sql.gz" -mtime +14 -delete' >> /var/log/codi/respaldo.log 2>&1
