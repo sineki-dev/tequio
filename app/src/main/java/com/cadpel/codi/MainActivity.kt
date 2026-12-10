@@ -18,14 +18,16 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import org.json.JSONObject
+import java.net.URLEncoder
 import java.text.NumberFormat
 import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.Executors
 
 /**
- * Esqueleto de la app: entrar, cobrar (QR o al celular), ver el cobro hasta que se pague y la
- * lista de cobros. Cobrar con CoDi necesita red por naturaleza; la lista se guarda para verse sin red.
+ * Codi en el teléfono: directorio público de fundaciones y donar con CoDi (sin cuenta), y para la
+ * fundación su estado, sus donativos y cobrar en persona. CoDi necesita red por naturaleza; el
+ * directorio y la lista de donativos se guardan para verse sin red.
  * Las pantallas se arman en código para no depender de librerías; se cambian por vistas propias
  * cuando el diseño esté decidido (FALTANTES).
  */
@@ -36,6 +38,7 @@ class MainActivity : Activity() {
     private val principal = Handler(Looper.getMainLooper())
     private lateinit var raiz: LinearLayout
     private var sondeo: Runnable? = null
+    private var atras: (() -> Unit)? = null
     private val pesos = NumberFormat.getCurrencyInstance(Locale("es", "MX"))
 
     override fun onCreate(estado: Bundle?) {
@@ -43,7 +46,13 @@ class MainActivity : Activity() {
         api = Api(this)
         raiz = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(48, 64, 48, 48) }
         setContentView(ScrollView(this).apply { addView(raiz) })
-        if (api.token == null) pantallaEntrar() else pantallaCobrar()
+        pantallaDirectorio()
+    }
+
+    @Deprecated("Atrás del sistema")
+    override fun onBackPressed() {
+        val a = atras
+        if (a != null) a() else super.onBackPressed()
     }
 
     override fun onDestroy() {
@@ -69,115 +78,211 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun limpiar(titulo: String) {
+    private fun limpiar(titulo: String, volver: (() -> Unit)? = { pantallaDirectorio() }) {
         sondeo?.let { principal.removeCallbacks(it) }
+        sondeo = null
+        atras = volver
         raiz.removeAllViews()
         raiz.addView(TextView(this).apply { text = titulo; textSize = 24f; setPadding(0, 0, 0, 24) })
     }
 
+    private fun texto(t: String, tam: Float = 16f, caja: LinearLayout = raiz) =
+        TextView(this).apply { text = t; textSize = tam; setPadding(0, 8, 0, 8) }.also { caja.addView(it) }
+
     private fun campo(pista: String, tipo: Int = InputType.TYPE_CLASS_TEXT) =
         EditText(this).apply { hint = pista; inputType = tipo }.also { raiz.addView(it) }
 
-    private fun boton(texto: String, accion: () -> Unit) =
-        Button(this).apply { text = texto; setOnClickListener { accion() } }.also { raiz.addView(it) }
+    private fun boton(texto: String, caja: LinearLayout = raiz, accion: () -> Unit) =
+        Button(this).apply { text = texto; setOnClickListener { accion() } }.also { caja.addView(it) }
+
+    private fun guardar(clave: String, r: JSONObject) {
+        seguro { BaseLocal(this).writableDatabase.execSQL("INSERT OR REPLACE INTO sync_estado(clave, valor) VALUES(?, ?)", arrayOf(clave, r.toString())) }
+    }
+
+    private fun guardado(clave: String): JSONObject? =
+        BaseLocal(this).readableDatabase.rawQuery("SELECT valor FROM sync_estado WHERE clave = ?", arrayOf(clave)).use { cur ->
+            if (cur.moveToFirst()) runCatching { JSONObject(cur.getString(0)) }.getOrNull() else null
+        }
+
+    // ---------- Público: directorio y donar ----------
+
+    private fun pantallaDirectorio(busqueda: String = "") {
+        limpiar("Dona directo a fundaciones", null)
+        texto("Pagas con CoDi desde la app de tu banco y el donativo llega íntegro a la cuenta de la fundación. Codi no toca tu dinero.")
+        val q = campo("Busca por nombre o ciudad").apply { setText(busqueda) }
+        boton("Buscar") { pantallaDirectorio(q.text.toString().trim()) }
+        val caja = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }.also { raiz.addView(it) }
+        boton(if (api.token == null) "Soy fundación" else "Mi fundación") { if (api.token == null) pantallaEntrar() else pantallaPanel() }
+        fun pintar(r: JSONObject) {
+            caja.removeAllViews()
+            if (r.optString("pey_modo") == "simulado") texto("Modo de prueba: sin dinero real", 13f, caja)
+            val lista = r.optJSONArray("fundaciones") ?: return
+            if (lista.length() == 0) texto("Todavía no hay fundaciones publicadas con esa búsqueda.", 16f, caja)
+            for (i in 0 until lista.length()) {
+                val f = lista.getJSONObject(i)
+                texto(f.optString("causa_nombre") + (if (f.optString("ciudad").isNotEmpty()) " · " + f.optString("ciudad") else ""), 13f, caja).setPadding(0, 24, 0, 0)
+                texto(f.optString("nombre"), 19f, caja)
+                texto(f.optString("descripcion"), 15f, caja)
+                boton(if (f.optBoolean("puede_donar")) "Donar a " + f.optString("nombre") else "Ver (sin recibir donativos por ahora)", caja) { pantallaFundacion(f.optString("slug")) }
+            }
+        }
+        val ruta = "directorio.php" + if (busqueda.isEmpty()) "" else "?q=" + URLEncoder.encode(busqueda, "UTF-8")
+        if (busqueda.isEmpty()) guardado("directorio")?.let { pintar(it) }
+        enFondo({ api.llamar(ruta) }) { r -> if (busqueda.isEmpty()) guardar("directorio", r); pintar(r) }
+    }
+
+    private fun pantallaFundacion(slug: String) {
+        limpiar("Fundación")
+        enFondo({ api.llamar("directorio.php?slug=" + URLEncoder.encode(slug, "UTF-8")) }) { r ->
+            val f = r.getJSONObject("fundacion")
+            limpiar(f.optString("nombre"))
+            texto(f.optString("causa_nombre") + " · " + f.optString("ciudad"), 13f)
+            texto(f.optString("razon_social") + " · RFC " + f.optString("rfc"), 13f)
+            if (f.optBoolean("donataria_sat")) texto("Donataria autorizada por el SAT: puede darte recibo deducible", 14f)
+            texto(f.optString("descripcion"))
+            if (!f.optBoolean("puede_donar")) { texto("Esta fundación no está recibiendo donativos por ahora."); return@enFondo }
+            texto("Donar con CoDi", 19f).setPadding(0, 32, 0, 8)
+            val monto = campo("Monto en pesos (ej. 200)", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL).apply { setText("200") }
+            val tipos = RadioGroup(this)
+            val qr = RadioButton(this).apply { text = "Código QR (otro teléfono o la pantalla)"; id = View.generateViewId() }
+            val push = RadioButton(this).apply { text = "Solicitud a mi celular (llega a la app de mi banco)"; id = View.generateViewId(); isChecked = true }
+            tipos.addView(push); tipos.addView(qr); raiz.addView(tipos)
+            val telefono = campo("Tu celular registrado en tu banco (10 dígitos)", InputType.TYPE_CLASS_PHONE)
+            tipos.setOnCheckedChangeListener { _, id -> telefono.visibility = if (id == push.id) View.VISIBLE else View.GONE }
+            // Un uid por intento: si se aprieta dos veces o la red reintenta, el servidor devuelve el mismo donativo.
+            val uid = UUID.randomUUID().toString()
+            boton("Donar") {
+                val centavos = aCentavos(monto.text.toString())
+                if (centavos == null || centavos < 100) { Toast.makeText(this, "Escribe un monto válido (mínimo $1)", Toast.LENGTH_SHORT).show(); return@boton }
+                if (push.isChecked && !Regex("""^\d{10}$""").matches(telefono.text.toString())) { Toast.makeText(this, "Escribe tu celular a 10 dígitos", Toast.LENGTH_SHORT).show(); return@boton }
+                val cuerpo = JSONObject().put("slug", slug).put("uid", uid).put("tipo", if (push.isChecked) "push" else "qr")
+                    .put("monto_centavos", centavos).put("telefono", telefono.text.toString())
+                enFondo({ api.llamar("donar.php", cuerpo) }) { d -> pantallaDonativo(slug, d.getJSONObject("donativo")) }
+            }
+        }
+    }
+
+    private fun pantallaDonativo(slug: String, c: JSONObject) {
+        limpiar("Donativo de " + pesos.format(c.optLong("monto_centavos") / 100.0), { pantallaFundacion(slug) })
+        mostrarQR(c)
+        val estado = texto("", 18f)
+        fun pintar(e: String) { estado.text = if (e == "pagado") "¡Gracias! Tu donativo llegó a la fundación." else NOMBRES[e] ?: e }
+        pintar(c.optString("estado"))
+        boton("Volver al directorio") { pantallaDirectorio() }
+        if (c.optString("estado") == "pendiente") sondear("donar.php?slug=" + URLEncoder.encode(slug, "UTF-8") + "&uid=" + c.optString("uid"), { it.optJSONObject("donativo")?.optString("estado") }) { pintar(it) }
+    }
+
+    // ---------- Fundación ----------
 
     private fun pantallaEntrar() {
-        limpiar("Codi")
-        raiz.addView(TextView(this).apply { text = "Fondea proyectos con CoDi. Cada aportación va directo a la cuenta del founder: Codi no guarda dinero." })
+        limpiar("Soy fundación")
+        texto("Entra con la cuenta de tu fundación. Para registrarla: codi.fulldi.com/entrar (inscripción \$1,500 única y 1% de lo que recibas al mes; si no recibes, no pagas).")
         val correo = campo("Correo", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
         val clave = campo("Contraseña", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
         boton("Entrar") {
             val cuerpo = JSONObject().put("correo", correo.text.toString().trim()).put("clave", clave.text.toString())
                 .put("canal", "app").put("aparato", Paracaidas.aparato(this))
-            enFondo({ api.llamar("login.php", cuerpo) }) { r -> api.token = r.optString("token"); pantallaCobrar() }
+            enFondo({ api.llamar("login.php", cuerpo) }) { r -> api.token = r.optString("token"); pantallaPanel() }
         }
-        raiz.addView(TextView(this).apply { text = "¿No tienes cuenta? Créala en codi.fulldi.com" ; setPadding(0, 24, 0, 0) })
+    }
+
+    private fun pantallaPanel() {
+        limpiar("Mi fundación")
+        val caja = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }.also { raiz.addView(it) }
+        boton("Donativos recibidos") { pantallaLista() }
+        boton("Cobrar en persona (QR)") { pantallaCobrar() }
+        boton("Directorio") { pantallaDirectorio() }
+        boton("Salir") {
+            enFondo({ runCatching { api.llamar("salir.php", JSONObject()) }; JSONObject() }) { api.token = null; pantallaDirectorio() }
+        }
+        enFondo({ api.llamar("fundacion.php") }) { r ->
+            val f = r.optJSONObject("fundacion")
+            if (f == null) { texto("Completa los datos de tu fundación en codi.fulldi.com/panel.", 16f, caja); return@enFondo }
+            texto(f.optString("nombre"), 19f, caja)
+            texto(f.optString("estado_nombre"), 16f, caja)
+            if (f.optString("motivo").isNotEmpty()) texto(f.optString("motivo"), 15f, caja)
+            val debe = r.optJSONArray("cuotas")?.let { l -> (0 until l.length()).map { l.getJSONObject(it) }.filter { it.optString("estado") in listOf("pendiente", "vencida") } } ?: emptyList()
+            for (c in debe) texto("Por pagar a Codi: " + pesos.format(c.optLong("monto_centavos") / 100.0) + " (" + (if (c.optString("tipo") == "inscripcion") "inscripción" else "comisión " + c.optString("periodo")) + "). Págalo en codi.fulldi.com/panel.", 15f, caja)
+        }
     }
 
     private fun pantallaCobrar() {
-        limpiar("Recibir aportación")
-        val monto = campo("Monto (ej. 85.50)", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
-        val concepto = campo("Concepto")
+        limpiar("Cobrar en persona", { pantallaPanel() })
+        texto("Para eventos o colectas: generas el QR y la persona lo escanea con la app de su banco.")
+        val monto = campo("Monto (vacío: quien dona lo escribe)", InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL)
+        val concepto = campo("Concepto").apply { setText("Donativo") }
         val tipos = RadioGroup(this)
-        val qr = RadioButton(this).apply { text = "QR para que aporten"; id = View.generateViewId(); isChecked = true }
-        val push = RadioButton(this).apply { text = "Al celular de quien aporta"; id = View.generateViewId() }
+        val qr = RadioButton(this).apply { text = "QR en pantalla"; id = View.generateViewId(); isChecked = true }
+        val push = RadioButton(this).apply { text = "Al celular de quien dona"; id = View.generateViewId() }
         tipos.addView(qr); tipos.addView(push); raiz.addView(tipos)
         val telefono = campo("Celular (10 dígitos)", InputType.TYPE_CLASS_PHONE).apply { visibility = View.GONE }
         tipos.setOnCheckedChangeListener { _, id -> telefono.visibility = if (id == push.id) View.VISIBLE else View.GONE }
         // Un uid por intento: si se aprieta dos veces o la red reintenta, el servidor devuelve el mismo cobro.
         val uid = UUID.randomUUID().toString()
-        boton("Generar QR o solicitud") {
-            val centavos = aCentavos(monto.text.toString())
-            if (centavos == null || centavos <= 0) { Toast.makeText(this, "Escribe un monto válido", Toast.LENGTH_SHORT).show(); return@boton }
+        boton("Generar") {
+            val centavos = if (monto.text.isBlank()) 0L else aCentavos(monto.text.toString())
+            if (centavos == null) { Toast.makeText(this, "Escribe un monto válido", Toast.LENGTH_SHORT).show(); return@boton }
             val cuerpo = JSONObject().put("uid", uid).put("tipo", if (push.isChecked) "push" else "qr")
                 .put("monto_centavos", centavos).put("concepto", concepto.text.toString().trim()).put("telefono", telefono.text.toString())
             enFondo({ api.llamar("cobro_crear.php", cuerpo) }) { r -> pantallaCobro(r.getJSONObject("cobro")) }
         }
-        boton("Ver aportaciones") { pantallaLista() }
-        boton("Salir") {
-            enFondo({ runCatching { api.llamar("salir.php", JSONObject()) }; JSONObject() }) { api.token = null; pantallaEntrar() }
-        }
     }
 
-    private fun pantallaCobro(c: JSONObject) {
-        limpiar(pesos.format(c.optLong("monto_centavos") / 100.0))
-        raiz.addView(TextView(this).apply { text = c.optString("concepto") })
-        val img = c.optString("qr_imagen", "")
+    /** QR de Banxico (imagen) o, en modo de prueba, el aviso de que es simulado. */
+    private fun mostrarQR(c: JSONObject) {
+        val img = c.optString("qr_imagen", "").let { if (it == "null") "" else it }
         if (c.optString("tipo") == "qr" && img.isNotEmpty()) {
             val datos = Base64.decode(img.substringAfter("base64,"), Base64.DEFAULT)
             BitmapFactory.decodeByteArray(datos, 0, datos.size)?.let { bmp ->
                 raiz.addView(ImageView(this).apply { setImageBitmap(bmp); adjustViewBounds = true; setBackgroundColor(0xFFFFFFFF.toInt()); setPadding(16, 16, 16, 16) })
             }
         } else if (c.optString("tipo") == "qr") {
-            raiz.addView(TextView(this).apply { text = "QR simulado (modo de prueba, sin dinero real)" })
+            texto("QR simulado (modo de prueba, sin dinero real)")
         } else {
-            raiz.addView(TextView(this).apply { text = "Enviado al celular ••" + c.optString("telefono_ult4") })
-        }
-        val estado = TextView(this).apply { textSize = 18f; setPadding(0, 24, 0, 24) }
-        raiz.addView(estado)
-        fun pintar(e: String) { estado.text = mapOf("pendiente" to "Esperando la aportación", "pagado" to "Aportado", "vencido" to "Venció", "fallido" to "No se pudo generar")[e] ?: e }
-        pintar(c.optString("estado"))
-        boton("Nuevo cobro") { pantallaCobrar() }
-        if (c.optString("estado") == "pendiente") {
-            val uid = c.optString("uid")
-            sondeo = object : Runnable {
-                override fun run() {
-                    enFondo({ api.llamar("cobros.php?uid=$uid") }) { r ->
-                        val e = r.optJSONArray("cobros")?.optJSONObject(0)?.optString("estado") ?: return@enFondo
-                        pintar(e)
-                        if (e == "pendiente") principal.postDelayed(this, 3000)
-                    }
-                }
-            }.also { principal.postDelayed(it, 3000) }
+            texto("Llegó una solicitud de cobro CoDi al celular ••" + c.optString("telefono_ult4") + ". Ábrela en la app del banco y autoriza.")
         }
     }
 
+    /** Pregunta cada 3 s hasta que deje de estar pendiente. */
+    private fun sondear(ruta: String, leer: (JSONObject) -> String?, pintar: (String) -> Unit) {
+        sondeo = object : Runnable {
+            override fun run() {
+                enFondo({ api.llamar(ruta) }) { r ->
+                    val e = leer(r) ?: return@enFondo
+                    pintar(e)
+                    if (e == "pendiente" && sondeo === this) principal.postDelayed(this, 3000)
+                }
+            }
+        }.also { principal.postDelayed(it, 3000) }
+    }
+
+    private fun pantallaCobro(c: JSONObject) {
+        limpiar(if (c.optLong("monto_centavos") > 0) pesos.format(c.optLong("monto_centavos") / 100.0) else "Monto libre", { pantallaCobrar() })
+        texto(c.optString("concepto"))
+        mostrarQR(c)
+        val estado = texto("", 18f)
+        fun pintar(e: String) { estado.text = NOMBRES[e] ?: e }
+        pintar(c.optString("estado"))
+        boton("Otro") { pantallaCobrar() }
+        if (c.optString("estado") == "pendiente") sondear("cobros.php?uid=" + c.optString("uid"), { it.optJSONArray("cobros")?.optJSONObject(0)?.optString("estado") }) { pintar(it) }
+    }
+
     private fun pantallaLista() {
-        limpiar("Aportaciones")
-        val base = BaseLocal(this)
-        boton("Recibir aportación") { pantallaCobrar() }
+        limpiar("Donativos", { pantallaPanel() })
         val caja = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }.also { raiz.addView(it) }
         fun pintar(r: JSONObject) {
             caja.removeAllViews()
-            caja.addView(TextView(this).apply { text = "Recibido: " + pesos.format(r.optLong("cobrado_centavos") / 100.0); textSize = 18f })
+            texto("Recibido: " + pesos.format(r.optLong("cobrado_centavos") / 100.0), 18f, caja)
             val lista = r.optJSONArray("cobros") ?: return
             for (i in 0 until lista.length()) {
                 val c = lista.getJSONObject(i)
-                caja.addView(TextView(this).apply {
-                    text = "${c.optString("concepto")} · ${pesos.format(c.optLong("monto_centavos") / 100.0)} · ${c.optString("estado")}"
-                    setPadding(0, 12, 0, 12)
-                })
+                val m = if (c.optLong("pagado_centavos") > 0) c.optLong("pagado_centavos") else c.optLong("monto_centavos")
+                texto("${c.optString("creado_en").take(10)} · ${if (m > 0) pesos.format(m / 100.0) else "Libre"} · ${NOMBRES[c.optString("estado")] ?: c.optString("estado")}", 15f, caja)
             }
         }
-        enFondo({
-            val r = api.llamar("cobros.php")
-            base.writableDatabase.execSQL("INSERT OR REPLACE INTO sync_estado(clave, valor) VALUES('cobros', ?)", arrayOf(r.toString()))
-            r
-        }) { pintar(it) }
         // Sin red: lo último que se vio.
-        base.readableDatabase.rawQuery("SELECT valor FROM sync_estado WHERE clave = 'cobros'", null).use { cur ->
-            if (cur.moveToFirst()) seguro { pintar(JSONObject(cur.getString(0))) }
-        }
+        guardado("cobros")?.let { pintar(it) }
+        enFondo({ api.llamar("cobros.php") }) { r -> guardar("cobros", r); pintar(r) }
     }
 
     /** "85.50" → 8550. Nunca Double para dinero. */
@@ -186,5 +291,9 @@ class MainActivity : Activity() {
         if (!Regex("""^\d+(\.\d{1,2})?$""").matches(t)) return null
         val partes = t.split(".")
         return partes[0].toLong() * 100 + (partes.getOrNull(1)?.padEnd(2, '0')?.toLong() ?: 0)
+    }
+
+    companion object {
+        val NOMBRES = mapOf("creando" to "Generando…", "pendiente" to "Esperando el pago", "pagado" to "Recibido", "vencido" to "Venció", "fallido" to "No se pudo generar", "cancelado" to "Cancelado")
     }
 }
