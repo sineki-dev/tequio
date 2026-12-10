@@ -42,7 +42,14 @@ class Api(private val ctx: Context) {
             if (codigo == 423) { BaseLocal(ctx).borrarTodoCallado(); token = null }
             if (codigo == 401) token = null
             if (codigo !in 200..299 || !json.optBoolean("ok", false)) {
-                throw Error(codigo, json.optString("error", "No hubo conexión. Intenta otra vez."))
+                val porOmision = when (codigo) {
+                    403 -> "Eso lo hace el dueño."                                   // no se reintenta
+                    409 -> "Otro aparato empezó de cero. Revisa antes de seguir."     // sincronía (aún sin tablas que viajen)
+                    410 -> "El servidor perdió el rastro; se vuelve a subir todo."
+                    426 -> "Hay que actualizar Codi para seguir."                    // freno de emergencia
+                    else -> "No hubo conexión. Intenta otra vez."
+                }
+                throw Error(codigo, json.optString("error", porOmision).ifEmpty { porOmision })
             }
             return json
         } finally {
