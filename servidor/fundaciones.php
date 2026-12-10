@@ -97,7 +97,8 @@ function fundacion_cuota_publica(array $c): array {
     return [
         'id' => (int)$c['id'], 'tipo' => $c['tipo'], 'periodo' => $c['periodo'], 'base_centavos' => (int)$c['base_centavos'],
         'monto_centavos' => (int)$c['monto_centavos'], 'estado' => $c['estado'],
-        'vence_en' => $c['vence_en'] ? $c['vence_en'] . 'Z' : null, 'pagada_en' => $c['pagada_en'] ? $c['pagada_en'] . 'Z' : null,
+        'vence_en' => $c['vence_en'] ? str_replace(' ', 'T', $c['vence_en']) . 'Z' : null,
+        'pagada_en' => $c['pagada_en'] ? str_replace(' ', 'T', $c['pagada_en']) . 'Z' : null,
     ];
 }
 
