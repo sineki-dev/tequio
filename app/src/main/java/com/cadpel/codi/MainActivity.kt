@@ -155,18 +155,20 @@ class MainActivity : Activity() {
     private fun pantallaLista() {
         limpiar("Mis cobros")
         val base = BaseLocal(this)
+        boton("Cobrar") { pantallaCobrar() }
+        val caja = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }.also { raiz.addView(it) }
         fun pintar(r: JSONObject) {
-            raiz.addView(TextView(this).apply { text = "Cobrado: " + pesos.format(r.optLong("cobrado_centavos") / 100.0); textSize = 18f })
+            caja.removeAllViews()
+            caja.addView(TextView(this).apply { text = "Cobrado: " + pesos.format(r.optLong("cobrado_centavos") / 100.0); textSize = 18f })
             val lista = r.optJSONArray("cobros") ?: return
             for (i in 0 until lista.length()) {
                 val c = lista.getJSONObject(i)
-                raiz.addView(TextView(this).apply {
+                caja.addView(TextView(this).apply {
                     text = "${c.optString("concepto")} · ${pesos.format(c.optLong("monto_centavos") / 100.0)} · ${c.optString("estado")}"
                     setPadding(0, 12, 0, 12)
                 })
             }
         }
-        boton("Cobrar") { pantallaCobrar() }
         enFondo({
             val r = api.llamar("cobros.php")
             base.writableDatabase.execSQL("INSERT OR REPLACE INTO sync_estado(clave, valor) VALUES('cobros', ?)", arrayOf(r.toString()))
