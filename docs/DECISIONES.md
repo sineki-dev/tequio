@@ -88,3 +88,6 @@ hasta que no paguen cuota».
 colectivo de la Ley Fintech y requiere autorización de la CNBV), que lo que Pey confirmó por
 correo cubre este uso, y el tratamiento fiscal (aportaciones al founder; cuotas de Codi
 facturadas).
+
+## 10 dic 2026 — Fernando cancela Codi
+«No veo forma fácil de garantizar el proceso, cancela esto.» Sin pagos a cuenta de terceros no hay forma simple de condicionar las recompensas a la meta: las promesas no se cumplen y el depósito en garantía requiere un socio regulado. Se detiene el desarrollo. No se borró nada: el código, el servidor y el canal de DeviceBridge quedan como están hasta que Fernando diga qué apagar.
