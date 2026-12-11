@@ -150,3 +150,14 @@ los fondos oficiales.»
   proyecto; el administrador puede sacar uno con motivo.
 - Pendiente: usar el nombre o logo de terceros (marca registrada) sólo con su permiso; en
   desastres, revisar con abogado los avisos que exige Profeco/SAT sobre colectas.
+
+## 11 dic 2026 — Fernando: portada más bonita, mapa y fundaciones de ejemplo
+«La página está bien culera: ponle un mapa y simula fundaciones inventadas. ¿La app es para la
+fundación o para la persona? La persona debería poder hacer una donación simple sin tener app.»
+- Portada nueva con mapa de México y tarjetas por causa. Se dona **sin app y sin registro**
+  desde la web: QR en computadora, solicitud al celular en teléfono; se confirma en la app del
+  banco. La portada lo dice en tres pasos.
+- Decidido por la sesión (ajustable por Fernando): las fundaciones inventadas llevan
+  `ejemplo = 1`, insignia «Ejemplo» y aviso de ficticia; sólo se ven con Pey en simulado, nunca
+  reciben con dinero real ni generan comisión. El mapa usa mosaicos de OpenStreetMap.
+- Abierto, para Fernando: a quién va la app Android (hoy sirve a los dos).

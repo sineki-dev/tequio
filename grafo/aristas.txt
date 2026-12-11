@@ -19,11 +19,13 @@ fun.cuotas|req|fun.perfil,cob.qr
 cob.aviso|ali|fun.cuotas
 fun.revision|req|fun.cuotas
 fun.directorio|req|fun.revision
+fun.mapa|req|fun.directorio
+fun.ejemplos|req|fun.directorio,fun.revision,cob.simulador
 fun.donar|req|fun.directorio,cob.qr,cob.push
 fun.donar|ali|cob.lista
 fun.avisos|req|fun.revision,fun.cuotas
 fun.recibos|req|fun.donar
-mod.fundacion|inc|fun.perfil,fun.cuotas,fun.revision,fun.directorio,fun.donar
+mod.fundacion|inc|fun.perfil,fun.cuotas,fun.revision,fun.directorio,fun.donar,fun.mapa,fun.ejemplos
 pro.proyectos|req|fun.revision
 fun.donar|ali|pro.proyectos
 pro.evidencias|req|fun.perfil

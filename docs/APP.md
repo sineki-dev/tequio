@@ -109,7 +109,17 @@ se prende en el servidor: `php servidor/admin.php correo` (como `codi`).
 ### Directorio y donar — `fun.directorio` · `fun.donar`
 - `directorio` (pública, 120/min por IP): aprobadas y pausadas, filtro por causa y texto; con
   `?slug=` una sola. Nunca CLABE, correo ni montos. `puede_donar` = aprobada y, con dinero real,
-  CLABE activa.
+  CLABE activa. Da también `lat`, `lng` (punto propio o nulo) y `ejemplo`.
+- **Mapa** (`fun.mapa`, web): en la portada, un punto por fundación con el color de su causa;
+  al tocarlo, nombre y «Ver y donar». Sin punto propio va al centro de su estado (`estado_mx`).
+  Leaflet 1.9.4 vive en `web/vendor/leaflet`; los mosaicos vienen de tile.openstreetmap.org (el
+  visitante les pide las imágenes; en oscuro se invierten por CSS). La fundación aún no puede
+  poner su punto: hoy sólo las de ejemplo lo traen (migración 010).
+- **Fundaciones de ejemplo** (`fun.ejemplos`): 12 ficticias en 12 estados, con proyectos y
+  donativos simulados, sembradas por `pruebas/ejemplos.py` a través de la API real (se vuelve a
+  correr para rehacerlas; con `quitar` sólo se borran). `ejemplo = 1`: salen con insignia
+  «Ejemplo» y aviso en su ficha, **sólo con Pey en simulado**, nunca pueden recibir con dinero
+  real y no generan comisión.
 - `donar` (pública; POST 20 cada 10 min por IP y Origin propio; GET 300/min): QR (monto fijo o
   libre) o solicitud al celular (mínimo $1) a la CLABE de la fundación. Idempotente por uid; un
   uid de cuota no se puede leer por aquí. GET `?slug&uid` da sólo el estado para que la página
@@ -186,15 +196,18 @@ pendientes. Así se prueba el camino completo sin dinero.
 
 # 5. Web (`web/`)
 
-Una sola página con rutas: `/` directorio (búsqueda y causa), `/f/<slug>` página de la fundación
-con donar ($100, $200, $500 u otro; QR o celular; se entera sola cuando llega), sus proyectos con
+Una sola página con rutas: `/` portada (cómo donar sin app ni registro en tres pasos, campañas,
+búsqueda y causa, mapa y tarjetas por causa con «Deducible» y «Ejemplo»; pie con «¿Eres
+fundación?»), `/f/<slug>` página de la fundación
+con donar ($100, $200, $500 u otro; QR o celular —en un teléfono propone el celular, porque no
+puedes escanear tu propia pantalla—; se entera sola cuando llega), sus proyectos con
 barra de avance y su rendición de cuentas; `/f/<slug>/<proyecto>` el proyecto con su donar, sus
 evidencias y declaraciones; `/entrar` (precio
 visible antes de registrarse, entrar y registrar) y `/panel`: Mi fundación (pasos, estado y
 motivo, datos, pagar inscripción y comisiones con su QR), Donativos (recibido hoy y 30 días,
 filtros, CSV; en simulado, botón para simular), Proyectos y evidencias (abrir y cerrar
 proyectos, subir fotos, PDF o videos, retirar con motivo, firmar la declaración), Cobrar en persona, Mi CLABE y Revisar (sólo
-administradores). Probada en claro, oscuro y 375 px (10 dic 2026).
+administradores). Probada en claro, oscuro y 375 px (portada nueva y mapa: 11 dic 2026).
 
 # 6. App Android (`app/`)
 

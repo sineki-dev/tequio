@@ -55,6 +55,9 @@ reportes con filtros y CSV · comprobantes después · notas por renglón · voc
 | Documentos para revisar (acta constitutiva, constancia de donataria, estado de cuenta con la CLABE) y verificación de identidad del representante | L | No | M |
 | Comprobante para donantes con la clave de rastreo (CEP) para pedir su recibo deducible (`fun.recibos`) | M | No | S |
 | Página de la fundación con foto o logo | M | No | S |
+| La fundación pone su punto en el mapa (ciudad, nunca domicilio) desde su panel (`fun.mapa`) | M | No | S |
+| Proveedor de mosaicos del mapa para tráfico real (la política de tile.openstreetmap.org no es para uso intenso) | M | Sí | S |
+| Antes de lanzar: `pruebas/ejemplos.py … quitar` (las de ejemplo ya se esconden solas en producción) | L | No | S |
 | Copia de `/srv/codi/archivos` fuera de fulldi (hoy: tar diario 7 días en el mismo servidor) | L | No | S |
 | Aviso a donantes de un proyecto cuando la fundación publica evidencias o declara (con su permiso) | M | No | M |
 | Reportar una evidencia sospechosa (el público avisa a Codi) | M | No | S |
