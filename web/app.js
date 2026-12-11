@@ -97,11 +97,9 @@
   }
   const mapa = { m: null, capa: null, fondo: null, puntos: {} };
   function fondoMapa() {
-    if (!mapa.m) return;
-    const oscuro = matchMedia('(prefers-color-scheme: dark)').matches;
-    if (mapa.fondo) mapa.fondo.remove();
-    mapa.fondo = L.tileLayer(`https://{s}.basemaps.cartocdn.com/${oscuro ? 'dark_all' : 'rastertiles/voyager'}/{z}/{x}/{y}{r}.png`, {
-      subdomains: 'abcd', maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · © <a href="https://carto.com/attributions">CARTO</a>' }).addTo(mapa.m);
+    // Mosaicos de OpenStreetMap (en oscuro se invierten por CSS). Para mucho tráfico hará falta un proveedor propio.
+    mapa.fondo = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(mapa.m);
   }
   function pintarMapa(lista) {
     const caja = $('#d-mapa');
@@ -109,7 +107,6 @@
     if (!mapa.m) {
       mapa.m = L.map(caja, { scrollWheelZoom: false, zoomSnap: 0.5 }).setView([23.6, -102.5], 4.5);
       fondoMapa();
-      matchMedia('(prefers-color-scheme: dark)').addEventListener('change', fondoMapa);
       mapa.capa = L.layerGroup().addTo(mapa.m);
     }
     mapa.capa.clearLayers(); mapa.puntos = {};

@@ -91,7 +91,7 @@ body { display:flex; flex-direction:column; min-height:100vh; } main { flex:1; w
 .leaflet-popup-content-wrapper, .leaflet-popup-tip { background:var(--tarjeta); color:var(--texto); }
 .leaflet-container a.leaflet-popup-close-button { color:var(--suave); }
 .leaflet-control-attribution { font-size:.7rem; }
-@media (prefers-color-scheme: dark) { .leaflet-control-attribution { background:rgba(24,32,28,.85) !important; color:var(--suave); } .leaflet-control-zoom a { background:var(--tarjeta); color:var(--texto); border-color:var(--borde); } }
+@media (prefers-color-scheme: dark) { .leaflet-tile-pane { filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.6); } .leaflet-control-attribution { background:rgba(24,32,28,.85) !important; color:var(--suave); } .leaflet-control-zoom a { background:var(--tarjeta); color:var(--texto); border-color:var(--borde); } }
 .pop { display:flex; flex-direction:column; gap:.3rem; min-width:11rem; } .pop b { font-size:1rem; }
 .pop a.boton-falso, .pop a.boton-falso:visited { color:var(--marca-t); text-decoration:none; margin-top:.25rem; }
 a.fundacion { position:relative; overflow:hidden; padding-top:1.25rem; transition:transform .12s ease, box-shadow .12s ease, border-color .12s; }
