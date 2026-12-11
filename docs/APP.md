@@ -1,4 +1,4 @@
-# Codi, función por función (al día con la 0.5, versionCode 5 · 10 dic 2026)
+# Codi, función por función (al día con la 0.6, versionCode 6 · 11 dic 2026)
 
 **Qué es**: la referencia exacta de lo que la app hace **hoy**. Si algo no está aquí, la app no
 lo hace. Lo que falta: `FALTANTES.md`; lo que no se hará ahora: `IDEAS.md`.
@@ -133,6 +133,15 @@ deber la rendición de un proyecto cerrado hace más de 60 días con donativos. 
 `proyecto_id` y va a la CLABE de la fundación. Avance = donativos confirmados ÷ meta (informativo).
 Página pública `/f/<fundación>/<proyecto>`. Un administrador puede ocultarlo con motivo.
 
+### Fotos de portada — `pro.portadas`
+Una foto de la fundación y una por proyecto (migración 011). `portada_subir` (permiso `proyectos`,
+Origin propio): la web la achica a ≤ 1600 px y < 240 KB (nginx deja 256 KB fuera de evidencias) y
+el servidor la vuelve a codificar como JPG sin metadatos en `ARCHIVOS_DIR/<cuenta>/p….jpg`; la
+anterior se borra (es adorno, no evidencia). `portada` (pública, 600/min) la entrega sólo si la
+fundación está publicada y el proyecto no está oculto. La API da `portada` (URL que cambia con la
+foto) en fundación y proyecto, y `directorio` sin filtros da `proyectos`: hasta 12 activos de
+fundaciones aprobadas, primero los más cerca de su meta sin alcanzarla.
+
 ### Evidencias — `pro.evidencias`
 - `evidencia_subir` (POST con el archivo como cuerpo; datos en la dirección): foto JPG/PNG/WebP
   (se vuelve a codificar a lo más 2000 px por lado: se van los metadatos, como la ubicación) o
@@ -196,8 +205,9 @@ pendientes. Así se prueba el camino completo sin dinero.
 
 # 5. Web (`web/`)
 
-Una sola página con rutas: `/` portada (cómo donar sin app ni registro en tres pasos, campañas,
-búsqueda y causa, mapa y tarjetas por causa con «Deducible» y «Ejemplo»; pie con «¿Eres
+Una sola página con rutas: `/` portada (cómo donar sin app ni registro en tres pasos con foto,
+campañas, «Proyectos con meta» estilo fondeo —foto, recibido de la meta, porcentaje, lo que
+falta—, búsqueda y causa, mapa y tarjetas por causa con «Deducible» y «Ejemplo»; pie con «¿Eres
 fundación?»), `/f/<slug>` página de la fundación
 con donar ($100, $200, $500 u otro; QR o celular —en un teléfono propone el celular, porque no
 puedes escanear tu propia pantalla—; se entera sola cuando llega), sus proyectos con
@@ -207,19 +217,21 @@ visible antes de registrarse, entrar y registrar) y `/panel`: Mi fundación (pas
 motivo, datos, pagar inscripción y comisiones con su QR), Donativos (recibido hoy y 30 días,
 filtros, CSV; en simulado, botón para simular), Proyectos y evidencias (abrir y cerrar
 proyectos, subir fotos, PDF o videos, retirar con motivo, firmar la declaración), Cobrar en persona, Mi CLABE y Revisar (sólo
-administradores). Probada en claro, oscuro y 375 px (portada nueva y mapa: 11 dic 2026).
+administradores). Paleta violeta (#5b3fd1) con acento rosa en el avance. La ficha y el proyecto llevan su foto
+arriba; el panel sube la de la fundación (Mi fundación) y la de cada proyecto. Probada en claro,
+oscuro y 375 px (11 dic 2026); el control de subir portada del panel se probó por la API, no a mano.
 
 # 6. App Android (`app/`)
 
-Nativa, sin librerías: abre en el directorio (sin cuenta; el último se guarda para verse sin
-red), búsqueda, ficha de la fundación con sus proyectos (avance) y rendición de cuentas
-(los archivos y videos se abren en el navegador), página del proyecto, y donar (al celular por omisión, o QR) con seguimiento
-hasta recibido. «Soy fundación»: entrar (el registro y los pagos a Codi se hacen en la web), su
-estado y adeudos, donativos recibidos (guardados sin red) y cobrar en persona. Atrás del sistema
-regresa a la pantalla anterior. Paracaídas, `BaseLocal` y `aplicarOp` de la plantilla. Se compila en fulldi
-(`despliegue/compilar-app.sh`) y se instala desde DeviceBridge, proyecto `codi` (0.5, versionCode 5,
-firmada con la llave de depuración estable de `/srv/codi/.android`). **Compilada pero aún no
-probada en un teléfono.** Aún no pide `estado` (freno y novedades) ni sincroniza `clientes`.
+**Sólo para la fundación** (DECISIONES 11 dic 2026): quien dona lo hace en la web, sin app. Nativa,
+sin librerías. Abre en «Codi para fundaciones» (entrar; ligas a registrarse en la web y, para quien
+quiera donar, al directorio web) o, con sesión, en el panel: su estado y adeudos, donativos
+recibidos (guardados sin red), cobrar en persona (QR o al celular), su página pública y pagos a
+Codi en la web. Atrás del sistema regresa a la pantalla anterior o sale. Paracaídas, `BaseLocal` y
+`aplicarOp` de la plantilla. Se compila en fulldi (`despliegue/compilar-app.sh`) y se instala desde
+DeviceBridge, proyecto `codi` (0.6, versionCode 6, firmada con la llave de depuración estable de
+`/srv/codi/.android`). **Compilada pero aún no probada en un teléfono.** Aún no pide `estado`
+(freno y novedades) ni sincroniza `clientes`.
 
 # 7. Rutas del servidor
 

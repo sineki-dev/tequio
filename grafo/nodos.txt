@@ -34,6 +34,7 @@ pro|rama|hecho|Proyectos y rendición|Proyectos con meta y rendición de cuentas
 pro.proyectos|fn|hecho|Proyectos con meta|Meta informativa; el donativo va directo a la CLABE de la fundación
 pro.evidencias|fn|hecho|Evidencias públicas|Fotos sin metadatos, videos enlazados, facturas y recibos en PDF; se retiran con motivo, no se borran
 pro.declaracion|fn|hecho|Declaración bajo protesta|Firma con lo recibido, lo ejercido y la huella de las evidencias vigentes
+pro.portadas|fn|hecho|Fotos de portada|Foto de la fundación y de cada proyecto (sin metadatos, reemplazable); proyectos con meta en la portada del directorio
 pro.reportar|fn|idea|Reportar evidencia|El público avisa a Codi de una evidencia sospechosa
 mod.proyectos|mod|hecho|Proyectos|Proyectos, evidencias y declaración
 cam|rama|hecho|Campañas especiales|Emergencias y eventos que agrupan proyectos verificados

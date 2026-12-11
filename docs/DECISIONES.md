@@ -160,4 +160,17 @@ fundación o para la persona? La persona debería poder hacer una donación simp
 - Decidido por la sesión (ajustable por Fernando): las fundaciones inventadas llevan
   `ejemplo = 1`, insignia «Ejemplo» y aviso de ficticia; sólo se ven con Pey en simulado, nunca
   reciben con dinero real ni generan comisión. El mapa usa mosaicos de OpenStreetMap.
-- Abierto, para Fernando: a quién va la app Android (hoy sirve a los dos).
+- **La app Android es sólo para fundaciones** (Fernando: «Sí, sólo fundaciones»). App 0.6: se
+  quitan directorio, campañas y donar; quien dona usa la web.
+
+## 11 dic 2026 — Fernando: colores nuevos, proyectos tipo fondeo y fotos
+«Mejora la web, cambia los colores; funciona con cuentas fijas (el registro normal) pero también
+como si las fundaciones crearan proyectos de fondeadora, proyectos especiales con metas; pon fotos
+con Seedream de fal, 6 imágenes por cada imagen que mandes hacer, para ahorrar.»
+- Se queda la cuenta fija de la fundación (donativo general) y sus proyectos con meta pasan al
+  frente de la portada como fondeo: foto, recibido de la meta, porcentaje y lo que falta. Sigue sin
+  «todo o nada»: el donativo llega directo y la fundación se queda con lo que junte.
+- Fotos de portada para fundación y proyecto (la sube la fundación; reemplazable). Paleta violeta
+  con acento rosa.
+- Fotos de ejemplo: Seedream 5.5 en fal, hojas de 6 viñetas ($0.0405 cada una, 5 hojas ≈ $0.20),
+  con la llave `fal:tadan` que Fernando autorizó para esto el 11 dic 2026.

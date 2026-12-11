@@ -36,7 +36,7 @@ reportes con filtros y CSV · comprobantes después · notas por renglón · voc
 | Aviso de privacidad y términos (datos financieros = delicados; LFPDPPP 2025) aprobados por Fernando y aceptados al registrarse | L | No | M |
 | Opinión legal: que orquestar donativos CoDi sin custodia y cobrar 1% aparte no requiere autorización (Ley Fintech, LFPIORPI y la reforma de agregadores), y que Pey cubre este uso | L | — | — |
 | Recuperar contraseña y verificar el correo | L | No | M |
-| Probar la app 0.3 en un teléfono real (directorio, donar, entrar, cobrar en persona) y decidir la llave de firma de producción | L | No | S |
+| Probar la app 0.6 en un teléfono real (entrar, donativos, cobrar en persona) y decidir la llave de firma de producción | L | No | S |
 | La app pide `estado` al abrir (freno de versión, novedades) y `tiene()` por módulo | L | Parcial | S |
 | Copia de la base fuera de fulldi y alerta si la poda o el respaldo no corren (T25, T28) | L | No | S |
 | Pagos en revisión: aceptar, devolver o corregir con motivo (`cob.revision`) | M | No | M |
@@ -54,7 +54,6 @@ reportes con filtros y CSV · comprobantes después · notas por renglón · voc
 | Fernando como administrador: crear su cuenta y `php servidor/admin.php <correo>` | L | Sí | S |
 | Documentos para revisar (acta constitutiva, constancia de donataria, estado de cuenta con la CLABE) y verificación de identidad del representante | L | No | M |
 | Comprobante para donantes con la clave de rastreo (CEP) para pedir su recibo deducible (`fun.recibos`) | M | No | S |
-| Página de la fundación con foto o logo | M | No | S |
 | La fundación pone su punto en el mapa (ciudad, nunca domicilio) desde su panel (`fun.mapa`) | M | No | S |
 | Proveedor de mosaicos del mapa para tráfico real (la política de tile.openstreetmap.org no es para uso intenso) | M | Sí | S |
 | Antes de lanzar: `pruebas/ejemplos.py … quitar` (las de ejemplo ya se esconden solas en producción) | L | No | S |
