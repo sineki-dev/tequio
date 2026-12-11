@@ -7,7 +7,7 @@
 <title>Codi · donativos directos a fundaciones con CoDi</title>
 <meta name="description" content="Directorio de fundaciones verificadas. Dona con CoDi: el donativo va directo de tu banco a la cuenta de la fundación.">
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css?v=1.9.4">
-<link rel="stylesheet" href="/estilo.css?v=10">
+<link rel="stylesheet" href="/estilo.css?v=11">
 </head>
 <body>
 <header class="barra">
@@ -24,6 +24,7 @@
   <!-- Directorio público -->
   <section id="v-directorio" hidden>
     <div class="heroe">
+      <div class="heroe-texto">
       <p class="sobretitulo">Donativos directos con CoDi</p>
       <h1>Ayuda a una fundación verificada en dos minutos</h1>
       <p class="entrada">Sin descargar nada y sin registrarte. Pagas desde la app de tu banco y el donativo llega íntegro a la cuenta de la fundación: Codi no toca tu dinero.</p>
@@ -32,8 +33,15 @@
         <li><b>2</b><span>Escanea el QR o pide la solicitud a tu celular</span></li>
         <li><b>3</b><span>Confirma en la app de tu banco. Listo</span></li>
       </ol>
+      </div>
+      <img class="heroe-foto" src="/img/heroe.jpg" alt="Voluntarias y voluntarios con despensas en una calle de barrio" width="1600" height="900">
     </div>
     <div id="d-campanas"></div>
+    <section id="d-proy-sec" hidden>
+      <h2 class="titulo-seccion">Proyectos con meta</h2>
+      <p class="suave">Cada fundación abre proyectos concretos con su meta. Lo que donas llega directo a su cuenta y después ves las fotos, facturas y su declaración de cómo lo usó.</p>
+      <div id="d-proyectos" class="rejilla proyectos"></div>
+    </section>
     <h2 class="titulo-seccion">Fundaciones cerca de ti</h2>
     <form id="f-buscar" class="filtros" role="search">
       <input name="q" type="search" placeholder="Busca por nombre o ciudad" aria-label="Buscar fundación">
@@ -69,6 +77,7 @@
   <!-- Página pública de una fundación -->
   <section id="v-fundacion" hidden>
     <p><a href="/" class="volver" id="fp-volver">← Todas las fundaciones</a></p>
+    <img id="fp-foto" class="foto-portada" alt="" hidden>
     <article class="tarjeta" id="fp-proyecto" hidden>
       <p class="suave chico">Proyecto de <a id="pp-fund"></a></p>
       <p id="pp-campana" hidden><a class="etiq-campana"></a></p>
@@ -164,6 +173,11 @@
         <ol class="pasos" id="ef-pasos"></ol>
         <div id="ef-acciones" class="fila"></div>
         <p id="ef-liga" hidden>Tu página: <a target="_blank"></a></p>
+      </div>
+      <div class="tarjeta" id="ef-portada" hidden>
+        <h2>Foto de portada</h2>
+        <p class="suave chico">Sale en el directorio y arriba de tu página. Usa una foto horizontal de tu trabajo; no subas caras de niñas o niños sin permiso de sus papás.</p>
+        <div id="ef-portada-control"></div>
       </div>
       <div id="cuota-viva" class="tarjeta" hidden>
         <h2 id="qv-titulo"></h2>
@@ -291,6 +305,6 @@
   <p><a href="/entrar">¿Eres fundación? Recibe donativos con Codi</a></p>
 </footer>
 <script src="/vendor/leaflet/leaflet.js?v=1.9.4"></script>
-<script src="/app.js?v=9"></script>
+<script src="/app.js?v=10"></script>
 </body>
 </html>

@@ -75,6 +75,7 @@ function fundacion_publica(PDO $db, array $f): array {
         'ciudad' => $f['ciudad'], 'estado_mx' => $f['estado_mx'], 'sitio' => $f['sitio'],
         'donataria_sat' => (bool)$f['donataria_sat'], 'puede_donar' => fundacion_puede_donar($db, $f),
         'ejemplo' => (int)($f['ejemplo'] ?? 0) === 1,
+        'portada' => function_exists('portada_url') ? portada_url((string)$f['slug'], null, $f['portada'] ?? null) : null,
         'lat' => isset($f['lat']) ? (float)$f['lat'] : null, 'lng' => isset($f['lng']) ? (float)$f['lng'] : null,
     ];
 }

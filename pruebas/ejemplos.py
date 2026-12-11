@@ -22,6 +22,17 @@ import uuid
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'https://codi.fulldi.com'
 QUITAR = len(sys.argv) > 2 and sys.argv[2] == 'quitar'
 DOMINIO = '@ejemplo.codi.test'
+FOTOS = '/srv/codi/dev/pruebas/ejemplos-fotos'   # generadas con Seedream 5.5 (fal), 1280x720
+# Portada de cada fundación y de cada proyecto (por título), de FOTOS.
+FOTO_FUNDACION = {'Comedor Manos Abiertas': 'comedor', 'Semillas de Lectura': 'biblioteca', 'Refugio Huellitas del Norte': 'refugio',
+                  'Clínica Corazón Serrano': 'clinica', 'Manglares Vivos': 'manglar', 'Orquesta Infantil Barrio Alto': 'orquesta',
+                  'Brigada Costera de Auxilio': 'brigada', 'Casa Nido para la Niñez': 'guarderia', 'Voces por la Inclusión': 'inclusion',
+                  'Agua para la Sierra': 'agua', 'Banco de Alimentos Bajío Solidario': 'banco-alimentos', 'Tortugas del Pacífico': 'tortuga'}
+FOTO_PROYECTO = {'Estufa industrial nueva': 'estufa', 'Biblioteca en Dzityá': 'biblioteca-nueva', 'Libros en maya': 'libros',
+                 'Jornada de esterilización': 'esterilizacion', 'Llantas y servicio de la unidad móvil': 'unidad-movil',
+                 'Vivero de 5,000 plántulas': 'vivero', 'Diez violines para el nuevo grupo': 'violin', 'Kits de emergencia para 200 familias': 'kits',
+                 'Cocina nueva para la guardería': 'cocina', 'Intérprete de lengua de señas': 'interprete', 'Cisternas para tres escuelas': 'cisternas',
+                 'Talleres de mantenimiento': 'talleres', 'Cámara de refrigeración': 'refrigeracion', 'Corral de incubación 2027': 'corral'}
 random.seed(20261211)
 
 
@@ -66,6 +77,18 @@ class Cliente:
                 return json.loads(r.read() or b'{}')
         except urllib.error.HTTPError as e:
             return json.loads(e.read() or b'{}') | {'_http': e.code}
+
+    def foto(self, archivo, proyecto=''):
+        """Sube una portada (cuerpo = la foto)."""
+        with open(f'{FOTOS}/{archivo}.jpg', 'rb') as fh:
+            datos = fh.read()
+        h = {'Origin': BASE, 'Content-Type': 'image/jpeg', 'X-CSRF': self.csrf}
+        req = urllib.request.Request(BASE + '/api/portada_subir.php' + (f'?proyecto={proyecto}' if proyecto else ''), data=datos, headers=h, method='POST')
+        try:
+            with self.op.open(req, timeout=60) as r:
+                return json.loads(r.read() or b'{}')
+        except urllib.error.HTTPError as e:
+            return {'_http': e.code, 'error': e.read()[:200]}
 
     def alta(self, nombre):
         correo = f'{nombre}-{secrets.token_hex(4)}{DOMINIO}'
@@ -155,6 +178,9 @@ def main():
         f('cuota_pagar.php', {'uid': ui, 'inscripcion': True})
         f('simular_pago.php', {'uid': ui})
         r = admin('admin_fundaciones.php', {'slug': slug, 'accion': 'aprobar', 'donataria_sat': True})
+        if nombre in FOTO_FUNDACION:
+            r = f.foto(FOTO_FUNDACION[nombre])
+            if 'portada' not in r: print('   portada falló:', r)
         sql(f"UPDATE cdi_fundaciones SET ejemplo = 1, lat = {lat:.5f}, lng = {lng:.5f} WHERE slug = '{slug}'")
         donar = lambda monto, proyecto='': (lambda u: (publico('donar.php', {'slug': slug, 'proyecto': proyecto, 'uid': u, 'tipo': 'qr', 'monto_centavos': monto}),
                                                        f('simular_pago.php', {'uid': u})))(str(uuid.uuid4()))
@@ -163,6 +189,9 @@ def main():
         for titulo, pdesc, meta, avance in proyectos:
             r = f('proyectos.php', {'accion': 'crear', 'uid': str(uuid.uuid4()), 'titulo': titulo, 'descripcion': pdesc, 'meta_centavos': meta * 100})
             ps = next(p['slug'] for p in r['proyectos'] if p['titulo'] == titulo)
+            if titulo in FOTO_PROYECTO:
+                rf = f.foto(FOTO_PROYECTO[titulo], ps)
+                if 'portada' not in rf: print('   portada falló:', rf)
             falta = int(meta * 100 * avance)
             while falta > 0:
                 sql("DELETE FROM cdi_limites WHERE clave LIKE 'donar:%'")

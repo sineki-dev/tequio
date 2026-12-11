@@ -49,4 +49,6 @@ $lista = array_map(static function (array $f) use ($db): array {
     $r['descripcion'] = mb_substr($r['descripcion'], 0, 220);
     return $r;
 }, $q->fetchAll());
-responder(['fundaciones' => $lista, 'causas' => CAUSAS, 'pey_modo' => pey_modo()]);
+// Proyectos con meta para la portada: sólo sin filtros (la búsqueda es de fundaciones).
+$destacados = ($texto === '' && $causa === '') ? proyectos_destacados($db) : [];
+responder(['fundaciones' => $lista, 'causas' => CAUSAS, 'proyectos' => $destacados, 'pey_modo' => pey_modo()]);

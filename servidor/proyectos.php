@@ -132,6 +132,7 @@ function proyecto_publico(PDO $db, array $fund, array $pr, bool $detalle = false
         'rendicion_pendiente' => !$abierto && $recibido > 0 && $decl === 0,
         'creado_en' => str_replace(' ', 'T', $pr['creado_en']) . 'Z',
         'campana' => null,
+        'portada' => portada_url((string)$fund['slug'], (string)$pr['slug'], $pr['portada'] ?? null),
     ];
     if (!empty($pr['campana_id'])) {
         $q = $db->prepare("SELECT slug, titulo, tipo FROM {$p}_campanas WHERE id = ? AND estado <> 'oculta'");
@@ -219,4 +220,59 @@ function evidencia_guardar_archivo(int $cuentaId, string $datos): array {
     $nombre = bin2hex(random_bytes(16)) . '.' . $ext;
     if (file_put_contents($dir . '/' . $nombre, $salida, LOCK_EX) !== strlen($salida)) { error_log('evidencia: no pude escribir'); responder_error('No se pudo guardar. Intenta más tarde.', 500); }
     return [$nombre, $mime, strlen($salida), hash('sha256', $salida)];
+}
+
+// ---------- Portadas (foto de la fundación y de cada proyecto) ----------
+
+const PORTADA_LADO_MAX = 1600;   // px; la web la achica antes de subirla (nginx: 256 KB)
+
+/** Guarda una foto de portada sin metadatos (se vuelve a codificar como JPG). Devuelve el nombre. */
+function portada_guardar(int $cuentaId, string $datos): string {
+    if ($datos === '') responder_error('Falta la foto.', 400);
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->buffer($datos) ?: '';
+    if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true)) responder_error('Sube una foto JPG, PNG o WebP.', 400);
+    $info = @getimagesizefromstring($datos);
+    if (!$info || $info[0] < 200 || $info[1] < 120) responder_error('La foto es muy chica; usa una de al menos 800 px de ancho.', 400);
+    if ($info[0] * $info[1] > FOTO_PIXELES_MAX) responder_error('La foto es demasiado grande.', 413);
+    $img = @imagecreatefromstring($datos);
+    if (!$img) responder_error('La foto no es válida.', 400);
+    $w = imagesx($img); $h = imagesy($img);
+    $f = min(1, PORTADA_LADO_MAX / max($w, $h));
+    if ($f < 1) { $n = imagescale($img, (int)round($w * $f), (int)round($h * $f), IMG_BICUBIC); imagedestroy($img); $img = $n; }
+    ob_start(); imagejpeg($img, null, 82); $salida = (string)ob_get_clean(); imagedestroy($img);
+    $dir = archivos_dir() . '/' . $cuentaId;
+    if (!is_dir($dir) && !mkdir($dir, 0750, true) && !is_dir($dir)) { error_log('portada: no pude crear ' . $dir); responder_error('No se pudo guardar. Intenta más tarde.', 500); }
+    $nombre = 'p' . bin2hex(random_bytes(15)) . '.jpg';
+    if (file_put_contents($dir . '/' . $nombre, $salida, LOCK_EX) !== strlen($salida)) { error_log('portada: no pude escribir'); responder_error('No se pudo guardar. Intenta más tarde.', 500); }
+    return $nombre;
+}
+
+/** Borra del disco una portada reemplazada (sólo nombres de portada; nunca una evidencia). */
+function portada_borrar(int $cuentaId, ?string $nombre): void {
+    if ($nombre !== null && preg_match('/^p[0-9a-f]{30}\.jpg$/', $nombre) === 1) @unlink(archivos_dir() . '/' . $cuentaId . '/' . $nombre);
+}
+
+/** URL pública de la portada (cambia cuando cambia la foto) o null. */
+function portada_url(string $fundSlug, ?string $proySlug, ?string $nombre): ?string {
+    if ($nombre === null || $nombre === '') return null;
+    return '/api/portada.php?f=' . rawurlencode($fundSlug) . ($proySlug !== null ? '&p=' . rawurlencode($proySlug) : '') . '&v=' . substr($nombre, 1, 8);
+}
+
+/** Proyectos activos de todas las fundaciones publicadas, para la portada («proyectos con meta»). */
+function proyectos_destacados(PDO $db, int $max = 12): array {
+    $p = prefijo();
+    $ejemplos = pey_modo() === 'simulado' ? '' : ' AND f.ejemplo = 0';
+    $q = $db->query("SELECT pr.*, f.slug AS f_slug FROM {$p}_proyectos pr JOIN {$p}_fundaciones f ON f.cuenta_id = pr.cuenta_id
+                      WHERE pr.estado = 'activo' AND (pr.cierra_en IS NULL OR pr.cierra_en >= UTC_DATE()) AND f.estado = 'aprobada'{$ejemplos}
+                      ORDER BY pr.id DESC LIMIT " . (int)$max);
+    $r = [];
+    foreach ($q->fetchAll() as $pr) {
+        $f = fundacion_por_slug($db, (string)$pr['f_slug']);
+        if (!$f) continue;
+        $r[] = proyecto_publico($db, $f, $pr) + ['fundacion' => ['slug' => $f['slug'], 'nombre' => $f['nombre'], 'ciudad' => $f['ciudad'],
+                                                                 'estado_mx' => $f['estado_mx'], 'ejemplo' => (int)$f['ejemplo'] === 1, 'causa' => $f['causa']]];
+    }
+    // Primero los que van más cerca de su meta sin haberla alcanzado: es donde un donativo empuja más.
+    usort($r, static fn($a, $b) => ($a['avance'] >= 100) <=> ($b['avance'] >= 100) ?: $b['avance'] <=> $a['avance']);
+    return $r;
 }

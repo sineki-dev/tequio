@@ -133,6 +133,59 @@
     const m = mapa.puntos[slug]; if (!m) return;
     m.setStyle({ radius: si ? 13 : 9, weight: si ? 3 : 2 }); if (si) m.bringToFront();
   }
+  // Tarjeta de proyecto estilo fondeo: foto, fundación, meta y avance.
+  function tarjetaProyecto(pr, fu) {
+    const color = COLORES[fu.causa] || 'var(--marca)';
+    const foto = pr.portada || fu.portada;
+    const cab = foto ? el('img', { className: 'foto', src: foto, alt: '', loading: 'lazy' }) : el('div', { className: 'foto sin-foto' });
+    const restante = pr.meta_centavos - pr.recibido_centavos;
+    const a = el('a', { href: `/f/${fu.slug}/${pr.slug}`, className: 'tarjeta proyecto' }, cab,
+      el('div', { className: 'cuerpo' },
+        el('span', { className: 'suave chico', textContent: fu.nombre + (fu.ciudad ? ' · ' + fu.ciudad : '') }),
+        el('h3', { textContent: pr.titulo }),
+        el('div', { className: 'avance grande' }, el('span')),
+        el('div', { className: 'cifras' },
+          el('span', {}, el('b', { textContent: pesos(pr.recibido_centavos).replace(/\.00$/, '') }), el('small', { textContent: ' de ' + pesos(pr.meta_centavos).replace(/\.00$/, '') })),
+          el('b', { className: 'porcentaje', textContent: pr.avance + '%' })),
+        el('span', { className: 'suave chico', textContent: `${pr.donativos} donativo(s)` + (pr.avance >= 100 ? ' · ¡Meta alcanzada!' : restante > 0 ? ` · faltan ${pesos(restante).replace(/\.00$/, '')}` : '') }),
+        el('span', { className: 'pie-tarjeta' }, el('span', { className: 'marcas' }, ...(fu.ejemplo ? [el('span', { className: 'insignia ejemplo', textContent: 'Ejemplo' })] : [])),
+          el('span', { className: pr.puede_donar ? 'boton-falso' : 'suave chico', textContent: pr.puede_donar ? 'Donar →' : 'Ver cuentas' }))));
+    a.querySelector('.avance span').style.width = Math.min(100, pr.avance) + '%';
+    a.style.setProperty('--causa', color);
+    return a;
+  }
+  // La foto se achica en el navegador (lado ≤ 1600 px, menos de 240 KB) y el servidor la vuelve a codificar sin metadatos.
+  async function achicarFoto(archivo) {
+    const bmp = await createImageBitmap(archivo);
+    let lado = 1600, q = 0.85, blob = null;
+    for (let i = 0; i < 10; i++) {
+      const f = Math.min(1, lado / Math.max(bmp.width, bmp.height));
+      const c = el('canvas', { width: Math.round(bmp.width * f), height: Math.round(bmp.height * f) });
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      blob = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', q));
+      if (blob && blob.size < 240 * 1024) return blob;
+      if (q > 0.6) q -= 0.1; else lado = Math.round(lado * 0.8);
+    }
+    return blob;
+  }
+  function controlPortada(actual, proyecto, listo) {
+    const vista = el('img', { className: 'foto-portada chica', alt: '', hidden: !actual }); if (actual) vista.src = actual;
+    const entrada = el('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp' });
+    const etiqueta = el('label', { className: 'chico' }, actual ? 'Cambiar la foto' : 'Subir foto de portada', entrada);
+    entrada.addEventListener('change', async () => {
+      const f = entrada.files[0]; if (!f) return;
+      etiqueta.classList.add('cargando');
+      try {
+        const cuerpo = await achicarFoto(f);
+        const resp = await fetch('/api/portada_subir.php' + (proyecto ? '?proyecto=' + encodeURIComponent(proyecto) : ''),
+          { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'image/jpeg', 'X-CSRF': estado.csrf }, body: cuerpo });
+        const j = await resp.json().catch(() => ({}));
+        if (!resp.ok || j.ok === false) throw new Error(j.error || 'No se pudo subir la foto.');
+        vista.src = j.portada; vista.hidden = false; avisar('Foto guardada'); if (listo) listo(j.portada);
+      } catch (e) { avisar(e.message || 'No se pudo leer la foto.', true); } finally { etiqueta.classList.remove('cargando'); entrada.value = ''; }
+    });
+    return el('div', { className: 'control-portada' }, vista, etiqueta);
+  }
   async function cargarDirectorio() {
     const f = new FormData($('#f-buscar'));
     const q = new URLSearchParams([...f].filter(([, v]) => v)).toString();
@@ -145,7 +198,8 @@
         const marcas = el('span', { className: 'marcas' });
         if (fu.donataria_sat) marcas.append(el('span', { className: 'insignia', textContent: 'Deducible' }));
         if (fu.ejemplo) marcas.append(el('span', { className: 'insignia ejemplo', textContent: 'Ejemplo' }));
-        const a = el('a', { href: '/f/' + fu.slug, className: 'tarjeta fundacion' },
+        const a = el('a', { href: '/f/' + fu.slug, className: 'tarjeta fundacion' + (fu.portada ? ' con-foto' : '') },
+          ...(fu.portada ? [el('img', { className: 'foto', src: fu.portada, alt: '', loading: 'lazy' })] : []),
           el('span', { className: 'causa', textContent: fu.causa_nombre }),
           el('h3', { textContent: fu.nombre }),
           el('span', { className: 'lugar', textContent: [fu.ciudad, fu.estado_mx].filter(Boolean).join(', ') }),
@@ -160,6 +214,13 @@
       $('#d-cuenta').textContent = r.fundaciones.length ? `${r.fundaciones.length} fundación(es) verificada(s)` + (r.fundaciones.some((x) => x.ejemplo) ? ' · las marcadas «Ejemplo» son ficticias, para enseñar Codi' : '') : '';
       $('#d-vacio').hidden = r.fundaciones.length > 0;
       pintarMapa(r.fundaciones);
+      const filtrado = q !== '';
+      if (!filtrado) {
+        const porSlug = Object.fromEntries(r.fundaciones.map((x) => [x.slug, x]));
+        const cont = $('#d-proyectos'); cont.textContent = '';
+        for (const pr of r.proyectos || []) cont.append(tarjetaProyecto(pr, { ...pr.fundacion, portada: porSlug[pr.fundacion.slug]?.portada }));
+      }
+      $('#d-proy-sec').hidden = filtrado || !(r.proyectos || []).length;
     } catch (e) { avisar(e.message, true); }
   }
   // ---------- Campañas especiales: /c/<slug> ----------
@@ -253,6 +314,8 @@
       $('#fp-volver').textContent = proyecto ? '← ' + f.nombre : '← Todas las fundaciones';
       $('#fp-volver').href = proyecto ? '/f/' + f.slug : '/';
       let puede = f.puede_donar;
+      const foto = (proyecto && r.proyecto.portada) || f.portada;
+      $('#fp-foto').hidden = !foto; if (foto) $('#fp-foto').src = foto;
       if (proyecto) {
         const pr = r.proyecto;
         document.title = pr.titulo + ' · ' + f.nombre;
@@ -275,12 +338,8 @@
         const s = $('#fp-sitio'); s.hidden = !f.sitio; if (f.sitio) { s.firstChild.href = f.sitio; s.firstChild.textContent = f.sitio.replace(/^https:\/\//, ''); }
         $('#fp-pausada').textContent = 'Esta fundación no está recibiendo donativos por ahora.';
         const lp = $('#fp-proy-lista'); lp.textContent = '';
-        for (const pr of r.proyectos) {
-          const barra = el('span'); const cifras = el('p', { className: 'chico' });
-          lp.append(el('a', { href: `/f/${f.slug}/${pr.slug}`, className: 'tarjeta fundacion' }, el('h2', { textContent: pr.titulo }), el('div', { className: 'avance' }, barra), cifras,
-            el('span', { className: pr.puede_donar ? 'boton-falso' : 'suave chico', textContent: pr.puede_donar ? 'Donar a este proyecto' : 'Ver rendición de cuentas' })));
-          pintarAvance(barra, cifras, pr);
-        }
+        lp.className = 'rejilla proyectos';
+        for (const pr of r.proyectos) lp.append(tarjetaProyecto(pr, f));
         $('#fp-proyectos').hidden = !r.proyectos.length;
         pintarEvidencias($('#fp-rend'), r.rendicion.evidencias); pintarDeclaraciones($('#fp-rend'), r.rendicion.declaraciones, r.rendicion.declaracion_texto);
       }
@@ -292,7 +351,7 @@
       $(`input[name=tipo][value=${enTelefono ? 'push' : 'qr'}]`).checked = true;
       $('#l-tel').hidden = !enTelefono;
       if (proyecto) $('#fp-ejemplo').hidden = true;
-    } catch (e) { $('#fp-ficha').hidden = false; $('#fp-proyecto').hidden = true; $('#fp-nombre').textContent = 'No encontramos esa página'; $('#fp-desc').textContent = ''; $('#fp-legal').textContent = ''; $('#fp-causa').textContent = ''; $('#fp-sello').hidden = true; $('#fp-ejemplo').hidden = true; $('#fp-sitio').hidden = true; }
+    } catch (e) { $('#fp-ficha').hidden = false; $('#fp-proyecto').hidden = true; $('#fp-foto').hidden = true; $('#fp-nombre').textContent = 'No encontramos esa página'; $('#fp-desc').textContent = ''; $('#fp-legal').textContent = ''; $('#fp-causa').textContent = ''; $('#fp-sello').hidden = true; $('#fp-ejemplo').hidden = true; $('#fp-sitio').hidden = true; }
   }
   function elegirMonto(m) {
     don.monto = m;
@@ -369,6 +428,8 @@
     const legalFijo = f && !['registro', 'correccion'].includes(f.estado);
     form.elements.razon_social.readOnly = legalFijo; form.elements.rfc.readOnly = legalFijo; $('#legal-fijo').hidden = !legalFijo;
 
+    $('#ef-portada').hidden = !f;
+    if (f) { const c = $('#ef-portada-control'); c.textContent = ''; c.append(controlPortada(f.portada, '')); }
     $('#ef-estado').textContent = f ? f.estado_nombre : 'Empieza con los datos de tu fundación';
     $('#ef-motivo').hidden = !(f && f.motivo); $('#ef-motivo').textContent = f ? f.motivo : '';
     const pasos = $('#ef-pasos'); pasos.textContent = '';
@@ -439,6 +500,7 @@
     for (const pr of r.proyectos) {
       const barra = el('span'); const cifras = el('p', { className: 'chico' });
       const t = el('div', { className: 'tarjeta' }, el('h2', { textContent: pr.titulo }), el('div', { className: 'avance' }, barra), cifras);
+      if (pr.estado_real !== 'oculto') t.append(controlPortada(pr.portada, pr.slug));
       pintarAvance(barra, cifras, pr);
       if (pr.campana) t.append(el('p', { className: 'chico' }, el('a', { href: '/c/' + pr.campana.slug, className: 'etiq-campana', textContent: 'Campaña: ' + pr.campana.titulo })));
       if (pr.motivo && pr.estado_real !== 'oculto') t.append(el('p', { className: 'aviso chico', textContent: pr.motivo }));
