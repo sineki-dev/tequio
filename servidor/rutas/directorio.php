@@ -5,6 +5,7 @@ declare(strict_types=1);
  *   GET ?causa=…&q=texto            lista
  *   GET ?slug=…                       una fundación, con sus proyectos y su rendición de cuentas general
  *   GET ?slug=…&proyecto=…            un proyecto con evidencias y declaraciones
+ * Las fundaciones de ejemplo (ficticias) sólo salen con Pey en modo simulado.
  * Sólo datos públicos: nunca CLABE, correo ni montos recibidos. Límite: 120 por minuto por IP.
  */
 require_once __DIR__ . '/../proyectos.php';
@@ -16,7 +17,7 @@ exigir_metodo('GET');
 
 if (isset($_GET['slug'])) {
     $f = fundacion_por_slug($db, (string)$_GET['slug']);
-    if (!$f || !in_array($f['estado'], ['aprobada', 'pausada'], true)) responder_error('No encontramos esa fundación.', 404);
+    if (!$f || !in_array($f['estado'], ['aprobada', 'pausada'], true) || ((int)$f['ejemplo'] === 1 && pey_modo() !== 'simulado')) responder_error('No encontramos esa fundación.', 404);
     $cuentaId = (int)$f['cuenta_id'];
     if (isset($_GET['proyecto'])) {
         $pr = proyecto_por_slug($db, $cuentaId, (string)$_GET['proyecto']);
@@ -31,6 +32,7 @@ if (isset($_GET['slug'])) {
                'pey_modo' => pey_modo()]);
 }
 $donde = ["estado IN ('aprobada','pausada')"];
+if (pey_modo() !== 'simulado') $donde[] = 'ejemplo = 0';   // las ficticias sólo se enseñan sin dinero real
 $args = [];
 $causa = (string)($_GET['causa'] ?? '');
 if (array_key_exists($causa, CAUSAS)) { $donde[] = 'causa = ?'; $args[] = $causa; }

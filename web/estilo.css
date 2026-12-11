@@ -1,5 +1,5 @@
-:root { --fondo:#f6f7f9; --tarjeta:#fff; --texto:#1b1f24; --suave:#5d6671; --borde:#d9dde3; --marca:#0b6e4f; --marca-t:#fff; --aviso:#fff4d6; --error:#b3261e; }
-@media (prefers-color-scheme: dark) { :root { --fondo:#111418; --tarjeta:#1b2026; --texto:#e8eaed; --suave:#9aa3ad; --borde:#2f363e; --marca:#3fb68b; --marca-t:#0b1a14; --aviso:#3a3215; --error:#f2867d; } }
+:root { --fondo:#f4f6f5; --tarjeta:#fff; --texto:#16201b; --suave:#5b6862; --borde:#dde3e0; --marca:#0b6e4f; --marca-t:#fff; --marca-suave:#e3f3ec; --aviso:#fff4d6; --error:#b3261e; --sombra:0 1px 2px rgba(16,32,24,.06), 0 4px 14px rgba(16,32,24,.06); }
+@media (prefers-color-scheme: dark) { :root { --fondo:#0f1412; --tarjeta:#18201c; --texto:#e7ece9; --suave:#9aa8a1; --borde:#2a3530; --marca:#3fb68b; --marca-t:#08150f; --marca-suave:#173528; --aviso:#3a3215; --error:#f2867d; --sombra:0 1px 2px rgba(0,0,0,.3); } }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body { margin:0; font:16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--fondo); color:var(--texto); }
@@ -71,3 +71,48 @@ details > summary { cursor:pointer; color:var(--marca); margin:.5rem 0; }
 .etiq-campana { font-size:.8rem; padding:.1rem .55rem; border-radius:99px; border:1px solid #c2410c; color:inherit; text-decoration:none; }
 .enlaces { padding-left:1.1rem; }
 .enlaces li { margin:.4rem 0; }
+
+/* ---------- Rediseño de la portada (11 dic 2026) ---------- */
+body { display:flex; flex-direction:column; min-height:100vh; } main { flex:1; width:100%; }
+.barra { position:sticky; top:0; z-index:1000; backdrop-filter:saturate(1.4) blur(8px); }
+.marca { display:flex; align-items:center; gap:.45rem; font-size:1.1rem; }
+.logo { display:inline-grid; place-items:center; width:1.8rem; height:1.8rem; border-radius:.55rem; background:var(--marca); color:var(--marca-t); font-weight:800; font-size:1rem; }
+.tarjeta { box-shadow:var(--sombra); border-radius:14px; }
+.heroe { background:linear-gradient(135deg, var(--marca-suave), transparent 70%); border:1px solid var(--borde); border-radius:20px; padding:2rem 1.5rem; margin:.5rem 0 1.5rem; }
+.heroe h1 { font-size:clamp(1.6rem, 4.5vw, 2.4rem); line-height:1.15; margin:.25rem 0 .75rem; letter-spacing:-.01em; }
+.sobretitulo { margin:0; color:var(--marca); font-weight:700; font-size:.85rem; text-transform:uppercase; letter-spacing:.06em; }
+.entrada { font-size:1.08rem; color:var(--suave); max-width:40rem; margin:0 0 1.25rem; }
+.como { list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(3, 1fr); gap:.75rem; }
+.como li { display:flex; gap:.6rem; align-items:center; background:var(--tarjeta); border:1px solid var(--borde); border-radius:12px; padding:.7rem .8rem; font-size:.93rem; }
+.como b { flex:none; display:grid; place-items:center; width:1.8rem; height:1.8rem; border-radius:50%; background:var(--marca); color:var(--marca-t); }
+.titulo-seccion { font-size:1.3rem; margin:1.75rem 0 .25rem; }
+.mapa { height:24rem; border-radius:16px; border:1px solid var(--borde); overflow:hidden; margin:.5rem 0 .75rem; z-index:0; background:var(--tarjeta); }
+.leaflet-container { font:inherit; }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background:var(--tarjeta); color:var(--texto); }
+.leaflet-container a.leaflet-popup-close-button { color:var(--suave); }
+.leaflet-control-attribution { font-size:.7rem; }
+@media (prefers-color-scheme: dark) { .leaflet-control-attribution { background:rgba(24,32,28,.85) !important; color:var(--suave); } .leaflet-control-zoom a { background:var(--tarjeta); color:var(--texto); border-color:var(--borde); } }
+.pop { display:flex; flex-direction:column; gap:.3rem; min-width:11rem; } .pop b { font-size:1rem; }
+.pop a.boton-falso, .pop a.boton-falso:visited { color:var(--marca-t); text-decoration:none; margin-top:.25rem; }
+a.fundacion { position:relative; overflow:hidden; padding-top:1.25rem; transition:transform .12s ease, box-shadow .12s ease, border-color .12s; }
+a.fundacion::before { content:''; position:absolute; inset:0 0 auto 0; height:5px; background:var(--causa, var(--marca)); }
+a.fundacion:hover, a.fundacion:focus-visible { transform:translateY(-2px); box-shadow:0 8px 24px rgba(16,32,24,.12); }
+a.fundacion h3 { margin:0; font-size:1.12rem; line-height:1.25; }
+.causa { align-self:flex-start; font-size:.78rem; font-weight:700; color:var(--causa, var(--marca)); text-transform:uppercase; letter-spacing:.04em; }
+.lugar { font-size:.88rem; color:var(--suave); }
+.pie-tarjeta { display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-top:.35rem; }
+.marcas { display:flex; gap:.35rem; flex-wrap:wrap; }
+.insignia { font-size:.72rem; padding:.12rem .5rem; border-radius:99px; background:var(--marca-suave); color:var(--marca); font-weight:600; }
+.insignia.ejemplo { background:var(--aviso); color:var(--texto); }
+.boton-falso { font-weight:600; }
+#f-buscar { background:var(--tarjeta); border:1px solid var(--borde); border-radius:14px; padding:.6rem; box-shadow:var(--sombra); }
+#f-buscar input, #f-buscar select { margin:0; }
+.banda-campana { background:var(--tarjeta); box-shadow:var(--sombra); }
+.pie { border-top:1px solid var(--borde); background:var(--tarjeta); color:var(--suave); font-size:.88rem; padding:1.25rem 1rem; text-align:center; margin-top:2rem; }
+.pie p { margin:.3rem auto; max-width:40rem; }
+@media (max-width:40rem) {
+  .heroe { padding:1.4rem 1rem; border-radius:16px; }
+  .como { grid-template-columns:1fr; }
+  .mapa { height:17rem; }
+  #f-buscar button { flex:1; }
+}

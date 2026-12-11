@@ -63,6 +63,7 @@ function fundacion_slug(PDO $db, string $nombre, int $cuentaId): string {
 /** ¿Puede recibir donativos ahora? Publicada y, con dinero real, con su CLABE activa. */
 function fundacion_puede_donar(PDO $db, array $f): bool {
     if ($f['estado'] !== 'aprobada') return false;
+    if ((int)($f['ejemplo'] ?? 0) === 1 && pey_modo() !== 'simulado') return false;   // ficticia: nunca con dinero real
     return pey_modo() === 'simulado' || codi_banco_activo($db, (int)$f['cuenta_id']) !== null;
 }
 
@@ -73,6 +74,8 @@ function fundacion_publica(PDO $db, array $f): array {
         'causa' => $f['causa'], 'causa_nombre' => CAUSAS[$f['causa']] ?? 'Otra', 'descripcion' => $f['descripcion'],
         'ciudad' => $f['ciudad'], 'estado_mx' => $f['estado_mx'], 'sitio' => $f['sitio'],
         'donataria_sat' => (bool)$f['donataria_sat'], 'puede_donar' => fundacion_puede_donar($db, $f),
+        'ejemplo' => (int)($f['ejemplo'] ?? 0) === 1,
+        'lat' => isset($f['lat']) ? (float)$f['lat'] : null, 'lng' => isset($f['lng']) ? (float)$f['lng'] : null,
     ];
 }
 
@@ -153,7 +156,7 @@ function fundacion_cobrar_comisiones(PDO $db, ?DateTimeImmutable $ahora = null):
     $periodo = $ahora->setTimezone(new DateTimeZone(ZONA_MEXICO))->modify('first day of last month')->format('Y-m');
     $vence = $ahora->modify('+' . COMISION_DIAS_PARA_PAGAR . ' days')->format('Y-m-d H:i:s');
     $creadas = 0;
-    $cuentas = $db->query("SELECT cuenta_id FROM {$p}_fundaciones WHERE estado IN ('aprobada','pausada')")->fetchAll(PDO::FETCH_COLUMN);
+    $cuentas = $db->query("SELECT cuenta_id FROM {$p}_fundaciones WHERE estado IN ('aprobada','pausada') AND ejemplo = 0")->fetchAll(PDO::FETCH_COLUMN);
     $ins = $db->prepare("INSERT IGNORE INTO {$p}_cuotas (cuenta_id, tipo, periodo, base_centavos, monto_centavos, estado, vence_en)
                          VALUES (?, 'comision', ?, ?, ?, 'pendiente', ?)");
     foreach ($cuentas as $cuentaId) {

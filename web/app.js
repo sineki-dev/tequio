@@ -76,6 +76,66 @@
     if (primera) sel.append(el('option', { value: '', textContent: primera }));
     for (const [k, v] of Object.entries(causas)) sel.append(el('option', { value: k, textContent: v }));
   }
+  // Color por causa: el mismo en la tarjeta y en el punto del mapa.
+  const COLORES = { asistencia: '#e07a2f', salud: '#d63b4f', educacion: '#2f6fd6', ninez: '#c84fb0', ambiente: '#2e9b5a', animales: '#a0662f',
+    cultura: '#7a4fd6', desastres: '#c2410c', derechos: '#0f8f8f', comunidad: '#b08900', otra: '#6b7280' };
+  // Centro aproximado de cada estado: si la fundación no tiene punto propio, se pinta ahí.
+  const CENTROS = { 'Aguascalientes': [21.88, -102.29], 'Baja California': [30.84, -115.28], 'Baja California Sur': [25.0, -111.67], 'Campeche': [19.0, -90.37],
+    'Chiapas': [16.75, -92.64], 'Chihuahua': [28.63, -106.07], 'Ciudad de México': [19.43, -99.13], 'Coahuila': [27.06, -101.71], 'Colima': [19.24, -103.72],
+    'Durango': [24.56, -104.66], 'Estado de México': [19.35, -99.63], 'México': [19.35, -99.63], 'Guanajuato': [21.02, -101.26], 'Guerrero': [17.55, -99.5],
+    'Hidalgo': [20.09, -98.76], 'Jalisco': [20.66, -103.35], 'Michoacán': [19.57, -101.71], 'Morelos': [18.68, -99.1], 'Nayarit': [21.75, -104.85],
+    'Nuevo León': [25.69, -100.32], 'Oaxaca': [17.07, -96.73], 'Puebla': [19.04, -98.21], 'Querétaro': [20.59, -100.39], 'Quintana Roo': [19.18, -88.48],
+    'San Luis Potosí': [22.16, -100.98], 'Sinaloa': [25.17, -107.48], 'Sonora': [29.07, -110.96], 'Tabasco': [17.99, -92.93], 'Tamaulipas': [24.27, -98.84],
+    'Tlaxcala': [19.32, -98.24], 'Veracruz': [19.17, -96.13], 'Yucatán': [20.97, -89.62], 'Zacatecas': [22.77, -102.58] };
+  const sinAcentos = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+  function puntoDe(fu, i) {
+    if (fu.lat !== null && fu.lng !== null && fu.lat !== undefined) return [fu.lat, fu.lng];
+    const clave = Object.keys(CENTROS).find((k) => sinAcentos(k) === sinAcentos(fu.estado_mx));
+    if (!clave) return null;
+    const [la, lo] = CENTROS[clave];
+    return [la + ((i * 37) % 9 - 4) * 0.04, lo + ((i * 53) % 9 - 4) * 0.04];   // separa un poco las del mismo estado
+  }
+  const mapa = { m: null, capa: null, fondo: null, puntos: {} };
+  function fondoMapa() {
+    if (!mapa.m) return;
+    const oscuro = matchMedia('(prefers-color-scheme: dark)').matches;
+    if (mapa.fondo) mapa.fondo.remove();
+    mapa.fondo = L.tileLayer(`https://{s}.basemaps.cartocdn.com/${oscuro ? 'dark_all' : 'rastertiles/voyager'}/{z}/{x}/{y}{r}.png`, {
+      subdomains: 'abcd', maxZoom: 18, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · © <a href="https://carto.com/attributions">CARTO</a>' }).addTo(mapa.m);
+  }
+  function pintarMapa(lista) {
+    const caja = $('#d-mapa');
+    if (typeof L === 'undefined') { caja.hidden = true; return; }   // sin la librería, sólo la lista
+    if (!mapa.m) {
+      mapa.m = L.map(caja, { scrollWheelZoom: false, zoomSnap: 0.5 }).setView([23.6, -102.5], 4.5);
+      fondoMapa();
+      matchMedia('(prefers-color-scheme: dark)').addEventListener('change', fondoMapa);
+      mapa.capa = L.layerGroup().addTo(mapa.m);
+    }
+    mapa.capa.clearLayers(); mapa.puntos = {};
+    const limites = [];
+    lista.forEach((fu, i) => {
+      const p = puntoDe(fu, i); if (!p) return;
+      const color = COLORES[fu.causa] || COLORES.otra;
+      const pop = el('div', { className: 'pop' },
+        el('span', { className: 'suave chico', textContent: fu.causa_nombre + (fu.ciudad ? ' · ' + fu.ciudad : '') }),
+        el('b', { textContent: fu.nombre }),
+        el('a', { href: '/f/' + fu.slug, className: 'boton-falso', textContent: fu.puede_donar ? 'Ver y donar' : 'Ver' }));
+      const m = L.circleMarker(p, { radius: 9, color: '#fff', weight: 2, fillColor: color, fillOpacity: 0.95 }).bindPopup(pop, { closeButton: false }).bindTooltip(fu.nombre);
+      m.addTo(mapa.capa); mapa.puntos[fu.slug] = m; limites.push(p);
+    });
+    caja.hidden = false;
+    setTimeout(() => {
+      mapa.m.invalidateSize();
+      if (limites.length > 1) mapa.m.fitBounds(limites, { padding: [30, 30], maxZoom: 9 });
+      else if (limites.length === 1) mapa.m.setView(limites[0], 9);
+      else mapa.m.setView([23.6, -102.5], 4.5);
+    }, 0);
+  }
+  function resaltar(slug, si) {
+    const m = mapa.puntos[slug]; if (!m) return;
+    m.setStyle({ radius: si ? 13 : 9, weight: si ? 3 : 2 }); if (si) m.bringToFront();
+  }
   async function cargarDirectorio() {
     const f = new FormData($('#f-buscar'));
     const q = new URLSearchParams([...f].filter(([, v]) => v)).toString();
@@ -85,13 +145,24 @@
       $('#modo').hidden = r.pey_modo !== 'simulado';
       const lista = $('#d-lista'); lista.textContent = '';
       for (const fu of r.fundaciones) {
-        lista.append(el('a', { href: '/f/' + fu.slug, className: 'tarjeta fundacion' },
-          el('span', { className: 'suave chico', textContent: fu.causa_nombre + (fu.ciudad ? ' · ' + fu.ciudad : '') }),
-          el('h2', { textContent: fu.nombre }),
-          el('p', { textContent: fu.descripcion + (fu.descripcion.length >= 220 ? '…' : '') }),
-          el('span', { className: fu.puede_donar ? 'boton-falso' : 'suave chico', textContent: fu.puede_donar ? 'Donar' : 'Sin recibir donativos por ahora' })));
+        const marcas = el('span', { className: 'marcas' });
+        if (fu.donataria_sat) marcas.append(el('span', { className: 'insignia', textContent: 'Deducible' }));
+        if (fu.ejemplo) marcas.append(el('span', { className: 'insignia ejemplo', textContent: 'Ejemplo' }));
+        const a = el('a', { href: '/f/' + fu.slug, className: 'tarjeta fundacion' },
+          el('span', { className: 'causa', textContent: fu.causa_nombre }),
+          el('h3', { textContent: fu.nombre }),
+          el('span', { className: 'lugar', textContent: [fu.ciudad, fu.estado_mx].filter(Boolean).join(', ') }),
+          el('p', { textContent: fu.descripcion.replace(/^Fundación ficticia de ejemplo\. /, '') + (fu.descripcion.length >= 220 ? '…' : '') }),
+          el('span', { className: 'pie-tarjeta' }, marcas,
+            el('span', { className: fu.puede_donar ? 'boton-falso' : 'suave chico', textContent: fu.puede_donar ? 'Donar →' : 'Sin recibir por ahora' })));
+        a.style.setProperty('--causa', COLORES[fu.causa] || COLORES.otra);
+        a.addEventListener('mouseenter', () => resaltar(fu.slug, true));
+        a.addEventListener('mouseleave', () => resaltar(fu.slug, false));
+        lista.append(a);
       }
+      $('#d-cuenta').textContent = r.fundaciones.length ? `${r.fundaciones.length} fundación(es) verificada(s)` + (r.fundaciones.some((x) => x.ejemplo) ? ' · las marcadas «Ejemplo» son ficticias, para enseñar Codi' : '') : '';
       $('#d-vacio').hidden = r.fundaciones.length > 0;
+      pintarMapa(r.fundaciones);
     } catch (e) { avisar(e.message, true); }
   }
   // ---------- Campañas especiales: /c/<slug> ----------
@@ -202,6 +273,7 @@
         $('#fp-nombre').textContent = f.nombre;
         $('#fp-legal').textContent = f.razon_social + ' · RFC ' + f.rfc;
         $('#fp-sello').hidden = !f.donataria_sat;
+        $('#fp-ejemplo').hidden = !f.ejemplo;
         $('#fp-desc').textContent = f.descripcion + (f.recibido_centavos ? `\n\nHa recibido ${pesos(f.recibido_centavos)} en ${f.donativos} donativo(s) por Codi.` : '');
         const s = $('#fp-sitio'); s.hidden = !f.sitio; if (f.sitio) { s.firstChild.href = f.sitio; s.firstChild.textContent = f.sitio.replace(/^https:\/\//, ''); }
         $('#fp-pausada').textContent = 'Esta fundación no está recibiendo donativos por ahora.';
@@ -218,7 +290,12 @@
       $('#fp-pausada').hidden = puede; $('#f-donar').hidden = !puede;
       $('#f-donar h2').textContent = proyecto ? 'Donar a este proyecto con CoDi' : 'Donar con CoDi';
       elegirMonto(20000);
-    } catch (e) { $('#fp-ficha').hidden = false; $('#fp-proyecto').hidden = true; $('#fp-nombre').textContent = 'No encontramos esa página'; $('#fp-desc').textContent = ''; $('#fp-legal').textContent = ''; $('#fp-causa').textContent = ''; $('#fp-sello').hidden = true; $('#fp-sitio').hidden = true; }
+      // En un teléfono no puedes escanear tu propia pantalla: ahí conviene la solicitud al celular.
+      const enTelefono = matchMedia('(pointer: coarse) and (max-width: 48rem)').matches;
+      $(`input[name=tipo][value=${enTelefono ? 'push' : 'qr'}]`).checked = true;
+      $('#l-tel').hidden = !enTelefono;
+      if (proyecto) $('#fp-ejemplo').hidden = true;
+    } catch (e) { $('#fp-ficha').hidden = false; $('#fp-proyecto').hidden = true; $('#fp-nombre').textContent = 'No encontramos esa página'; $('#fp-desc').textContent = ''; $('#fp-legal').textContent = ''; $('#fp-causa').textContent = ''; $('#fp-sello').hidden = true; $('#fp-ejemplo').hidden = true; $('#fp-sitio').hidden = true; }
   }
   function elegirMonto(m) {
     don.monto = m;

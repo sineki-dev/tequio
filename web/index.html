@@ -6,11 +6,12 @@
 <meta name="color-scheme" content="light dark">
 <title>Codi · donativos directos a fundaciones con CoDi</title>
 <meta name="description" content="Directorio de fundaciones verificadas. Dona con CoDi: el donativo va directo de tu banco a la cuenta de la fundación.">
-<link rel="stylesheet" href="/estilo.css?v=8">
+<link rel="stylesheet" href="/vendor/leaflet/leaflet.css?v=1.9.4">
+<link rel="stylesheet" href="/estilo.css?v=9">
 </head>
 <body>
 <header class="barra">
-  <a href="/" id="ir-inicio" class="marca"><strong>Codi</strong></a>
+  <a href="/" id="ir-inicio" class="marca"><span class="logo" aria-hidden="true">C</span><strong>Codi</strong></a>
   <span id="cuenta-nombre" class="suave"></span>
   <span id="modo" class="etiqueta" hidden>Prueba: sin dinero real</span>
   <span class="empuje"></span>
@@ -22,14 +23,25 @@
 <main>
   <!-- Directorio público -->
   <section id="v-directorio" hidden>
-    <h1>Dona directo a fundaciones verificadas</h1>
-    <p class="suave">Pagas con CoDi desde la app de tu banco y el donativo llega íntegro a la cuenta de la fundación. Codi no toca tu dinero.</p>
+    <div class="heroe">
+      <p class="sobretitulo">Donativos directos con CoDi</p>
+      <h1>Ayuda a una fundación verificada en dos minutos</h1>
+      <p class="entrada">Sin descargar nada y sin registrarte. Pagas desde la app de tu banco y el donativo llega íntegro a la cuenta de la fundación: Codi no toca tu dinero.</p>
+      <ol class="como">
+        <li><b>1</b><span>Elige una fundación o uno de sus proyectos</span></li>
+        <li><b>2</b><span>Escanea el QR o pide la solicitud a tu celular</span></li>
+        <li><b>3</b><span>Confirma en la app de tu banco. Listo</span></li>
+      </ol>
+    </div>
     <div id="d-campanas"></div>
+    <h2 class="titulo-seccion">Fundaciones cerca de ti</h2>
     <form id="f-buscar" class="filtros" role="search">
       <input name="q" type="search" placeholder="Busca por nombre o ciudad" aria-label="Buscar fundación">
       <select name="causa" aria-label="Causa"><option value="">Todas las causas</option></select>
       <button>Buscar</button>
     </form>
+    <div id="d-mapa" class="mapa" role="region" aria-label="Mapa de las fundaciones"></div>
+    <p id="d-cuenta" class="suave chico"></p>
     <div id="d-lista" class="rejilla"></div>
     <p id="d-vacio" class="suave" hidden>Todavía no hay fundaciones publicadas con esa búsqueda.</p>
   </section>
@@ -69,6 +81,7 @@
       <p class="suave" id="fp-causa"></p>
       <h1 id="fp-nombre"></h1>
       <p class="suave" id="fp-legal"></p>
+      <p id="fp-ejemplo" class="aviso chico" hidden>Fundación ficticia de ejemplo para enseñar Codi. Los donativos son simulados: no se mueve dinero real.</p>
       <p id="fp-sello" class="sello" hidden>Donataria autorizada por el SAT: puede darte recibo deducible</p>
       <p id="fp-desc" class="parrafos"></p>
       <p id="fp-sitio" hidden><a rel="noopener nofollow" target="_blank"></a></p>
@@ -89,7 +102,7 @@
       </fieldset>
       <label id="l-tel" hidden>Celular registrado en tu banco (10 dígitos) <input name="telefono" inputmode="numeric" maxlength="10" autocomplete="tel-national"></label>
       <button id="b-donar">Donar</button>
-      <p class="suave chico">Tu banco te pide confirmar. Codi no guarda tu número completo ni tus datos bancarios.</p>
+      <p class="suave chico">No necesitas cuenta ni app de Codi: tu banco te pide confirmar y listo. Codi no guarda tu número completo ni tus datos bancarios.</p>
     </form>
     <div id="donativo-vivo" class="tarjeta" hidden>
       <h2 id="dv-monto"></h2>
@@ -273,6 +286,11 @@
   </section>
   <p id="mensaje" role="status" class="mensaje" hidden></p>
 </main>
-<script src="/app.js?v=7"></script>
+<footer class="pie">
+  <p><b>Codi</b> es un directorio: no recibe ni guarda tu dinero. Cada donativo va por CoDi de tu banco a la cuenta de la fundación.</p>
+  <p><a href="/entrar">¿Eres fundación? Recibe donativos con Codi</a></p>
+</footer>
+<script src="/vendor/leaflet/leaflet.js?v=1.9.4"></script>
+<script src="/app.js?v=8"></script>
 </body>
 </html>
