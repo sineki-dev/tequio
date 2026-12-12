@@ -174,3 +174,10 @@ con Seedream de fal, 6 imágenes por cada imagen que mandes hacer, para ahorrar.
   con acento rosa.
 - Fotos de ejemplo: Seedream 5.5 en fal, hojas de 6 viñetas ($0.0405 cada una, 5 hojas ≈ $0.20),
   con la llave `fal:tadan` que Fernando autorizó para esto el 11 dic 2026.
+
+## 12 dic 2026 — Fernando: modo claro y evidencias de ejemplo
+«Hazle light mode y algunas evidencias de ejemplo.»
+- La web abre en claro siempre (ya no sigue al sistema); el oscuro queda en un botón de la barra.
+- Seis proyectos de ejemplo traen foto de avance (Seedream, una hoja de 6 ≈ $0.04 con `fal:tadan`)
+  y una factura PDF que dice «DOCUMENTO DE EJEMPLO - FICTICIO, sin validez fiscal»; dos de ellos
+  traen la declaración bajo protesta firmada por una representante ficticia.

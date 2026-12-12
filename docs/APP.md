@@ -217,7 +217,8 @@ visible antes de registrarse, entrar y registrar) y `/panel`: Mi fundación (pas
 motivo, datos, pagar inscripción y comisiones con su QR), Donativos (recibido hoy y 30 días,
 filtros, CSV; en simulado, botón para simular), Proyectos y evidencias (abrir y cerrar
 proyectos, subir fotos, PDF o videos, retirar con motivo, firmar la declaración), Cobrar en persona, Mi CLABE y Revisar (sólo
-administradores). Paleta violeta (#5b3fd1) con acento rosa en el avance. La ficha y el proyecto llevan su foto
+administradores). Paleta violeta (#5b3fd1) con acento rosa en el avance. Claro por omisión; el botón ☾/☀ de la barra
+pasa a oscuro y se recuerda en el navegador (`localStorage`, sin cookie ni servidor). La ficha y el proyecto llevan su foto
 arriba; el panel sube la de la fundación (Mi fundación) y la de cada proyecto. Probada en claro,
 oscuro y 375 px (11 dic 2026); el control de subir portada del panel se probó por la API, no a mano.
 

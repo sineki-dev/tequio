@@ -3,6 +3,18 @@
 // Habla sólo con /api/*.php; la sesión va en cookie HttpOnly y cada POST con sesión lleva X-CSRF.
 // El servidor autoriza todo: esta pantalla sólo esconde.
 (() => {
+  // Tema: claro por omisión; el oscuro se recuerda en este navegador si la persona lo elige.
+  function ponerTema(t) {
+    if (t === 'oscuro') document.documentElement.dataset.tema = 'oscuro'; else delete document.documentElement.dataset.tema;
+    const b = document.getElementById('btn-tema');
+    if (b) { b.textContent = t === 'oscuro' ? '☀' : '☾'; b.setAttribute('aria-label', t === 'oscuro' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'); }
+  }
+  let tema = ''; try { tema = localStorage.getItem('codi-tema') || ''; } catch (_) {}
+  ponerTema(tema);
+  document.getElementById('btn-tema')?.addEventListener('click', () => {
+    tema = tema === 'oscuro' ? '' : 'oscuro'; ponerTema(tema);
+    try { if (tema) localStorage.setItem('codi-tema', tema); else localStorage.removeItem('codi-tema'); } catch (_) {}
+  });
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => [...document.querySelectorAll(s)];
   const estado = { csrf: '', yo: null, causas: {}, sondeos: {} };

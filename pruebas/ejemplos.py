@@ -16,6 +16,7 @@ import random
 import secrets
 import subprocess
 import sys
+import urllib.parse
 import urllib.request
 import uuid
 
@@ -33,6 +34,44 @@ FOTO_PROYECTO = {'Estufa industrial nueva': 'estufa', 'Biblioteca en Dzityá': '
                  'Vivero de 5,000 plántulas': 'vivero', 'Diez violines para el nuevo grupo': 'violin', 'Kits de emergencia para 200 familias': 'kits',
                  'Cocina nueva para la guardería': 'cocina', 'Intérprete de lengua de señas': 'interprete', 'Cisternas para tres escuelas': 'cisternas',
                  'Talleres de mantenimiento': 'talleres', 'Cámara de refrigeración': 'refrigeracion', 'Corral de incubación 2027': 'corral'}
+# Evidencias de ejemplo por proyecto: (foto de avance, título de la foto, concepto de la factura, parte de lo recibido que se comprueba).
+# La factura es un PDF que dice en grande que es ficticio y sin validez fiscal.
+EVIDENCIAS = {'Estufa industrial nueva': ('ev-estufa', 'Estufa nueva ya instalada en la cocina', 'Estufa industrial de 6 quemadores', .9),
+              'Biblioteca en Dzityá': ('ev-biblioteca', 'Así quedó el salón con los libreros', 'Libreros de pino y tapetes', .6),
+              'Cisternas para tres escuelas': ('ev-cisternas', 'Llegaron los tinacos a la primera escuela', 'Tinacos de 2,500 litros', .5),
+              'Corral de incubación 2027': ('ev-corral', 'Armando el corral de incubación', 'Malla, postes y termómetros', .7),
+              'Cámara de refrigeración': ('ev-refrigeracion', 'Instalación de la puerta de la cámara', 'Anticipo de la cámara de refrigeración', .4),
+              'Kits de emergencia para 200 familias': ('ev-kits', 'Kits armados y contados', 'Agua, lámparas y cobijas', .8)}
+# Proyectos de ejemplo con declaración bajo protesta ya firmada (por una representante ficticia).
+DECLARADOS = {'Estufa industrial nueva', 'Kits de emergencia para 200 familias'}
+
+
+def pdf_ficticio(concepto, pesos):
+    """PDF mínimo de una página que dice que es un documento de ejemplo, sin validez fiscal."""
+    def t(x):
+        return x.encode('latin-1', 'replace').decode('latin-1').replace(chr(92), '').replace('(', '[').replace(')', ']')
+    lineas = [(26, 'DOCUMENTO DE EJEMPLO - FICTICIO'), (12, 'Sin validez fiscal. Lo genera Codi para mostrar como se ve una evidencia.'),
+              (12, ''), (16, f'Concepto: {concepto}'), (16, f'Importe: ${pesos:,.2f} MXN'),
+              (12, 'Proveedor: Ferreteria de Ejemplo, S.A. de C.V. (ficticia)')]
+    y, flujo = 740, ''
+    for tam, txt in lineas:
+        flujo += f'BT /F1 {tam} Tf 50 {y} Td ({t(txt)}) Tj ET\n'
+        y -= tam + 18
+    flujo = flujo.encode('latin-1')
+    objs = [b'<< /Type /Catalog /Pages 2 0 R >>', b'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+            b'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+            b'<< /Length ' + str(len(flujo)).encode() + b' >>\nstream\n' + flujo + b'endstream',
+            b'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>']
+    out, pos = b'%PDF-1.4\n', []
+    for i, o in enumerate(objs, 1):
+        pos.append(len(out))
+        out += f'{i} 0 obj\n'.encode() + o + b'\nendobj\n'
+    x = len(out)
+    out += f'xref\n0 {len(objs) + 1}\n0000000000 65535 f \n'.encode() + b''.join(f'{p:010d} 00000 n \n'.encode() for p in pos)
+    out += f'trailer << /Size {len(objs) + 1} /Root 1 0 R >>\nstartxref\n{x}\n%%EOF\n'.encode()
+    return out
+
+
 random.seed(20261211)
 
 
@@ -84,6 +123,16 @@ class Cliente:
             datos = fh.read()
         h = {'Origin': BASE, 'Content-Type': 'image/jpeg', 'X-CSRF': self.csrf}
         req = urllib.request.Request(BASE + '/api/portada_subir.php' + (f'?proyecto={proyecto}' if proyecto else ''), data=datos, headers=h, method='POST')
+        try:
+            with self.op.open(req, timeout=60) as r:
+                return json.loads(r.read() or b'{}')
+        except urllib.error.HTTPError as e:
+            return {'_http': e.code, 'error': e.read()[:200]}
+
+    def evidencia(self, datos, mime, **q):
+        """Sube una evidencia (cuerpo = el archivo; los datos van en la URL)."""
+        h = {'Origin': BASE, 'Content-Type': mime, 'X-CSRF': self.csrf}
+        req = urllib.request.Request(BASE + '/api/evidencia_subir.php?' + urllib.parse.urlencode(q | {'uid': str(uuid.uuid4())}), data=datos, headers=h, method='POST')
         try:
             with self.op.open(req, timeout=60) as r:
                 return json.loads(r.read() or b'{}')
@@ -198,6 +247,19 @@ def main():
                 m = min(falta, random.choice([20000, 50000, 50000, 100000, 200000, 500000]))
                 donar(m, ps)
                 falta -= m
+            if titulo in EVIDENCIAS:
+                foto, tfoto, concepto, parte = EVIDENCIAS[titulo]
+                with open(f'{FOTOS}/{foto}.jpg', 'rb') as fh:
+                    re = f.evidencia(fh.read(), 'image/jpeg', tipo='foto', proyecto=ps, titulo=tfoto)
+                gasto = int(meta * 100 * avance * parte) // 100 * 100
+                rp = f.evidencia(pdf_ficticio(concepto, gasto / 100), 'application/pdf', tipo='factura', proyecto=ps,
+                                 titulo=f'Factura de ejemplo: {concepto}', gasto_centavos=gasto, fecha_gasto='2026-12-05')
+                for x in (re, rp):
+                    if 'evidencia' not in x: print('   evidencia falló:', x)
+                if titulo in DECLARADOS:
+                    rd = f('declaracion.php', {'uid': str(uuid.uuid4()), 'proyecto': ps, 'nombre': 'Laura Méndez Ruiz (ficticia)', 'cargo': 'Presidenta',
+                                               'ejercido_centavos': gasto, 'comentario': 'Declaración de ejemplo.', 'acepto': True})
+                    if 'declaraciones' not in rd: print('   declaración falló:', rd)
         print(f'  {nombre} ({ciudad}) → /f/{slug}  {r.get("_http", "")}')
     # El administrador temporal no se queda.
     sql(f"""DELETE c FROM cdi_cuentas c JOIN cdi_miembros m ON m.cuenta_id = c.id JOIN cdi_usuarios u ON u.id = m.usuario_id WHERE u.correo = '{correo_admin}';
