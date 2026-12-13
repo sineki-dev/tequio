@@ -56,7 +56,11 @@
     if (c.tipo === 'qr' && c.qr_imagen) {
       cont.append(el('img', { alt: 'Código QR de CoDi', src: /^(data:|https:)/.test(c.qr_imagen) ? c.qr_imagen : 'data:image/png;base64,' + c.qr_imagen }));
     } else if (c.tipo === 'qr' && c.qr_texto) {
-      cont.append(el('pre', { textContent: 'QR simulado (con dinero real aquí sale la imagen de Banxico):\n' + c.qr_texto }));
+      // Sin imagen de Pey (o en simulado): se dibuja aquí el QR con el texto CoDi.
+      const caja = el('div', { className: 'qr-dibujo' }); cont.append(caja);
+      if (window.QRCode) new window.QRCode(caja, { text: c.qr_texto, width: 220, height: 220, correctLevel: window.QRCode.CorrectLevel.M });
+      else caja.append(el('pre', { textContent: c.qr_texto }));
+      if (c.modo === 'simulado') cont.append(el('p', { className: 'suave chico', textContent: 'QR de prueba: no mueve dinero real.' }));
     } else if (c.tipo === 'push') {
       cont.append(el('p', { textContent: `Te llegó una solicitud de cobro CoDi al celular ••${c.telefono_ult4}. Ábrela en la app de tu banco y autoriza.` }));
     }

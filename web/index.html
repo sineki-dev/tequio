@@ -9,7 +9,7 @@
 <link rel="icon" href="/img/logo.svg?v=2" type="image/svg+xml">
 <meta name="theme-color" content="#5b3fd1">
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css?v=1.9.4">
-<link rel="stylesheet" href="/estilo.css?v=16">
+<link rel="stylesheet" href="/estilo.css?v=17">
 </head>
 <body>
 <header class="barra">
@@ -102,6 +102,7 @@
     <form id="f-donar" class="tarjeta">
       <h2>Donar con CoDi</h2>
       <div class="montos" role="group" aria-label="Monto">
+        <button type="button" data-monto="1000">$10</button>
         <button type="button" data-monto="10000">$100</button>
         <button type="button" data-monto="20000">$200</button>
         <button type="button" data-monto="50000">$500</button>
@@ -308,6 +309,7 @@
   <p><a href="/entrar">¿Eres fundación? Recibe donativos con Tequio</a></p>
 </footer>
 <script src="/vendor/leaflet/leaflet.js?v=1.9.4"></script>
-<script src="/app.js?v=14"></script>
+<script src="/vendor/qrcode/qrcode.min.js?v=1"></script>
+<script src="/app.js?v=15"></script>
 </body>
 </html>

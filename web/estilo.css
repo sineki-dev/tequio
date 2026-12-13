@@ -42,7 +42,7 @@ a.fundacion p { margin:0; flex:1; color:var(--suave); font-size:.92rem; }
 .boton-falso { align-self:flex-start; padding:.4rem .9rem; border-radius:8px; background:var(--marca); color:var(--marca-t); font-size:.9rem; }
 .sello { display:inline-block; padding:.3rem .7rem; border-radius:99px; background:var(--aviso); font-size:.85rem; }
 .parrafos { white-space:pre-line; }
-.montos { display:grid; grid-template-columns:repeat(4, 1fr); gap:.5rem; margin:.5rem 0; }
+.montos { display:grid; grid-template-columns:repeat(auto-fit, minmax(3.6rem, 1fr)); gap:.5rem; margin:.5rem 0; }
 .montos button { background:transparent; color:var(--texto); border:1px solid var(--borde); }
 .montos button.activa { background:var(--marca); color:var(--marca-t); border-color:var(--marca); }
 .dos { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; }
@@ -153,3 +153,5 @@ a.fundacion.con-foto::before { display:none; }
 .logo-img { width:2.8rem; height:2.8rem; display:block; border-radius:.75rem; }
 .logo-oscuro { display:none; } :root[data-tema="oscuro"] .logo-oscuro { display:block; } :root[data-tema="oscuro"] .logo-claro { display:none; }
 .insignia.demo { background:#ec4899; color:#fff; }
+.qr-dibujo { display:inline-block; padding:10px; background:#fff; border-radius:.6rem; }
+.qr-dibujo img, .qr-dibujo canvas { display:block; }
