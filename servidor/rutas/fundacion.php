@@ -41,7 +41,7 @@ if ($post) {
             if (!fundacion_rfc_valido($rfc)) responder_error('El RFC debe ser de persona moral (12 caracteres).', 400);
             $q = $db->prepare("SELECT 1 FROM {$p}_fundaciones WHERE rfc = ? AND cuenta_id <> ?");
             $q->execute([$rfc, $cuentaId]);
-            if ($q->fetchColumn()) responder_error('Ese RFC ya está registrado en Codi. Si es tuyo, escríbenos.', 409);
+            if ($q->fetchColumn()) responder_error('Ese RFC ya está registrado en Tequio. Si es tuyo, escríbenos.', 409);
         }
         if (!$f) {
             $db->prepare("INSERT INTO {$p}_fundaciones (cuenta_id, uid, slug, nombre, razon_social, rfc, causa, descripcion, ciudad, estado_mx, sitio)

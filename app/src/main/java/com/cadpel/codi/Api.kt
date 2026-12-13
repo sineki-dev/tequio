@@ -46,7 +46,7 @@ class Api(private val ctx: Context) {
                     403 -> "Eso lo hace el dueño."                                   // no se reintenta
                     409 -> "Otro aparato empezó de cero. Revisa antes de seguir."     // sincronía (aún sin tablas que viajen)
                     410 -> "El servidor perdió el rastro; se vuelve a subir todo."
-                    426 -> "Hay que actualizar Codi para seguir."                    // freno de emergencia
+                    426 -> "Hay que actualizar Tequio para seguir."                    // freno de emergencia
                     else -> "No hubo conexión. Intenta otra vez."
                 }
                 throw Error(codigo, json.optString("error", porOmision).ifEmpty { porOmision })

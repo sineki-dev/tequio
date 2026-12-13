@@ -95,7 +95,7 @@ function codi_crear_cobro(PDO $db, array $sesion, string $uid, array $datos): ar
     if ($proposito === 'cuota') {
         $banco = null;
         $bancoPey = pey_cfg()['cuenta_plataforma'] ?: null;
-        if ($modo === 'produccion' && !$bancoPey) responder_error('Codi todavía no tiene lista su cuenta para recibir cuotas. Intenta más tarde.', 409);
+        if ($modo === 'produccion' && !$bancoPey) responder_error('Tequio todavía no tiene lista su cuenta para recibir cuotas. Intenta más tarde.', 409);
     } else {
         $banco = codi_banco_activo($db, $cuentaId);
         $bancoPey = $banco['pey_id'] ?? null;

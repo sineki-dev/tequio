@@ -181,3 +181,12 @@ con Seedream de fal, 6 imágenes por cada imagen que mandes hacer, para ahorrar.
 - Seis proyectos de ejemplo traen foto de avance (Seedream, una hoja de 6 ≈ $0.04 con `fal:tadan`)
   y una factura PDF que dice «DOCUMENTO DE EJEMPLO - FICTICIO, sin validez fiscal»; dos de ellos
   traen la declaración bajo protesta firmada por una representante ficticia.
+
+## 12 dic 2026 — Fernando: el nombre público es Tequio
+«Codi» se parecía demasiado a CoDi (marca de Banxico); «Sumamos» está registrada en la clase 45.
+Fernando eligió **Tequio** (trabajo comunitario de los pueblos, sobre todo de Oaxaca) y pidió logo.
+- Búsqueda informativa en Marcanet 2.0 (12 dic 2026, clases 9, 35, 36, 42 y 45): «TEQUIO» clase 45
+  (exp. 1264636) venció el 10/04/2022; «TEQUIO» clase 35 (exp. 1734109) venció el 08/04/2026 (podría
+  renovarse en el periodo de gracia); el IMPI trata «trabajo comunitario» como parte no protegida.
+  Parecidas en otros giros: TECKIO (36, 42), TEKIO (35, 42). Antes de registrar: abogado de marcas.
+- Sólo cambia lo que ve la gente; los nombres internos (Codi, cdi_, dominio) se quedan.

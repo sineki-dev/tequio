@@ -80,6 +80,7 @@ responder([
         'evidencias' => evidencias_publicas($db, $cuentaId, null),
         'declaraciones' => declaraciones_publicas($db, $cuentaId, null),
         'declaracion_texto' => declaracion_texto($f['razon_social'], null),
+        'declaracion_textos' => declaracion_textos($f['razon_social'], null),
     ],
     'tipos' => TIPOS_EVIDENCIA,
     'campanas' => array_map(static fn(array $c): array => campana_chica($c) + ['zona' => $c['zona'], 'sin_comision' => (bool)$c['sin_comision']], campanas_abiertas($db)),

@@ -27,7 +27,7 @@ import java.util.UUID
 import java.util.concurrent.Executors
 
 /**
- * Codi en el teléfono, sólo para la fundación (DECISIONES 11 dic 2026): su estado y adeudos, sus
+ * Tequio en el teléfono, sólo para la fundación (DECISIONES 11 dic 2026): su estado y adeudos, sus
  * donativos y cobrar en persona. Quien dona no necesita app: lo hace en la web con la app de su
  * banco. CoDi necesita red por naturaleza; la lista de donativos se guarda para verse sin red.
  * Las pantallas se arman en código para no depender de librerías; se cambian por vistas propias
@@ -113,7 +113,7 @@ class MainActivity : Activity() {
     }
 
     private fun pantallaEntrar() {
-        limpiar("Codi para fundaciones")
+        limpiar("Tequio para fundaciones")
         texto("Entra con la cuenta de tu fundación. Para registrarla: codi.fulldi.com/entrar (inscripción \$1,500 única y 1% de lo que recibas al mes; si no recibes, no pagas).")
         val correo = campo("Correo", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
         val clave = campo("Contraseña", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
@@ -133,7 +133,7 @@ class MainActivity : Activity() {
         boton("Donativos recibidos") { pantallaLista() }
         boton("Cobrar en persona (QR)") { pantallaCobrar() }
         val publica = boton("Ver mi página pública") { abrirWeb("/") }
-        boton("Pagos a Codi y datos (en la web)") { abrirWeb("/panel") }
+        boton("Pagos a Tequio y datos (en la web)") { abrirWeb("/panel") }
         boton("Salir") {
             enFondo({ runCatching { api.llamar("salir.php", JSONObject()) }; JSONObject() }) { api.token = null; pantallaEntrar() }
         }
@@ -146,7 +146,7 @@ class MainActivity : Activity() {
             texto(f.optString("estado_nombre"), 16f, caja)
             if (f.optString("motivo").isNotEmpty()) texto(f.optString("motivo"), 15f, caja)
             val debe = r.optJSONArray("cuotas")?.let { l -> (0 until l.length()).map { l.getJSONObject(it) }.filter { it.optString("estado") in listOf("pendiente", "vencida") } } ?: emptyList()
-            for (c in debe) texto("Por pagar a Codi: " + pesos.format(c.optLong("monto_centavos") / 100.0) + " (" + (if (c.optString("tipo") == "inscripcion") "inscripción" else "comisión " + c.optString("periodo")) + "). Págalo en codi.fulldi.com/panel.", 15f, caja)
+            for (c in debe) texto("Por pagar a Tequio: " + pesos.format(c.optLong("monto_centavos") / 100.0) + " (" + (if (c.optString("tipo") == "inscripcion") "inscripción" else "comisión " + c.optString("periodo")) + "). Págalo en codi.fulldi.com/panel.", 15f, caja)
         }
     }
 

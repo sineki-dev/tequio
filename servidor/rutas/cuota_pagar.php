@@ -25,7 +25,7 @@ if (!empty($d['inscripcion'])) {
     if (!$cuota) responder_error('No encuentro esa cuota.', 404);
 }
 if (!in_array($cuota['estado'], ['pendiente', 'vencida'], true)) responder_error('Esa cuota ya está pagada.', 409);
-$concepto = $cuota['tipo'] === 'inscripcion' ? 'Inscripcion Codi' : 'Comision Codi ' . $cuota['periodo'];
+$concepto = $cuota['tipo'] === 'inscripcion' ? 'Inscripcion Tequio' : 'Comision Tequio ' . $cuota['periodo'];
 $cobro = codi_crear_cobro($db, $sesion, $uid, ['tipo' => 'qr', 'monto_centavos' => (int)$cuota['monto_centavos'], 'concepto' => $concepto,
                                               'proposito' => 'cuota', 'cuota_id' => (int)$cuota['id'], 'vence_seg' => 1800]);
 if (($cobro['proposito'] ?? '') !== 'cuota') responder_error('Petición inválida.', 400);

@@ -30,7 +30,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             $q->execute([$motivo, (int)$f['cuenta_id'], (string)($d['proyecto'] ?? '')]);
         } else {
             $q = $db->prepare("UPDATE {$p}_evidencias SET estado = 'retirada', motivo = ?, retirada_en = UTC_TIMESTAMP() WHERE cuenta_id = ? AND uid = ? AND estado = 'publica'");
-            $q->execute(['Codi la retiró: ' . $motivo, (int)$f['cuenta_id'], (string)($d['evidencia'] ?? '')]);
+            $q->execute(['Tequio la retiró: ' . $motivo, (int)$f['cuenta_id'], (string)($d['evidencia'] ?? '')]);
         }
         if ($q->rowCount() === 0) responder_error('No encontré eso, o ya estaba así.', 404);
         bitacora($db, (int)$f['cuenta_id'], $sesion['usuario_id'], $accion);

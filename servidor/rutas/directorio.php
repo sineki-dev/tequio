@@ -28,7 +28,8 @@ if (isset($_GET['slug'])) {
     responder(['fundacion' => fundacion_publica($db, $f) + ['recibido_centavos' => $recibido, 'donativos' => $n],
                'proyectos' => proyectos_publicos($db, $f),
                'rendicion' => ['evidencias' => evidencias_publicas($db, $cuentaId, null), 'declaraciones' => declaraciones_publicas($db, $cuentaId, null),
-                               'declaracion_texto' => declaracion_texto($f['razon_social'], null)],
+                               'declaracion_texto' => declaracion_texto($f['razon_social'], null),
+                               'declaracion_textos' => declaracion_textos($f['razon_social'], null)],
                'pey_modo' => pey_modo()]);
 }
 $donde = ["estado IN ('aprobada','pausada')"];

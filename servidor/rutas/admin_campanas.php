@@ -60,7 +60,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
         $f = fundacion_por_slug($db, (string)($d['fundacion'] ?? ''));
         if (!$f) responder_error('No encuentro esa fundación.', 404);
         $q = $db->prepare("UPDATE {$p}_proyectos SET campana_id = NULL, motivo = ? WHERE cuenta_id = ? AND slug = ? AND campana_id = ?");
-        $q->execute(['Codi lo sacó de la campaña «' . $c['titulo'] . '»: ' . $motivo, (int)$f['cuenta_id'], (string)($d['proyecto'] ?? ''), (int)$c['id']]);
+        $q->execute(['Tequio lo sacó de la campaña «' . $c['titulo'] . '»: ' . $motivo, (int)$f['cuenta_id'], (string)($d['proyecto'] ?? ''), (int)$c['id']]);
         if ($q->rowCount() === 0) responder_error('Ese proyecto no está en la campaña.', 404);
         bitacora($db, (int)$f['cuenta_id'], $sesion['usuario_id'], 'campana_quitar_proyecto');
     } else {

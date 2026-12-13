@@ -1,4 +1,10 @@
-# Codi, función por función (al día con la 0.6, versionCode 6 · 11 dic 2026)
+# Codi, función por función (al día con la 0.7, versionCode 7 · 12 dic 2026)
+
+> **Nombre público: Tequio** (DECISIONES 12 dic 2026). La gente ve «Tequio» en la web y la app, con el
+> logo `web/img/logo.svg` (tres personas alrededor de un corazón; en la app es el icono adaptable).
+> Por dentro sigue llamándose Codi: repo, base `codi_dev`, prefijo `cdi_`, paquete `com.cadpel.codi`
+> y el dominio codi.fulldi.com. La declaración bajo protesta pasó a v2 (dice «Tequio»); cada firma
+> enseña el texto de su versión (`declaracion_textos`).
 
 **Qué es**: la referencia exacta de lo que la app hace **hoy**. Si algo no está aquí, la app no
 lo hace. Lo que falta: `FALTANTES.md`; lo que no se hará ahora: `IDEAS.md`.

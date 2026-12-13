@@ -21,16 +21,27 @@ const FOTO_PIXELES_MAX = 30000000;           // 30 MP: arriba de eso no cabe en 
 const CUENTA_ARCHIVOS_MAX = 500 * 1024 * 1024;
 const TIPOS_EVIDENCIA = ['foto' => 'Foto', 'video' => 'Video', 'factura' => 'Factura', 'recibo' => 'Recibo', 'documento' => 'Documento'];
 
-/** Texto de la declaración. Si cambia, sube la versión: cada firma guarda la que aceptó. */
-const DECLARACION_VERSION = 'v1';
-const DECLARACION_TEXTO = 'Declaro bajo protesta de decir verdad, en nombre de %s, que los donativos recibidos a través de Codi%s se destinaron a los fines anunciados; que las evidencias publicadas son auténticas y corresponden a ese uso; y que conservamos los comprobantes originales a disposición de quien los solicite conforme a la ley.';
+/** Texto de la declaración. Si cambia, sube la versión y deja la anterior en DECLARACION_TEXTOS:
+ *  cada firma guarda la versión que aceptó y se le enseña ese texto. v2: la plataforma pasa a llamarse Tequio. */
+const DECLARACION_VERSION = 'v2';
+const DECLARACION_TEXTOS = [
+    'v1' => 'Declaro bajo protesta de decir verdad, en nombre de %s, que los donativos recibidos a través de Codi%s se destinaron a los fines anunciados; que las evidencias publicadas son auténticas y corresponden a ese uso; y que conservamos los comprobantes originales a disposición de quien los solicite conforme a la ley.',
+    'v2' => 'Declaro bajo protesta de decir verdad, en nombre de %s, que los donativos recibidos a través de Tequio%s se destinaron a los fines anunciados; que las evidencias publicadas son auténticas y corresponden a ese uso; y que conservamos los comprobantes originales a disposición de quien los solicite conforme a la ley.',
+];
 
 function archivos_dir(): string {
     return rtrim((string)(config_privada()['archivos'] ?? '/srv/codi/archivos'), '/');
 }
 
-function declaracion_texto(string $razonSocial, ?string $proyecto): string {
-    return sprintf(DECLARACION_TEXTO, $razonSocial, $proyecto !== null ? ' para el proyecto «' . $proyecto . '»' : '');
+function declaracion_texto(string $razonSocial, ?string $proyecto, string $version = DECLARACION_VERSION): string {
+    return sprintf(DECLARACION_TEXTOS[$version] ?? DECLARACION_TEXTOS[DECLARACION_VERSION], $razonSocial, $proyecto !== null ? ' para el proyecto «' . $proyecto . '»' : '');
+}
+
+/** Todos los textos por versión, para enseñar a cada firma el que aceptó. */
+function declaracion_textos(string $razonSocial, ?string $proyecto): array {
+    $r = [];
+    foreach (array_keys(DECLARACION_TEXTOS) as $v) $r[$v] = declaracion_texto($razonSocial, $proyecto, $v);
+    return $r;
 }
 
 function proyecto_por_slug(PDO $db, int $cuentaId, string $slug): ?array {
@@ -143,6 +154,7 @@ function proyecto_publico(PDO $db, array $fund, array $pr, bool $detalle = false
         $r['evidencias'] = evidencias_publicas($db, (int)$pr['cuenta_id'], (int)$pr['id']);
         $r['declaraciones'] = declaraciones_publicas($db, (int)$pr['cuenta_id'], (int)$pr['id']);
         $r['declaracion_texto'] = declaracion_texto($fund['razon_social'], $pr['titulo']);
+        $r['declaracion_textos'] = declaracion_textos($fund['razon_social'], $pr['titulo']);
     }
     return $r;
 }
