@@ -18,6 +18,15 @@ const COBRO_VENCE_DEFECTO = 1800;            // 30 minutos
 const COBRO_VENCE_MAX = 7 * 86400;
 
 /** Cuenta bancaria activa para recibir (la principal o la más nueva activa). */
+/** Fundación ficticia de demostración (hackatón): con dinero real cobra sin CLABE propia, así Pey
+ *  manda el dinero a la cuenta del titular de la llave (Fernando). DECISIONES 12 dic 2026. */
+const DEMO_SLUG = 'fundacion-raices-comunitarias';
+function codi_es_demo(PDO $db, int $cuentaId): bool {
+    $q = $db->prepare('SELECT 1 FROM ' . prefijo() . '_fundaciones WHERE cuenta_id = ? AND ejemplo = 1 AND slug = ?');
+    $q->execute([$cuentaId, DEMO_SLUG]);
+    return (bool)$q->fetchColumn();
+}
+
 function codi_banco_activo(PDO $db, int $cuentaId): ?array {
     // Con dinero real no cuentan las CLABE que dio de alta el simulador (ids SIM…).
     $sinSim = pey_modo() === 'simulado' ? '' : " AND pey_id NOT LIKE 'SIM%'";
@@ -101,7 +110,7 @@ function codi_crear_cobro(PDO $db, array $sesion, string $uid, array $datos): ar
     } else {
         $banco = codi_banco_activo($db, $cuentaId);
         $bancoPey = $banco['pey_id'] ?? null;
-        if ($modo === 'produccion' && !$banco) responder_error('La fundación todavía no tiene su CLABE activa en Banxico.', 409);
+        if ($modo === 'produccion' && !$banco && !codi_es_demo($db, $cuentaId)) responder_error('La fundación todavía no tiene su CLABE activa en Banxico.', 409);
     }
 
     $numRef = (string)random_int(1, 9999999);
