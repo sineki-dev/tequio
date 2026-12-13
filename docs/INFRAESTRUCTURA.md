@@ -15,12 +15,12 @@ Protocolo vigente: `python B:/Apps/SINEKI/motor-apps/herramientas/entorno.py .` 
 | Base | MariaDB 10.11 local, base `codi_dev`, usuario `codi@localhost` sólo con esa base. |
 | PHP | pool `codi-dev` (`/etc/php/8.3/fpm/pool.d/codi-dev.conf`): usuario codi, open_basedir, sin exec, UTC. Errores en `/var/log/codi/php-error.log`. |
 | nginx | `/etc/nginx/sites-available/codi-dev.conf` (fuente: `despliegue/nginx-codi-dev.conf`). Raíz `web/`; `/api/<ruta>.php` → `servidor/rutas/`. CSP, HSTS, sin enmarcar. |
-| Certificado | Let's Encrypt `codi.fulldi.com` (webroot, se renueva con el timer de certbot) |
+| Certificado | Let's Encrypt `tequio.fulldi.com` y `codi.fulldi.com` (webroot, se renuevan con el timer de certbot). Desde el 12 dic 2026 la casa es tequio; codi sólo atiende `/api/` (webhook y apps ≤0.8) y redirige lo demás. |
 | Tareas | `/etc/cron.d/codi` (fuente: `despliegue/cron-codi`): comisiones 07:05 UTC (`servidor/comisiones.php`: comisión del mes anterior y pausa por no pagar; marca `/var/log/codi/comisiones.ok`), poda 09:30 UTC, respaldo de la base 09:45 UTC (14 días en `/srv/codi/respaldos`). Marca de éxito: `/var/log/codi/limpiar.ok`. |
 | Archivos | Evidencias en `/srv/codi/archivos/<cuenta>/` (750 codi; fuera de la web; las entrega `api/archivo.php`). Copia diaria `respaldos/archivos-AAAA-MM-DD.tar.gz` 09:50 UTC, 7 días. |
 | Administradores | `sudo -u codi APP_CONFIG=/srv/codi/privado/config.json php /srv/codi/dev/servidor/admin.php <correo> [--quitar]` (la persona ya debe tener cuenta). |
-| Pruebas | `ssh fulldi 'bash -s https://codi.fulldi.com' < pruebas/recorrido.sh` y `… < pruebas/fundaciones.sh` (en simulado; crean y borran cuentas `@codi.test`). |
-| Pey | Modo `simulado`. Llave y secreto movidos de Taro (10 dic 2026). Webhook en el portal: todavía apunta a Taro; debe apuntar a `https://codi.fulldi.com/api/webhook_pey.php`. |
+| Pruebas | `ssh fulldi 'bash -s https://tequio.fulldi.com' < pruebas/recorrido.sh` y `… < pruebas/fundaciones.sh` (sólo en simulado: con Pey en producción se niegan a correr; crean y borran cuentas `@codi.test`). |
+| Pey | Modo **`produccion`** desde el 12 dic 2026 (autorizó Fernando; respaldo de la configuración anterior en `privado/config.antes-produccion.json`). Llave y secreto movidos de Taro (10 dic 2026). Webhook en el portal: debe apuntar a `https://tequio.fulldi.com/api/webhook_pey.php` (lo cambia Fernando). Volver a simulado: `pey.modo` = `simulado` en la configuración privada. |
 
 ## App Android
 
@@ -44,7 +44,7 @@ copian a mano a `/etc` (con `nginx -t` antes de recargar).
 ## Prueba de punta a punta (modo simulado)
 
 ```
-ssh fulldi 'bash -s https://codi.fulldi.com' < pruebas/recorrido.sh
+ssh fulldi 'bash -s https://tequio.fulldi.com' < pruebas/recorrido.sh
 ```
 
 ## Pendientes de entorno (protocolo 05)

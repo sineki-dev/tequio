@@ -24,7 +24,7 @@ Antes de cambiar algo, lee lo que aplica:
 | | |
 |---|---|
 | Remoto git | `servidor` = `fulldi:/srv/codi/repos/codi.git`, rama `dev` |
-| Servidor | fulldi (Ubuntu 24.04 compartido): `/srv/codi/dev`, base MariaDB `codi_dev`, pool `codi-dev`, https://codi.fulldi.com. Ficha: `docs/INFRAESTRUCTURA.md` |
+| Servidor | fulldi (Ubuntu 24.04 compartido): `/srv/codi/dev`, base MariaDB `codi_dev`, pool `codi-dev`, https://tequio.fulldi.com (codi.fulldi.com sólo atiende `/api/` y redirige lo demás). Ficha: `docs/INFRAESTRUCTURA.md` |
 | Configuración privada | `/srv/codi/privado/config.json` (640, nunca se imprime): base, sal y Pey (`modo`, llave, secreto) |
 | Compilar / publicar la app | En fulldi (SDK 36 en `/opt/android-sdk`, Gradle 8.11.1 en `/opt/gradle`, Java 21): `git push servidor dev` y `ssh fulldi bash /srv/codi/dev/despliegue/compilar-app.sh publicar` y luego, desde la PC, `bash despliegue/publicar-bridge.sh` → canal privado de DeviceBridge (proyecto `codi`, como las demás apps) |
 | Desplegar el servidor | `git push servidor dev` y `ssh fulldi bash /srv/codi/dev/despliegue/desplegar.sh` |

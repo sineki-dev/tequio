@@ -32,7 +32,7 @@ reportes con filtros y CSV · comprobantes después · notas por renglón · voc
 
 | Qué | Prioridad | Config | Tamaño |
 |---|---|---|---|
-| Pasar Pey a producción: webhook del portal a `codi.fulldi.com`, prueba real de $0.01 autorizada por Fernando, confirmar la firma de los avisos | L | Sí | S |
+| Pey ya en producción (12 dic 2026). Falta: webhook del portal a `tequio.fulldi.com`, CLABE de Fernando en la cuenta demo, primer donativo real chico y confirmar la firma de los avisos | L | Sí | S |
 | Aviso de privacidad y términos (datos financieros = delicados; LFPDPPP 2025) aprobados por Fernando y aceptados al registrarse | L | No | M |
 | Opinión legal: que orquestar donativos CoDi sin custodia y cobrar 1% aparte no requiere autorización (Ley Fintech, LFPIORPI y la reforma de agregadores), y que Pey cubre este uso | L | — | — |
 | Recuperar contraseña y verificar el correo | L | No | M |

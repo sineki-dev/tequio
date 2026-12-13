@@ -24,7 +24,7 @@ recibió nada, no paga). Fernando aprueba cada fundación; por ahora sólo donat
 del SAT con CLABE de persona moral.
 
 Código: servidor PHP en `servidor/`, web en `web/`, app Android en `app/`. API:
-`https://codi.fulldi.com/api/<ruta>.php`. Dinero en **centavos**; Pey habla en pesos y la
+`https://tequio.fulldi.com/api/<ruta>.php` (desde 0.9; codi.fulldi.com sigue atendiendo `/api/`). Dinero en **centavos**; Pey habla en pesos y la
 conversión vive sólo en `servidor/pey.php`.
 
 **Horas**: el servidor (PHP y base) trabaja en **UTC** (`servidor/base.php`); la web y la app

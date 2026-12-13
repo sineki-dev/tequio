@@ -3,9 +3,10 @@
 Borrador para que Fernando lo revise y lo pegue. Nada se envía sin su visto bueno.
 
 - **Nombre:** Tequio
-- **Demo pública:** https://codi.fulldi.com (directorio, donar sin registro) · cuenta de demostración
+- **Demo pública:** https://tequio.fulldi.com (directorio, donar sin registro) · cuenta de demostración
   de fundación: credenciales en `B:\Apps\HACKATON\codi-demo-credenciales.txt` (fuera del repo).
-- **Hoy corre en modo simulado** (ver «Estado honesto» abajo).
+- **Corre con Pey en producción (dinero real)** desde el 12 dic 2026: se puede donar de verdad a la
+  fundación de demostración (ver «Estado honesto» abajo).
 
 ## Descripción (≈480 palabras)
 
@@ -57,12 +58,16 @@ ayudar.
 
 ## Estado honesto (para no sobreprometer)
 
-- La integración con Pey está construida contra su API, pero **la demo corre en modo simulado**: los
-  cobros y sus avisos los genera un simulador del propio servidor con el mismo formato y firma.
-  Las fundaciones y donativos que se ven son **ficticios** (marcados «Ejemplo»).
-- Para cobros reales falta que la cuenta CoDi de Fernando esté activa en Pey; las reglas (§7.3)
-  piden que en la demo todo cobro vaya a cuentas del titular de las llaves.
-- La app Android (0.8) está compilada y en DeviceBridge, pero aún no se ha probado en un teléfono.
+- **Pey está en producción**: los cobros CoDi son reales. Las fundaciones que se ven son
+  **ficticias** (marcadas «Ejemplo») y sus donativos y evidencias anteriores son de ejemplo.
+- Sólo **«Fundación Raíces Comunitarias»** (la de demostración) recibe donativos reales, y su CLABE
+  es la del titular de las llaves de Pey (Fernando), como piden las reglas (§7.3). La página lo
+  avisa: el dinero llega al desarrollador, no a una fundación. Las demás fundaciones de ejemplo no
+  reciben.
+- Para que funcione hace falta: la CLABE de Fernando dada de alta desde el panel de la cuenta demo
+  («Mi CLABE») y activa en Banxico, y el webhook del portal de Pey apuntando a
+  `https://tequio.fulldi.com/api/webhook_pey.php`.
+- La app Android (0.9) está compilada y en DeviceBridge, pero aún no se ha probado en un teléfono.
 
 ## Guion del video (2 a 3 minutos)
 
@@ -77,4 +82,6 @@ ayudar.
 | 2:05–2:25 | Entrar con la cuenta demo → panel → app Android | «La fundación administra todo desde su panel y cobra en persona desde la app.» |
 | 2:25–2:45 | Cierre con logo | «El dinero nunca pasa por Tequio: va de tu banco a la fundación. Tequio: ayudar, con cuentas claras.» |
 
-Al grabar: decir en voz o en un letrero que **la demo usa cobros simulados y fundaciones ficticias**.
+Al grabar: decir en voz o en un letrero que **las fundaciones son ficticias y que el donativo de la
+demo es real, pero llega a la cuenta del desarrollador** (reglas §7.3). Para la escena del QR, haz
+un donativo real chico (por ejemplo $10) a «Cocina comunitaria» y graba cómo se confirma solo.

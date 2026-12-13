@@ -192,3 +192,15 @@ Fernando eligió **Tequio** (trabajo comunitario de los pueblos, sobre todo de O
 - Sólo cambia lo que ve la gente; los nombres internos (Codi, cdi_, dominio) se quedan.
 - Logo (12 dic 2026): Fernando no quiso el degradado («parece de Insta»); eligió la variante B
   (blanco con violeta) en claro y la E (noche y rosa) en oscuro.
+
+## 12 dic 2026 — Fernando: dinero real en la demo y dominio tequio.fulldi.com
+«Cambia a producción» y «cambia todo al sub tequio.fulldi.com».
+- Pey pasa a **producción**. La fundación ficticia de demostración («Raíces Comunitarias») recibe
+  donativos reales en la CLABE de Fernando, titular de las llaves (reglas del hackatón §7.3), para
+  que el jurado y él prueben una transacción real. Su página avisa que el dinero llega al
+  desarrollador, no a una fundación. Esto reemplaza la regla anterior «ficticia: nunca con dinero
+  real»: ahora decide la CLABE (las del simulador no cuentan), no la marca de ejemplo.
+- Las demás fundaciones ficticias se siguen enseñando marcadas «Ejemplo», sin poder recibir.
+- Las pruebas automáticas y las sembradoras se niegan a correr si el entorno no está en simulado.
+- La casa es https://tequio.fulldi.com; codi.fulldi.com sólo atiende `/api/` (webhook y apps ≤0.8)
+  y redirige lo demás. Los nombres internos (codi, cdi_) se quedan.
