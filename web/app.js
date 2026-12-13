@@ -15,6 +15,8 @@
     tema = tema === 'oscuro' ? '' : 'oscuro'; ponerTema(tema);
     try { if (tema) localStorage.setItem('codi-tema', tema); else localStorage.removeItem('codi-tema'); } catch (_) {}
   });
+  // Fundación ficticia de demostración: con Pey en producción su CLABE es la del desarrollador.
+  const DEMO_SLUG = 'fundacion-raices-comunitarias';
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => [...document.querySelectorAll(s)];
   const estado = { csrf: '', yo: null, causas: {}, sondeos: {} };
@@ -160,7 +162,7 @@
           el('span', {}, el('b', { textContent: pesos(pr.recibido_centavos).replace(/\.00$/, '') }), el('small', { textContent: ' de ' + pesos(pr.meta_centavos).replace(/\.00$/, '') })),
           el('b', { className: 'porcentaje', textContent: pr.avance + '%' })),
         el('span', { className: 'suave chico', textContent: `${pr.donativos} donativo(s)` + (pr.avance >= 100 ? ' · ¡Meta alcanzada!' : restante > 0 ? ` · faltan ${pesos(restante).replace(/\.00$/, '')}` : '') }),
-        el('span', { className: 'pie-tarjeta' }, el('span', { className: 'marcas' }, ...(fu.ejemplo ? [el('span', { className: 'insignia ejemplo', textContent: 'Ejemplo' })] : [])),
+        el('span', { className: 'pie-tarjeta' }, el('span', { className: 'marcas' }, ...(fu.slug === DEMO_SLUG && estado.pey_modo !== 'simulado' ? [el('span', { className: 'insignia demo', textContent: '★ Dona aquí' })] : []), ...(fu.ejemplo ? [el('span', { className: 'insignia ejemplo', textContent: 'Ejemplo' })] : [])),
           el('span', { className: pr.puede_donar ? 'boton-falso' : 'suave chico', textContent: pr.puede_donar ? 'Donar →' : 'Ver cuentas' }))));
     a.querySelector('.avance span').style.width = Math.min(100, pr.avance) + '%';
     a.style.setProperty('--causa', color);
@@ -204,12 +206,13 @@
     try {
       const r = await api('directorio.php' + (q ? '?' + q : ''));
       if (!Object.keys(estado.causas).length) { estado.causas = r.causas; llenarCausas($('#f-buscar [name=causa]'), r.causas, 'Todas las causas'); }
-      $('#modo').hidden = r.pey_modo !== 'simulado';
+      estado.pey_modo = r.pey_modo; $('#modo').hidden = r.pey_modo !== 'simulado';
       const lista = $('#d-lista'); lista.textContent = '';
       for (const fu of r.fundaciones) {
         const marcas = el('span', { className: 'marcas' });
         if (fu.donataria_sat) marcas.append(el('span', { className: 'insignia', textContent: 'Deducible' }));
         if (fu.ejemplo) marcas.append(el('span', { className: 'insignia ejemplo', textContent: 'Ejemplo' }));
+        if (fu.slug === DEMO_SLUG && r.pey_modo !== 'simulado') marcas.prepend(el('span', { className: 'insignia demo', textContent: '★ Dona aquí: demo con dinero real' }));
         const a = el('a', { href: '/f/' + fu.slug, className: 'tarjeta fundacion' + (fu.portada ? ' con-foto' : '') },
           ...(fu.portada ? [el('img', { className: 'foto', src: fu.portada, alt: '', loading: 'lazy' })] : []),
           el('span', { className: 'causa', textContent: fu.causa_nombre }),
@@ -322,7 +325,7 @@
     try {
       const r = await api('directorio.php?slug=' + encodeURIComponent(slug) + (proyecto ? '&proyecto=' + encodeURIComponent(proyecto) : ''));
       const f = r.fundacion;
-      $('#modo').hidden = r.pey_modo !== 'simulado';
+      estado.pey_modo = r.pey_modo; $('#modo').hidden = r.pey_modo !== 'simulado';
       $('#fp-volver').textContent = proyecto ? '← ' + f.nombre : '← Todas las fundaciones';
       $('#fp-volver').href = proyecto ? '/f/' + f.slug : '/';
       let puede = f.puede_donar;

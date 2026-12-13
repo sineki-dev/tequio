@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tequio · demostración: quien dona y la fundación</title>
+<link rel="icon" href="/img/logo.svg?v=2" type="image/svg+xml">
+<link rel="stylesheet" href="/demo.css?v=1">
+</head>
+<body>
+<header class="d-barra">
+  <img src="/img/logo.svg?v=2" alt="" width="40" height="40">
+  <strong>Tequio</strong>
+  <span class="d-sub">Demostración: lo que ve quien dona y lo que ve la fundación, al mismo tiempo</span>
+  <span class="d-empuje"></span>
+  <span id="d-modo" class="d-modo"></span>
+  <button id="d-ensayo" type="button" title="Agrega un donativo de ensayo sólo en esta pantalla (no mueve dinero)">Ensayo</button>
+</header>
+<main class="d-escena">
+  <section class="d-lado">
+    <h2><span class="d-num">1</span> Quien dona <small>desde su navegador, sin registrarse</small></h2>
+    <p class="d-guia">Dona a <b id="d-demo-nombre">Fundación Raíces Comunitarias</b> → «Cocina comunitaria en San Martín».</p>
+    <div class="d-cel d-cel-ancho"><iframe id="d-web" src="/f/fundacion-raices-comunitarias" title="Tequio, vista de quien dona"></iframe></div>
+  </section>
+  <section class="d-lado">
+    <h2><span class="d-num">2</span> La fundación <small>en su teléfono, en vivo</small></h2>
+    <p class="d-guia">Cuando Pey confirma el pago, aquí aparece solo.</p>
+    <div class="d-cel">
+      <div class="d-tel">
+        <div class="d-tel-barra"><span id="d-hora">--:--</span><span>CoDi ● 5G</span></div>
+        <div id="d-aviso" class="d-aviso" hidden></div>
+        <div class="d-app">
+          <div class="d-app-top"><img src="/img/logo.svg?v=2" alt="" width="28" height="28"><div><b id="d-fund">Fundación Raíces Comunitarias</b><small>Panel de la fundación</small></div></div>
+          <div class="d-total"><small>Recibido en esta demostración</small><b id="d-suma">$0.00</b><small id="d-cuantos">Esperando el primer donativo…</small></div>
+          <h3>Últimos donativos</h3>
+          <ul id="d-lista" class="d-lista"></ul>
+          <p class="d-pie">El dinero va directo de la cuenta de quien dona a la CLABE de la fundación. Tequio nunca lo toca.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="/demo.js?v=1"></script>
+</body>
+</html>
