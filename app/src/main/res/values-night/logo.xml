@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colores del logo en oscuro (variante E; web/img/logo-oscuro.svg). -->
+<resources>
+    <color name="logo_fondo">#1E1B4B</color>
+    <color name="logo_figura">#FFFFFF</color>
+    <color name="logo_corazon">#EC4899</color>
+</resources>

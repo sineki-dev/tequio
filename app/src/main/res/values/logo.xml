@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Colores del logo (variante B en claro; web/img/logo.svg). -->
+<resources>
+    <color name="logo_fondo">#FFFFFF</color>
+    <color name="logo_figura">#5B3FD1</color>
+    <color name="logo_corazon">#EC4899</color>
+</resources>

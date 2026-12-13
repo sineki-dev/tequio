@@ -1,7 +1,9 @@
-# Codi, función por función (al día con la 0.7, versionCode 7 · 12 dic 2026)
+# Codi, función por función (al día con la 0.8, versionCode 8 · 12 dic 2026)
 
 > **Nombre público: Tequio** (DECISIONES 12 dic 2026). La gente ve «Tequio» en la web y la app, con el
-> logo `web/img/logo.svg` (tres personas alrededor de un corazón; en la app es el icono adaptable).
+> logo de tres personas alrededor de un corazón: en claro fondo blanco, figuras violeta y corazón rosa
+> (`web/img/logo.svg`, variante B); en oscuro fondo noche #1e1b4b con figuras blancas
+> (`web/img/logo-oscuro.svg`, variante E). La app usa los mismos colores por tema (`values*/logo.xml`).
 > Por dentro sigue llamándose Codi: repo, base `codi_dev`, prefijo `cdi_`, paquete `com.cadpel.codi`
 > y el dominio codi.fulldi.com. La declaración bajo protesta pasó a v2 (dice «Tequio»); cada firma
 > enseña el texto de su versión (`declaracion_textos`).

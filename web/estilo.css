@@ -151,3 +151,4 @@ a.fundacion.con-foto::before { display:none; }
 
 .btn-tema { font-size:1.1rem; line-height:1; padding:.35rem .5rem; }
 .logo-img { width:1.9rem; height:1.9rem; display:block; border-radius:.55rem; }
+.logo-oscuro { display:none; } :root[data-tema="oscuro"] .logo-oscuro { display:block; } :root[data-tema="oscuro"] .logo-claro { display:none; }

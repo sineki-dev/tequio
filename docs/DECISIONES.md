@@ -190,3 +190,5 @@ Fernando eligió **Tequio** (trabajo comunitario de los pueblos, sobre todo de O
   renovarse en el periodo de gracia); el IMPI trata «trabajo comunitario» como parte no protegida.
   Parecidas en otros giros: TECKIO (36, 42), TEKIO (35, 42). Antes de registrar: abogado de marcas.
 - Sólo cambia lo que ve la gente; los nombres internos (Codi, cdi_, dominio) se quedan.
+- Logo (12 dic 2026): Fernando no quiso el degradado («parece de Insta»); eligió la variante B
+  (blanco con violeta) en claro y la E (noche y rosa) en oscuro.
