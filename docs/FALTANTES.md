@@ -36,6 +36,7 @@ reportes con filtros y CSV · comprobantes después · notas por renglón · voc
 | Aviso de privacidad y términos (datos financieros = delicados; LFPDPPP 2025) aprobados por Fernando y aceptados al registrarse | L | No | M |
 | Opinión legal: que orquestar donativos CoDi sin custodia y cobrar 1% aparte no requiere autorización (Ley Fintech, LFPIORPI y la reforma de agregadores), y que Pey cubre este uso | L | — | — |
 | Recuperar contraseña y verificar el correo | L | No | M |
+| Quitar la cuenta de demostración (`demo@demo.codi.test`, `pruebas/demo.py`) antes de lanzar con dinero real | L | Sí | S |
 | Probar la app 0.6 en un teléfono real (entrar, donativos, cobrar en persona) y decidir la llave de firma de producción | L | No | S |
 | La app pide `estado` al abrir (freno de versión, novedades) y `tiene()` por módulo | L | Parcial | S |
 | Copia de la base fuera de fulldi y alerta si la poda o el respaldo no corren (T25, T28) | L | No | S |
