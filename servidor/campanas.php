@@ -60,7 +60,7 @@ function campana_proyectos(PDO $db, int $campanaId): array {
     $lista = [];
     foreach ($q->fetchAll() as $pr) {
         $f = fundacion_de_cuenta($db, (int)$pr['cuenta_id']);
-        $lista[] = proyecto_publico($db, $f, $pr) + ['fundacion' => ['slug' => $f['slug'], 'nombre' => $f['nombre'], 'ciudad' => $f['ciudad'], 'donataria_sat' => (bool)$f['donataria_sat']]];
+        $lista[] = proyecto_publico($db, $f, $pr) + ['fundacion' => ['slug' => $f['slug'], 'nombre' => $f['nombre'], 'ciudad' => $f['ciudad'], 'donataria_sat' => (bool)$f['donataria_sat'] && ((int)($f['ejemplo'] ?? 0) === 0 || pey_modo() === 'simulado')]];
     }
     return $lista;
 }
