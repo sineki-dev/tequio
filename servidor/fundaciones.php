@@ -65,7 +65,7 @@ function fundacion_puede_donar(PDO $db, array $f): bool {
     if ($f['estado'] !== 'aprobada') return false;
     // Ficticias con dinero real: sólo la de demostración, cuya CLABE es la del titular de la llave de Pey
     // (DECISIONES 12 dic 2026). Las demás no tienen CLABE real y por eso no reciben.
-    if ((int)($f['ejemplo'] ?? 0) === 1 && ($f['slug'] ?? '') === DEMO_SLUG) return true;   // sin CLABE: cae a la cuenta del titular de la llave
+    if ((int)($f['ejemplo'] ?? 0) === 1) return true;   // ficticias: sin CLABE, el cobro cae a la cuenta del titular de la llave   // sin CLABE: cae a la cuenta del titular de la llave
     return pey_modo() === 'simulado' || codi_banco_activo($db, (int)$f['cuenta_id']) !== null;
 }
 

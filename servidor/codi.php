@@ -22,8 +22,9 @@ const COBRO_VENCE_MAX = 7 * 86400;
  *  manda el dinero a la cuenta del titular de la llave (Fernando). DECISIONES 12 dic 2026. */
 const DEMO_SLUG = 'fundacion-raices-comunitarias';
 function codi_es_demo(PDO $db, int $cuentaId): bool {
-    $q = $db->prepare('SELECT 1 FROM ' . prefijo() . '_fundaciones WHERE cuenta_id = ? AND ejemplo = 1 AND slug = ?');
-    $q->execute([$cuentaId, DEMO_SLUG]);
+    // Todas las ficticias (marcadas «Ejemplo») cobran así en la demo del hackatón.
+    $q = $db->prepare('SELECT 1 FROM ' . prefijo() . '_fundaciones WHERE cuenta_id = ? AND ejemplo = 1');
+    $q->execute([$cuentaId]);
     return (bool)$q->fetchColumn();
 }
 

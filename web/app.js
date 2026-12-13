@@ -166,7 +166,7 @@
           el('span', {}, el('b', { textContent: pesos(pr.recibido_centavos).replace(/\.00$/, '') }), el('small', { textContent: ' de ' + pesos(pr.meta_centavos).replace(/\.00$/, '') })),
           el('b', { className: 'porcentaje', textContent: pr.avance + '%' })),
         el('span', { className: 'suave chico', textContent: `${pr.donativos} donativo(s)` + (pr.avance >= 100 ? ' · ¡Meta alcanzada!' : restante > 0 ? ` · faltan ${pesos(restante).replace(/\.00$/, '')}` : '') }),
-        el('span', { className: 'pie-tarjeta' }, el('span', { className: 'marcas' }, ...(fu.slug === DEMO_SLUG && estado.pey_modo !== 'simulado' ? [el('span', { className: 'insignia demo', textContent: '★ Dona aquí' })] : []), ...(fu.ejemplo ? [el('span', { className: 'insignia ejemplo', textContent: 'Ejemplo' })] : [])),
+        el('span', { className: 'pie-tarjeta' }, el('span', { className: 'marcas' }, ...([]), ...(fu.ejemplo ? [el('span', { className: 'insignia ejemplo', textContent: 'Ejemplo' })] : [])),
           el('span', { className: pr.puede_donar ? 'boton-falso' : 'suave chico', textContent: pr.puede_donar ? 'Donar →' : 'Ver cuentas' }))));
     a.querySelector('.avance span').style.width = Math.min(100, pr.avance) + '%';
     a.style.setProperty('--causa', color);
@@ -216,7 +216,7 @@
         const marcas = el('span', { className: 'marcas' });
         if (fu.donataria_sat) marcas.append(el('span', { className: 'insignia', textContent: 'Deducible' }));
         if (fu.ejemplo) marcas.append(el('span', { className: 'insignia ejemplo', textContent: 'Ejemplo' }));
-        if (fu.slug === DEMO_SLUG && r.pey_modo !== 'simulado') marcas.prepend(el('span', { className: 'insignia demo', textContent: '★ Dona aquí: demo con dinero real' }));
+
         const a = el('a', { href: '/f/' + fu.slug, className: 'tarjeta fundacion' + (fu.portada ? ' con-foto' : '') },
           ...(fu.portada ? [el('img', { className: 'foto', src: fu.portada, alt: '', loading: 'lazy' })] : []),
           el('span', { className: 'causa', textContent: fu.causa_nombre }),

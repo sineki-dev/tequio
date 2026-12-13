@@ -41,7 +41,7 @@
       const r = await (await fetch('/api/en_vivo.php?despues=' + ultimo, { cache: 'no-store' })).json();
       if (!r.ok) return;
       $('#d-modo').textContent = r.pey_modo === 'produccion' ? 'Dinero real (Pey producción)' : 'Modo prueba: sin dinero real';
-      if (r.demo) { $('#d-demo-nombre').textContent = r.demo.nombre; }
+
       const lista = r.donativos.slice().reverse();
       for (const d of lista) {
         ultimo = Math.max(ultimo, d.id);
