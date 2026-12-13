@@ -12,7 +12,7 @@ $p = prefijo();
 ruta_publica($db, $p, 'portada', 600, 60, sal_privada());
 exigir_metodo('GET');
 $f = fundacion_por_slug($db, (string)($_GET['f'] ?? ''));
-if (!$f || !in_array($f['estado'], ['aprobada', 'pausada'], true) || ((int)$f['ejemplo'] === 1 && pey_modo() !== 'simulado')) responder_error('No existe.', 404);
+if (!$f || !in_array($f['estado'], ['aprobada', 'pausada'], true)) responder_error('No existe.', 404);
 $nombre = $f['portada'] ?? null;
 if (($_GET['p'] ?? '') !== '') {
     $pr = proyecto_por_slug($db, (int)$f['cuenta_id'], (string)$_GET['p']);

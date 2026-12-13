@@ -362,7 +362,11 @@
       const enTelefono = matchMedia('(pointer: coarse) and (max-width: 48rem)').matches;
       $(`input[name=tipo][value=${enTelefono ? 'push' : 'qr'}]`).checked = true;
       $('#l-tel').hidden = !enTelefono;
-      if (proyecto) $('#fp-ejemplo').hidden = true;
+      // Aviso de las ficticias: con dinero real sólo recibe la de demostración, y el dinero es del desarrollador.
+      const fe = $('#fp-ejemplo'); fe.hidden = !f.ejemplo;
+      if (f.ejemplo) fe.textContent = r.pey_modo === 'simulado' ? 'Fundación ficticia de ejemplo para enseñar Tequio. Los donativos son simulados: no se mueve dinero real.'
+        : f.puede_donar ? 'Fundación ficticia de demostración para el hackatón. El donativo es REAL: llega por CoDi a la cuenta del desarrollador de Tequio, no a una fundación. Usa montos chicos.'
+        : 'Fundación ficticia de ejemplo para enseñar Tequio. No recibe donativos.';
     } catch (e) { $('#fp-ficha').hidden = false; $('#fp-proyecto').hidden = true; $('#fp-foto').hidden = true; $('#fp-nombre').textContent = 'No encontramos esa página'; $('#fp-desc').textContent = ''; $('#fp-legal').textContent = ''; $('#fp-causa').textContent = ''; $('#fp-sello').hidden = true; $('#fp-ejemplo').hidden = true; $('#fp-sitio').hidden = true; }
   }
   function elegirMonto(m) {

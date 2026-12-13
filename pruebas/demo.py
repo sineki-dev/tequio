@@ -3,7 +3,7 @@
 simulados, evidencias y declaración, a la que se entra con un correo y contraseña fijos.
 
 Corre EN el servidor, como root, sólo con Pey en modo simulado (reusa las piezas de ejemplos.py):
-    ssh fulldi 'python3 - https://codi.fulldi.com' < pruebas/demo.py > credenciales-demo.txt
+    ssh fulldi 'python3 - https://tequio.fulldi.com' < pruebas/demo.py > credenciales-demo.txt
 Imprime el correo y la contraseña (guárdalos fuera del repo). Cada corrida borra la demo anterior y la
 vuelve a sembrar con una contraseña nueva. La fundación queda con `ejemplo = 1`: se ve marcada como
 ficticia y nunca recibe dinero real.

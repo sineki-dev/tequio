@@ -273,7 +273,7 @@ function portada_url(string $fundSlug, ?string $proySlug, ?string $nombre): ?str
 /** Proyectos activos de todas las fundaciones publicadas, para la portada («proyectos con meta»). */
 function proyectos_destacados(PDO $db, int $max = 12): array {
     $p = prefijo();
-    $ejemplos = pey_modo() === 'simulado' ? '' : ' AND f.ejemplo = 0';
+    $ejemplos = '';   // las ficticias se enseñan marcadas en todo modo
     $q = $db->query("SELECT pr.*, f.slug AS f_slug FROM {$p}_proyectos pr JOIN {$p}_fundaciones f ON f.cuenta_id = pr.cuenta_id
                       WHERE pr.estado = 'activo' AND (pr.cierra_en IS NULL OR pr.cierra_en >= UTC_DATE()) AND f.estado = 'aprobada'{$ejemplos}
                       ORDER BY pr.id DESC LIMIT " . (int)$max);

@@ -19,8 +19,10 @@ const COBRO_VENCE_MAX = 7 * 86400;
 
 /** Cuenta bancaria activa para recibir (la principal o la más nueva activa). */
 function codi_banco_activo(PDO $db, int $cuentaId): ?array {
+    // Con dinero real no cuentan las CLABE que dio de alta el simulador (ids SIM…).
+    $sinSim = pey_modo() === 'simulado' ? '' : " AND pey_id NOT LIKE 'SIM%'";
     $q = $db->prepare('SELECT id, pey_id, alias, banco, ultimos4 FROM ' . prefijo() . "_cuentas_banco
-                        WHERE cuenta_id = ? AND estado = 'ACTIVE' ORDER BY principal DESC, id DESC LIMIT 1");
+                        WHERE cuenta_id = ? AND estado = 'ACTIVE'{$sinSim} ORDER BY principal DESC, id DESC LIMIT 1");
     $q->execute([$cuentaId]);
     $r = $q->fetch();
     return $r ?: null;

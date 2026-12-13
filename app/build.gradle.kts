@@ -13,8 +13,8 @@ android {
         minSdk = 26
         targetSdk = 36
         // Cada cambio de la app sube los dos (motor §4); publicar se niega si no sube.
-        versionCode = 8
-        versionName = "0.8"
+        versionCode = 9
+        versionName = "0.9"
     }
 
     buildTypes {

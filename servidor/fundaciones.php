@@ -63,7 +63,8 @@ function fundacion_slug(PDO $db, string $nombre, int $cuentaId): string {
 /** ¿Puede recibir donativos ahora? Publicada y, con dinero real, con su CLABE activa. */
 function fundacion_puede_donar(PDO $db, array $f): bool {
     if ($f['estado'] !== 'aprobada') return false;
-    if ((int)($f['ejemplo'] ?? 0) === 1 && pey_modo() !== 'simulado') return false;   // ficticia: nunca con dinero real
+    // Ficticias con dinero real: sólo la de demostración, cuya CLABE es la del titular de la llave de Pey
+    // (DECISIONES 12 dic 2026). Las demás no tienen CLABE real y por eso no reciben.
     return pey_modo() === 'simulado' || codi_banco_activo($db, (int)$f['cuenta_id']) !== null;
 }
 

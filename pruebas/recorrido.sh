@@ -1,10 +1,12 @@
 #!/bin/bash
 # Recorrido de punta a punta contra un entorno en MODO SIMULADO (sin dinero real):
-#   bash pruebas/recorrido.sh https://codi.fulldi.com
+#   bash pruebas/recorrido.sh https://tequio.fulldi.com
 # Crea una cuenta de prueba con correo al azar @codi.test y contraseña al azar (no se guardan).
 # Sale con 1 si algo no da lo esperado.
 set -uo pipefail
-BASE=${1:-https://codi.fulldi.com}
+BASE=${1:-https://tequio.fulldi.com}
+# Con Pey en producción estas pruebas generarían cobros reales: se niegan a correr.
+if ! curl -s "$BASE/api/directorio.php" | grep -q '"pey_modo":"simulado"'; then echo "El entorno no está en modo simulado: no corro pruebas que cobran."; exit 1; fi
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 # Corre EN el servidor como root (ssh fulldi 'bash -s URL' < pruebas/recorrido.sh): al final borra las cuentas @codi.test.
 limpiar() { sudo -u codi mysql codi_dev -N -e "DELETE c FROM cdi_cuentas c JOIN cdi_miembros m ON m.cuenta_id = c.id JOIN cdi_usuarios u ON u.id = m.usuario_id WHERE u.correo LIKE '%@codi.test'; DELETE FROM cdi_usuarios WHERE correo LIKE '%@codi.test';" 2>/dev/null; rm -rf "$TMP"; }

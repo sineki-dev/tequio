@@ -1,10 +1,12 @@
 #!/bin/bash
 # Recorrido de fundaciones en MODO SIMULADO (sin dinero real). Corre EN el servidor, como root,
 # porque prende un administrador de prueba, adelanta fechas y corre el guion de comisiones:
-#   ssh fulldi 'bash -s https://codi.fulldi.com' < pruebas/fundaciones.sh
+#   ssh fulldi 'bash -s https://tequio.fulldi.com' < pruebas/fundaciones.sh
 # Crea cuentas @codi.test con contraseñas al azar y las BORRA al terminar (no quedan en el directorio).
 set -uo pipefail
-BASE=${1:-https://codi.fulldi.com}
+BASE=${1:-https://tequio.fulldi.com}
+# Con Pey en producción estas pruebas generarían cobros reales: se niegan a correr.
+if ! curl -s "$BASE/api/directorio.php" | grep -q '"pey_modo":"simulado"'; then echo "El entorno no está en modo simulado: no corro pruebas que cobran."; exit 1; fi
 TMP=$(mktemp -d)
 SQL() { sudo -u codi mysql codi_dev -N -e "$1"; }
 limpiar() {

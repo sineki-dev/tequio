@@ -20,7 +20,10 @@ import urllib.parse
 import urllib.request
 import uuid
 
-BASE = sys.argv[1] if len(sys.argv) > 1 else 'https://codi.fulldi.com'
+BASE = sys.argv[1] if len(sys.argv) > 1 else 'https://tequio.fulldi.com'
+# Con Pey en producción no se siembra nada: los donativos de ejemplo se simulan.
+if json.loads(urllib.request.urlopen(BASE + '/api/directorio.php').read()).get('pey_modo') != 'simulado':
+    sys.exit('El entorno no está en modo simulado: no siembro ejemplos.')
 QUITAR = len(sys.argv) > 2 and sys.argv[2] == 'quitar'
 DOMINIO = '@ejemplo.codi.test'
 FOTOS = '/srv/codi/dev/pruebas/ejemplos-fotos'   # generadas con Seedream 5.5 (fal), 1280x720

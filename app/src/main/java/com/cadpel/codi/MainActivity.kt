@@ -114,7 +114,7 @@ class MainActivity : Activity() {
 
     private fun pantallaEntrar() {
         limpiar("Tequio para fundaciones")
-        texto("Entra con la cuenta de tu fundación. Para registrarla: codi.fulldi.com/entrar (inscripción \$1,500 única y 1% de lo que recibas al mes; si no recibes, no pagas).")
+        texto("Entra con la cuenta de tu fundación. Para registrarla: tequio.fulldi.com/entrar (inscripción \$1,500 única y 1% de lo que recibas al mes; si no recibes, no pagas).")
         val correo = campo("Correo", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
         val clave = campo("Contraseña", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
         boton("Entrar") {
@@ -123,7 +123,7 @@ class MainActivity : Activity() {
             enFondo({ api.llamar("login.php", cuerpo) }) { r -> api.token = r.optString("token"); pantallaPanel() }
         }
         boton("Registrar mi fundación (en la web)") { abrirWeb("/entrar") }
-        texto("¿Quieres donar? No necesitas esta app: entra a codi.fulldi.com, elige una fundación y paga con la app de tu banco.", 14f).setPadding(0, 32, 0, 8)
+        texto("¿Quieres donar? No necesitas esta app: entra a tequio.fulldi.com, elige una fundación y paga con la app de tu banco.", 14f).setPadding(0, 32, 0, 8)
         boton("Ir al directorio de fundaciones") { abrirWeb("/") }
     }
 
@@ -139,14 +139,14 @@ class MainActivity : Activity() {
         }
         enFondo({ api.llamar("fundacion.php") }) { r ->
             val f = r.optJSONObject("fundacion")
-            if (f == null) { texto("Completa los datos de tu fundación en codi.fulldi.com/panel.", 16f, caja); return@enFondo }
+            if (f == null) { texto("Completa los datos de tu fundación en tequio.fulldi.com/panel.", 16f, caja); return@enFondo }
             texto(f.optString("nombre"), 19f, caja)
             val slug = f.optString("slug")
             if (slug.isNotEmpty()) publica.setOnClickListener { abrirWeb("/f/" + URLEncoder.encode(slug, "UTF-8")) }
             texto(f.optString("estado_nombre"), 16f, caja)
             if (f.optString("motivo").isNotEmpty()) texto(f.optString("motivo"), 15f, caja)
             val debe = r.optJSONArray("cuotas")?.let { l -> (0 until l.length()).map { l.getJSONObject(it) }.filter { it.optString("estado") in listOf("pendiente", "vencida") } } ?: emptyList()
-            for (c in debe) texto("Por pagar a Tequio: " + pesos.format(c.optLong("monto_centavos") / 100.0) + " (" + (if (c.optString("tipo") == "inscripcion") "inscripción" else "comisión " + c.optString("periodo")) + "). Págalo en codi.fulldi.com/panel.", 15f, caja)
+            for (c in debe) texto("Por pagar a Tequio: " + pesos.format(c.optLong("monto_centavos") / 100.0) + " (" + (if (c.optString("tipo") == "inscripcion") "inscripción" else "comisión " + c.optString("periodo")) + "). Págalo en tequio.fulldi.com/panel.", 15f, caja)
         }
     }
 
