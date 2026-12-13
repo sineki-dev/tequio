@@ -365,10 +365,10 @@
       $('#fp-pausada').hidden = puede; $('#f-donar').hidden = !puede;
       $('#f-donar h2').textContent = proyecto ? 'Donar a este proyecto con CoDi' : 'Donar con CoDi';
       elegirMonto(20000);
-      // En un teléfono no puedes escanear tu propia pantalla: ahí conviene la solicitud al celular.
-      const enTelefono = matchMedia('(pointer: coarse) and (max-width: 48rem)').matches;
-      $(`input[name=tipo][value=${enTelefono ? 'push' : 'qr'}]`).checked = true;
-      $('#l-tel').hidden = !enTelefono;
+      // La solicitud al celular está escondida por ahora (DECISIONES 13 dic 2026): sólo llega si quien
+      // dona tiene CoDi activado con su número en la app de su banco. Siempre QR.
+      $('input[name=tipo][value=qr]').checked = true;
+      $('#l-tel').hidden = true;
       // Aviso de las ficticias: con dinero real sólo recibe la de demostración, y el dinero es del desarrollador.
       const fe = $('#fp-ejemplo'); fe.hidden = !f.ejemplo;
       if (f.ejemplo) fe.textContent = r.pey_modo === 'simulado' ? 'Fundación ficticia de ejemplo para enseñar Tequio. Los donativos son simulados: no se mueve dinero real.'
@@ -390,8 +390,14 @@
     if (d.tipo === 'push' && monto < 100) return avisar('Para enviarlo a tu celular, escribe el monto (mínimo $1).', true);
     if (d.tipo === 'push' && !/^\d{10}$/.test(d.telefono || '')) return avisar('Escribe tu celular a 10 dígitos.', true);
     enviando(f, true);
+    // Pey tarda unos segundos en generar el QR: se enseña que está trabajando para que no parezca congelado.
+    $('#f-donar').hidden = true; $('#donativo-vivo').hidden = false; $('#dv-estado').textContent = ''; $('#dv-estado').className = 'estado';
+    $('#dv-monto').textContent = 'Donativo de ' + pesos(monto);
+    const qr = $('#dv-qr'); qr.textContent = '';
+    qr.append(el('div', { className: 'cargando-qr' }, el('div', { className: 'cq-cuadro' }, el('span', { className: 'cq-luz' })),
+      el('p', { className: 'cq-texto', textContent: 'Generando tu código CoDi con tu banco…' })));
     try { const r = await api('donar.php', { slug: don.slug, proyecto: don.proyecto, uid: don.uid, tipo: d.tipo, monto_centavos: monto, telefono: d.telefono || '' }); pintarDonativo(r.donativo); }
-    catch (e) { avisar(e.message, true); } finally { enviando(f, false); }
+    catch (e) { avisar(e.message, true); qr.textContent = ''; $('#donativo-vivo').hidden = true; $('#f-donar').hidden = false; } finally { enviando(f, false); }
   });
   function pintarDonativo(c) {
     $('#f-donar').hidden = true; $('#donativo-vivo').hidden = false;

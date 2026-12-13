@@ -9,7 +9,7 @@
 <link rel="icon" href="/img/logo.svg?v=2" type="image/svg+xml">
 <meta name="theme-color" content="#5b3fd1">
 <link rel="stylesheet" href="/vendor/leaflet/leaflet.css?v=1.9.4">
-<link rel="stylesheet" href="/estilo.css?v=17">
+<link rel="stylesheet" href="/estilo.css?v=18">
 </head>
 <body>
 <header class="barra">
@@ -111,7 +111,7 @@
       <label id="l-otro" hidden>Monto en pesos <input name="monto" inputmode="decimal" placeholder="0.00"></label>
       <fieldset class="opciones">
         <label><input type="radio" name="tipo" value="qr" checked> Código QR (lo escaneas con la app de tu banco)</label>
-        <label><input type="radio" name="tipo" value="push"> Solicitud a mi celular (llega a la app de mi banco)</label>
+        <label hidden><input type="radio" name="tipo" value="push"> Solicitud a mi celular (llega a la app de mi banco)</label>
       </fieldset>
       <label id="l-tel" hidden>Celular registrado en tu banco (10 dígitos) <input name="telefono" inputmode="numeric" maxlength="10" autocomplete="tel-national"></label>
       <button id="b-donar">Donar</button>
@@ -310,6 +310,6 @@
 </footer>
 <script src="/vendor/leaflet/leaflet.js?v=1.9.4"></script>
 <script src="/vendor/qrcode/qrcode.min.js?v=1"></script>
-<script src="/app.js?v=17"></script>
+<script src="/app.js?v=18"></script>
 </body>
 </html>
