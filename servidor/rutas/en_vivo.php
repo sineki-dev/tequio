@@ -22,7 +22,7 @@ $q = $db->prepare("SELECT pg.id, pg.monto_centavos, pg.pagado_en, c.tipo, c.modo
 $q->execute([max(0, (int)($_GET['despues'] ?? 0))]);
 $lista = [];
 foreach ($q->fetchAll() as $r) {
-    $lista[] = ['id' => (int)$r['id'], 'centavos' => (int)$r['monto_centavos'], 'pagado_en' => $r['pagado_en'] . 'Z',
+    $lista[] = ['id' => (int)$r['id'], 'centavos' => (int)$r['monto_centavos'], 'pagado_en' => str_replace(' ', 'T', (string)$r['pagado_en']) . 'Z',
                 'tipo' => $r['tipo'], 'real' => $r['modo'] === 'produccion', 'fundacion' => $r['nombre'], 'slug' => $r['slug'],
                 'proyecto' => $r['titulo']];
 }

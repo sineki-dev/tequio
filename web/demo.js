@@ -52,7 +52,7 @@
     } catch (e) { /* sin red: vuelve a intentar */ }
   }
   $('#d-ensayo').addEventListener('click', () => {
-    const d = { centavos: [5000, 10000, 20000, 15000][ensayos++ % 4], pagado_en: new Date().toISOString(), tipo: ensayos % 2 ? 'qr' : 'push',
+    const d = { centavos: [20000, 50000, 10000, 15000][ensayos++ % 4], pagado_en: new Date().toISOString(), tipo: ensayos % 2 ? 'qr' : 'push',
                 real: false, ensayo: true, fundacion: 'Fundación Raíces Comunitarias', proyecto: 'Cocina comunitaria en San Martín' };
     pintar(d, true); avisar(d); sumar(d);
   });
